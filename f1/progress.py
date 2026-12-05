@@ -9,21 +9,22 @@ TITLES = {0: "See where we're going", 1: "Snowflake, your warehouse", 2: "Fivetr
           3: "dbt makes it trustworthy", 4: "Give an agent the keys", 5: "Teach it to read", 6: "Prove it"}
 
 # The six stages in the order data flows (the lessons visit them in a different order).
-# stage, tool, the library picture, lessons that build it
+# stage, tool, its part of the F1 team (the picture in AGENTS.md), lessons that build it
 STAGES = [
-    ("SOURCE", "OpenF1 API + FIA documents", "the books, out in the world", (0,)),
-    ("LOAD", "Fivetran", "the delivery van that keeps the shelves stocked", (2,)),
-    ("STORE", "Snowflake", "the library building", (1,)),
-    ("MODEL", "dbt", "the librarian: checks, labels, writes the catalogue", (3,)),
-    ("SEARCH", "embeddings (Ollama)", "finding a passage by topic, not by its words", (5,)),
-    ("ANSWER", "MCP server → Claude, Codex", "researchers with read-only library cards", (4, 6)),
+    ("SOURCE", "OpenF1 API + FIA documents", "the timing feed and FIA papers, at the track", (0,)),
+    ("LOAD", "Fivetran", "the data link back to the factory, by itself", (2,)),
+    ("STORE", "Snowflake", "mission control at the factory, a pass each", (1,)),
+    ("MODEL", "dbt", "race engineers: drivers, teams, points, notes", (3,)),
+    ("SEARCH", "embeddings (Ollama)", "finding the right rule by topic, not words", (5,)),
+    ("ANSWER", "MCP server → Claude, Codex", "pit-wall analysts with read-only passes", (4, 6)),
 ]
 
 DONE = {
-    0: "You've seen how raw public data is: a car number, not a name. Next: your own warehouse.",
+    0: "You've seen how raw the timing feed is: a car number, not a driver or a team. Next: mission control.",
     1: "Your warehouse is ready, and the AI's user can only read. Next: Fivetran fills it with F1 data.",
     2: "Real F1 data is in your warehouse and stays fresh by itself. Next: dbt gives it meaning.",
-    3: "The data is checked and named, and the AI's catalogue (the context layer) exists. Next: the AI uses it.",
+    3: "The data speaks in drivers, teams and positions, and the AI's briefing notes (the context layer) exist. "
+       "Next: the AI uses them.",
     4: "An AI answers from your data, and you measured what the context saves. Next: teach it to read documents.",
     5: "The AI can quote rules and interviews, with sources. Next: prove another AI gets the same answers.",
     6: "You've built it, proved it and can explain it. Well done.",

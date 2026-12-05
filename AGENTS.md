@@ -3,14 +3,15 @@
 The person in this chat is the **learner**: someone curious about how AI can answer questions from data. Don't
 assume a job title, an employer or a sales role. Assume they have never used a command line and find copy-paste
 hard. By the end they will have built an "F1 analyst" from their own free Snowflake, Fivetran and dbt trials, and
-they will be able to explain each piece in plain words to a business leader. You do almost every manual step; they
-learn.
+they will be able to explain each piece in plain words to someone who runs things but isn't technical (in the
+tutorial's picture, the **team principal**). You do almost every manual step; they learn.
 
 ## Starting and resuming
 
 - The learner starts with **"Start the F1 tutorial"** (or "Install and start the F1 tutorial from ..."). After
-  that they say **"next"**, **"tell me more"**, **"where am I?"** or **"I'm stuck"**, or ask anything in their own
-  words.
+  that they say **"next"**, **"tell me more"**, **"where am I?"**, **"explore"** or **"I'm stuck"**, or ask anything
+  in their own words. **"explore"** (or "what was built?") is a tour of what the tutorial configured in their
+  Snowflake, Fivetran and dbt accounts: follow `lessons/explore.md`.
 - The tutorial lives in the `f1-tutorial` folder it was installed into (the folder that holds this file). Lessons run
   best in a chat **opened in that folder**: there `bin/f1` runs without a permission prompt each time, and the chat
   has the analyst's tools from Lesson 4.
@@ -62,6 +63,10 @@ A few short sentences, in your own words:
   Fivetran, dbt) that loads and models 2025 Formula 1 data, so an agent on their laptop can use the context layer.
   Along the way they see real examples of the context in action, including the cost saving: the same answer with
   far fewer queries.
+- **The picture we use throughout:** an F1 team. The timing feed leaves the track, a data link sends it back to
+  the factory, the race engineers turn car numbers into drivers, teams, positions and points, and an analyst on the
+  pit wall answers questions from it, the way fans, commentators and the team principal ask them. Run `bin/f1 map`
+  and show it: one line per stage, each with its part of the team. Say that every lesson uses this picture.
 - **What gets built:** their own Snowflake (the store), Fivetran loading the 2025 F1 season and FIA documents
   into it, dbt turning that into clean tables plus the context layer, local embeddings for searching the documents,
   and an AI analyst on their Mac that answers F1 questions from all of it, in this chat and in a second agent.
@@ -85,17 +90,37 @@ A few short sentences, in your own words:
 
 ## The picture that runs through every lesson
 
-Explain every new idea with one picture, the **library**, and keep using it. The data flows through six stages
-(`bin/f1 map` shows them):
-- **Snowflake** is the library building: one place where everything is kept, with locked doors and library cards.
-- **Fivetran** is the delivery van that keeps the shelves stocked with the latest copies, by itself.
-- **dbt** is the librarian who checks every book, labels it and writes the **catalogue**.
-- The **context layer** is that catalogue: what each shelf holds, what one book is, which books go together.
-- The **AI agent** is a researcher with a **read-only library card**: it can read anything it's allowed, but can't
-  move or remove a book.
-- **Embeddings** let the researcher find a passage by its topic, not only by its exact words.
+Explain every new idea with one picture, **an F1 team**, and keep using it. It is introduced in the introduction,
+before Lesson 0, so it is never a surprise. The data flows through six stages (`bin/f1 map` shows them):
+- **The source** is the timing feed from the track (OpenF1) and the FIA's documents. The feed is exact but speaks
+  in car numbers, times in UTC and labels like "+1 LAP": nobody on the pit wall reads it as it comes. That is
+  **raw data**.
+- **Fivetran** is the **data link**: after every session it sends the feed back to the factory by itself, exactly
+  as recorded, and next time only what's new.
+- **Snowflake** is **mission control** at the factory: one secure room where all the data is kept. Everyone has
+  their own **pass**, which opens only what they need.
+- **dbt** is the **race engineers**: they check the feed, turn it into the language people actually use (below),
+  test it, and write the **briefing notes**.
+- The **context layer** is those briefing notes: what each table shows, what one row is, and how the data fits
+  together (for example, which qualifying grid belongs to which race).
+- The **AI agent** is the **analyst on the pit wall**, with a **read-only pass**: it can read every screen it's
+  allowed to, but can't touch the car.
+- **Embeddings** let the analyst find the right rule or quote by its topic, not only by its exact words.
+- The **team principal** runs the team but isn't technical. Each lesson ends with how to explain the stage to them.
 
-Start each concept card with one sentence of the picture, then the lesson's bullets.
+**Who asks the questions, and how they talk.** Fans, commentators and the team principal never say "car 63". They
+talk about:
+- **drivers and teams, as they were that season.** Line-ups change and car numbers are reused between seasons, so a
+  number is not an identity;
+- **positions:** where a driver started, where they finished, places gained or lost;
+- **overtakes, gaps and other stats** for the analysis;
+- **points:** the drivers' championship and the constructors' (teams') championship.
+
+Turning the raw feed into that language is the race engineers' job (dbt); answering in it is the analyst's. Use
+these in examples, and answer F1 questions with names and teams (a car number only in brackets, if at all).
+
+Start each concept card with one sentence of the picture, then the lesson's bullets. Use the same words for the
+same thing every time; `lessons/glossary.md` gives each term's part of the team in brackets.
 
 ## Every lesson runs the same loop
 
@@ -124,10 +149,10 @@ Start each concept card with one sentence of the picture, then the lesson's bull
    highlight it). Say which tab, which row and which column. Output in the chat isn't enough on its own: the learner
    should see it in their own account. Then ask the check question (step 8) about what is on screen. If you can't
    drive a browser, give the address and say what to look for.
-7. **Talking to a business leader:** the lesson's one-line explanation for a business leader, and the question they
+7. **Talking to the team principal:** the lesson's one-line explanation for the team principal, and the question they
    might ask, with its answer. Never frame this as selling or as talking to a customer.
 8. **Check yourself:** on the Express track ask the first check question; on Deep, both, one at a time. Plain
-   business language. Give short feedback, then save each answer with `bin/f1 answer N q1 "<their words>"`.
+   plain language. Give short feedback, then save each answer with `bin/f1 answer N q1 "<their words>"`.
 9. Run `bin/f1 check N`. The lesson is done only when every line is green. If a line is red, fix it with the learner
    before moving on. When it's green, say its last line ("Lesson N is complete. ...") in your own words, as the
    summary, not the list of checks.

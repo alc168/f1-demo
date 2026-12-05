@@ -5,8 +5,8 @@ The tutor makes the keys, writes the script, puts it in a worksheet and tests th
 
 ## Concept card
 
-Picture: Snowflake is the library building. We build it with locked doors and three kinds of library card: one for
-the delivery van, one for the librarian, and a read-only card for the AI researcher.
+Picture: Snowflake is mission control at the factory. We build it with locked doors and three kinds of pass: one for
+the data link (Fivetran), one for the race engineers (dbt), and a read-only pass for the AI analyst.
 
 - **Snowflake** is a cloud data warehouse: one place where all the data lives, so everyone (and every AI tool) asks
   the same copy.
@@ -75,9 +75,9 @@ learner now has their own warehouse, ready for data.
     show grants to role F1T_ANALYST;
 
 Point at the `privilege` column: only `USAGE` (and, from Lesson 3, `SELECT`). No `CREATE`, `INSERT` or `DELETE`
-anywhere: that list is the AI's read-only library card, kept by the database.
+anywhere: that list is the AI's read-only pass, kept by the database.
 
-## Talking to a business leader
+## Talking to the team principal
 
 "The AI only ever gets read-only access, and the database enforces it, not a prompt."
 
@@ -87,7 +87,7 @@ Answer: It can't. The AI signs in as a user whose role can only read. Even if it
 
 ## Check yourself
 
-1. "A business leader asks whether a clever prompt could make the AI change or delete company data. What would you
+1. "The team principal asks whether a clever prompt could make the AI change or delete the team's data. What would you
    tell them, and what did you see today?"
    Good answers mention: the permission lives in the database, the agent's role is read-only, its create table was
    refused.

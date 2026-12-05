@@ -6,10 +6,11 @@ answers a question that mixes numbers and documents, with citations.
 
 ## Concept card
 
-Picture: so far the researcher can only look books up by their exact title. Embeddings let it find a passage by
-what it's about, even when the words are different.
+Picture: so far the analyst can only look things up by their exact words. Embeddings let it find the right rule or
+quote by what it's about, even when the words are different.
 
-- Half of what a business knows is **text**: contracts, tickets, calls, rules. Numbers alone can't answer "why".
+- Half of what a team needs to know is **text**: the FIA regulations, the glossary, press-conference transcripts.
+  Numbers alone can't answer "why" or "is that allowed".
 - An **embedding** turns a passage into a list of numbers (768 here) that captures its meaning. Passages that mean
   similar things get similar numbers, even with different words.
 - **Keyword search** finds the words you typed; **vector search** finds the meaning. Ours combines both (hybrid).
@@ -50,7 +51,7 @@ and text, answered together from one governed place.
 Point at the `embedding` column: each passage became a list of 768 numbers that describe its meaning. Searching by
 topic is finding the passages whose numbers are closest to the question's.
 
-## Talking to a business leader
+## Talking to the team principal
 
 "Structured and unstructured data, in one governed place, answered together, with every quote traceable to its
 source."

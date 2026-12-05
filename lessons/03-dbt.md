@@ -6,15 +6,17 @@ and writes the context layer the agent will read in Lesson 4.
 
 ## Concept card
 
-Picture: dbt is the librarian. It checks every book that arrives, puts a proper label on it, and writes the
-catalogue that says what each shelf holds and which books go together.
+Picture: dbt is the race engineers. They check the raw feed, turn car numbers into drivers and teams for that season,
+work out positions, places gained, overtakes and points, and write the briefing notes that say what each table shows
+and how the data fits together.
 
 - **Raw versus modelled:** Fivetran's copy is faithful but raw (car 4, not a name). **dbt** turns it into clean,
-  tested tables with one clear meaning each: one row per driver per race, names attached.
+  tested tables in the language fans and commentators use: drivers and teams, positions, overtakes, and drivers'
+  and constructors' points. One clear meaning each: one row per driver per race, names attached.
 - A dbt project is **SQL plus descriptions plus tests**, kept in git. The **dbt platform** runs it on a schedule,
   keeps the history, and gives the team one place to edit, review and see what ran.
-- **The identity problem:** car numbers get reused by different drivers over the years. So our project builds a
-  `driver_id` from the driver and the season, and tests that it is unique.
+- **The identity problem:** car numbers get reused and drivers change teams between seasons. So our project builds a
+  `driver_id` from the driver and the season, records the team for every session, and tests that it is unique.
 - **Descriptions and grain** ("what one row means") are written next to the SQL. They help people today, and they
   are exactly what an AI agent needs.
 - At the end of each run, our project **publishes that knowledge** to four small tables (schema `AGENTS`): the
@@ -35,11 +37,11 @@ catalogue that says what each shelf holds and which books go together.
 | Tutor | Puts in the two files, in the browser: `bin/f1 dbt files --copy dbt_project.yml`, opens `dbt_project.yml` in Studio's file list, clicks in the editor, presses Cmd+A then Cmd+V. Then `bin/f1 dbt files --copy packages.yml`, creates a file named `packages.yml` at the top level (next to `dbt_project.yml`) and pastes the same way: press **Cmd+S**; in the **Save As** box at the top, replace the suggested name with `/packages.yml` and click **OK**. If pasting doesn't work, say: "Click inside the editor, then press **Cmd+A** and **Cmd+V**." Show the two short files and explain each in one line. |
 | Learner | Saves the work to the project's history. Give these as numbered steps, one message, then wait for "done": "In the **dbt** tab (titled 'dbt Studio'): 1. On the left, under **Version control**, click the button **Commit and sync**. 2. A window opens with a box for a message. Type `F1 tutorial`. 3. Click the button at the bottom of that window that commits (**Commit Changes**). 4. When it's done, the button on the left changes to **Create a pull request on GitHub** (or **Merge this branch to main**). Don't click that one; just tell me 'done'." If Studio first asks for a **branch** (dbt protects `main`): "Type `f1` as the branch name and click **Create**", then the same steps, then **Merge this branch to main**. |
 | Learner | Answers the predict question. |
-| Tutor | `bin/f1 dbt run --wait 15`: starts the job (`dbt build`) and waits, usually 2 to 4 minutes. Open the **job** link in the browser so the learner can watch the steps go green. Meanwhile, the business leader question or "tell me more". |
+| Tutor | `bin/f1 dbt run --wait 15`: starts the job (`dbt build`) and waits, usually 2 to 4 minutes. Open the **job** link in the browser so the learner can watch the steps go green. Meanwhile, the team principal question or "tell me more". |
 | Tutor | `bin/f1 dbt winner`: the Singapore winner, now with a name. |
-| Tutor | `bin/f1 dbt context`: the four context tables, one join rule (`qualifying_to_race`) and the start of the dataset guide. Point at the join's description: "That sentence is written for an AI. It's the catalogue entry." |
+| Tutor | `bin/f1 dbt context`: the four context tables, one join rule (`qualifying_to_race`) and the start of the dataset guide. Point at the join's description: "That sentence is written for an AI. It's a line of the briefing notes." |
 | Tutor | `bin/f1 check 3` |
-| Tutor | If the full season is still loading (`bin/f1 status`), suggest pausing here: "Lesson 4 is better with the whole season. Come back later and say **Start the F1 tutorial**." |
+| Tutor | If the full season is still loading (`bin/f1 status`), suggest pausing here: "Lesson 4 is better with the whole season. Come back later and say **Start the F1 tutorial**." Meanwhile, offer `lessons/explore.md`. |
 
 ### If the dbt account already has a project
 
@@ -87,27 +89,27 @@ question as Lesson 2, now on dbt's tables:
 
     select m.meeting_name, r.position, r.driver_number, d.full_name from F1T_DEMO.F1.SESSION_RESULT r join F1T_DEMO.F1.SESSIONS s on s.session_key = r.session_key join F1T_DEMO.F1.MEETINGS m on m.meeting_key = s.meeting_key join F1T_DEMO.F1.SESSION_ENTRIES e on e.session_key = r.session_key and e.driver_number = r.driver_number join F1T_DEMO.F1.DRIVERS d on d.driver_id = e.driver_id where m.meeting_name ilike '%Singapore%' and s.session_name = 'Race' and r.position <= 3 order by r.position;
 
-Point at the new `full_name` column. Then the catalogue itself:
+Point at the new `full_name` column. Then the briefing notes themselves:
 
     select table_name, description from F1T_DEMO.AGENTS.DBT_TABLES;
 
 Point at the `session_result` row: one plain sentence saying what one row is. The AI reads this before it writes SQL.
 
-## Talking to a business leader
+## Talking to the team principal
 
-"dbt is where the business meaning of the data lives: what each table means, how they join, and the tests that prove
-it. The same meaning becomes the AI's context, so the AI gets the same answers as the dashboards."
+"dbt is where the meaning of the data lives: what each table means, how they join, and the tests that prove
+it. The same meaning becomes the AI's context, so the AI gets the same answers as the team's own reports."
 
 If they ask: "Why pay for the dbt platform when dbt Core is free?"
 Answer: dbt Core is the engine. The platform runs it reliably on a schedule, keeps the history of every run, gives
 the team one place to edit and review changes without installing anything, and adds what larger teams need (CI
 checks before a change goes live, documentation, the semantic layer, access control). It's the difference between a
-script on someone's laptop and a service the business can depend on.
+script on someone's laptop and a service the team can depend on.
 
 ## Check yourself
 
-1. "The raw data said 'car 4 won'. Why is that not good enough for an analyst, or an AI?"
-   Good answers mention: numbers are reused and mean nothing to a reader; the name has to be joined in the right
+1. "The raw data said 'car 4 won'. Why is that not good enough for a commentator, an analyst, or an AI?"
+   Good answers mention: people talk in drivers and teams, not numbers; numbers are reused and drivers change teams; the name has to be joined in the right
    way, per season; dbt does that once, tested, for everyone.
 2. "Where does the AI's context come from, and who keeps it up to date?"
    Good answers mention: the descriptions, grains and joins the data team writes in dbt; they are published on every

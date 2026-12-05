@@ -5,8 +5,8 @@ learner writes their own question, then asks it again with the context hidden an
 
 ## Concept card
 
-Picture: the AI agent is a researcher with a read-only library card. With the catalogue, it goes straight to the
-right shelves; without it, it wanders the aisles opening books.
+Picture: the AI agent is the analyst on the pit wall, with a read-only pass. With the briefing notes, it goes
+straight to the right screens; without them, it opens every screen and works out what each one means.
 
 - An **AI agent** answers by using tools, step by step, not from memory. Ours has three: read the context, run a
   read-only SQL query, and search documents.
@@ -28,8 +28,9 @@ right shelves; without it, it wanders the aisles opening books.
 | Learner | Writes their own first question, here in this chat. If they want a suggestion: "Which drivers gained the most places from qualifying to the race in 2025?" If the app asks to allow the analyst's tools, they click **Allow**. |
 | Tutor | Answers with the tools only (see "The analyst's tools in this chat" in your rules): `get_context` first, then `run_sql`; show the SQL and the answer. |
 | Learner | Answers the predict question. |
-| Learner | Opens a **new Code session** in the `analyst-no-context` folder. Say: "In the Claude app, start a new session in the Code tab and choose the folder `<full path>/analyst-no-context`. Ask exactly the same question there, allow the tools if asked, then come back here and say **done**." Give the question as one line they can copy. If you can start that session for them, offer to. |
-| Tutor | `bin/f1 experiment`: one line per chat, with the number of SQL queries each needed. Compare the two, and the answers. |
+| Learner | Opens a **new Code session** in the `analyst-no-context` folder. Say: "In the Claude app, start a new session in the Code tab and choose the folder `<full path>/analyst-no-context`. Ask exactly the same question there, allow the tools if asked, then come back here and say **done**." Give the question as one line they can copy. If you can start that session for them, offer to; send it only their question, word for word, with no hints from this chat. |
+| Tutor | `bin/f1 experiment`: one line per chat, with the number of SQL queries each needed. Compare the two, and the answers: besides the count, look for what the no-context answer missed (teams, a caveat) or claimed without a query. |
+| Tutor | **Keep experimenting.** Tell the learner they now have two analysts side by side and the second one stays open: this chat **with** the briefing notes, and the `analyst-no-context` session (same tools, same data, same read-only pass) **without** them, because there `get_context` returns only the rules. They can ask the same question in both as often as they like, compare the answers and the SQL, and say **count queries** for `bin/f1 experiment`. Suggest questions where the notes matter most: "Which team gained the most places from qualifying to the finish?" (grid and result are filed under different sessions), "What local time did the Singapore Grand Prix start?" (times are UTC), "How many overtakes did Lando Norris make?" (pit-stop and penalty swaps count too), "Who led the constructors' championship after Singapore?" (points are running totals; adding them double-counts). Every question only reads. |
 | Tutor | `bin/f1 check 4` (it needs the full season loaded and modelled; if it isn't yet, say the lesson finishes once it is, and offer to go on to Lesson 5 meanwhile) |
 
 Expected answers:
@@ -57,12 +58,12 @@ with and without context, side by side.
 after the account part (for example `https://app.snowflake.com/<org>/<account>/`). Point at the queries each chat
 ran: fewer, and simpler, with the context. Every query the AI runs is on record there.
 
-## Talking to a business leader
+## Talking to the team principal
 
 "Context doesn't just make AI correct, it makes it efficient and repeatable: fewer queries, lower cost, and the same
 answer every time."
 
-If they ask: "Is it safe to let an AI query our warehouse?"
+If they ask: "Is it safe to let an AI query our data?"
 Answer: It signs in as its own user with a read-only role, so the warehouse itself refuses anything else, and every
 query is logged. It sees only what that role is granted. And because it reads the warehouse directly, there's no
 extra copy of the data to secure.

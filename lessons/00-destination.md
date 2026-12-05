@@ -4,11 +4,11 @@ No accounts needed. The learner only answers questions.
 
 ## Concept card
 
-Picture: today we look at the books out in the world (raw data); over the next lessons we build the library around
-them.
+Picture: today we look at the timing feed as it leaves the track (raw data). Over the next lessons we build the team
+around it: the data link, mission control, the race engineers and an analyst on the pit wall.
 
 - Data about almost anything is already out there, behind an API (a web address that answers with data).
-- Raw API data is exact but not ready: it says "car 4", not a driver's name, and 155 weather readings, not
+- Raw API data is exact but not ready: it says "car 4", not a driver and a team, and 155 weather readings, not
   "it rained".
 - To answer questions reliably, you **load** the data, **store** it in one place, **model** it so its meaning is
   written down, and give an AI **read-only access plus that meaning** (the *context*).
@@ -46,7 +46,7 @@ is the raw answer, as the API sends it: point at `"driver_number":4`, with no na
 
 ## The six stages
 
-`bin/f1 map 0` shows them in the order the data flows, each with its library picture: source, load (Fivetran),
+`bin/f1 map 0` shows them in the order the data flows, each with its part of the F1 team: source, load (Fivetran),
 store (Snowflake), model (dbt), search (embeddings), answer (the agent). The same map opens every lesson with
 "you are here".
 
@@ -68,18 +68,18 @@ means lower cost and faster, more repeatable answers. The learner measures this 
 Say: "Today the API told us car 4 won. By Lesson 4 you'll ask questions like this one in plain English and get
 answers you can check."
 
-## Talking to a business leader
+## Talking to the team principal
 
-"Your data is already out there; the hard part is making it reliable and understandable to AI."
+"The data is already out there; the hard part is making it reliable and understandable to AI."
 
-If they ask: "Can't the AI just call our APIs directly?"
+If they ask: "Can't the AI just call the APIs directly?"
 Answer: For one question, maybe. But APIs return raw codes, limit how fast you can ask (OpenF1 allows one call every
 2 seconds and refuses during live races), and keep no history the way a warehouse does. Every question repeats the
 work. A pipeline plus context makes answers consistent, fast and governed.
 
 ## Check yourself
 
-1. "A business leader says their AI can just read the company's APIs directly. What did you see today that makes
+1. "The team principal says the AI could just read the OpenF1 API directly. What did you see today that makes
    that harder than it sounds?"
    Good answers mention: raw codes (car 4, not a name), lots of rows to make sense of, rate limits or refusals,
    several calls for one answer.
