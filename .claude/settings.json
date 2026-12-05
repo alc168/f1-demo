@@ -19,7 +19,10 @@
       "Bash(bin/f1 sql:*)",
       "Bash(bin/f1 ollama:*)",
       "Bash(bin/f1 embed:*)",
-      "Bash(bin/f1 search:*)"
+      "Bash(bin/f1 search:*)",
+      "Bash(bin/f1 status:*)",
+      "Bash(bin/f1 map:*)",
+      "Bash(bin/f1 introduced)"
     ],
     "ask": [
       "Bash(bin/f1 remove:*)"

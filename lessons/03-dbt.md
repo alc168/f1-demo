@@ -6,6 +6,9 @@ and writes the context layer the agent will read in Lesson 4.
 
 ## Concept card
 
+Picture: dbt is the librarian. It checks every book that arrives, puts a proper label on it, and writes the
+catalogue that says what each shelf holds and which books go together.
+
 - **Raw versus modelled:** Fivetran's copy is faithful but raw (car 4, not a name). **dbt** turns it into clean,
   tested tables with one clear meaning each: one row per driver per race, names attached.
 - A dbt project is **SQL plus descriptions plus tests**, kept in git. The **dbt platform** runs it on a schedule,
@@ -22,20 +25,20 @@ and writes the context layer the agent will read in Lesson 4.
 | Who | What |
 |---|---|
 | Claude | Opens https://www.getdbt.com/signup in the browser. Says: "Use an email that doesn't already have a dbt login, so this trial stays separate from any company account." |
-| Learner | Signs up and confirms the email. If dbt offers to set up a project, they click **Skip** (or close it): Claude creates the project by API. |
+| Learner | Signs up and confirms the email. If dbt offers to set up a project or connect a warehouse, they click **Skip** (or close it): Claude creates the project. |
 | Claude | Reads the address in the browser's address bar (for example `https://ab123.us1.dbt.com/...`; it isn't secret) and runs `bin/f1 dbt host <that address>`. |
-| Learner | Makes a token: **Account settings** (gear or their name) → **API tokens** → **Personal tokens** → **Create personal access token**, any name, then copies it. |
-| Claude | `bin/f1 secret dbt_token`. A small Mac window opens; the learner pastes the token there. Say: "It goes straight into your Mac's Keychain. I never see it." |
-| Claude | `bin/f1 dbt setup`: creates the project `F1T F1 analyst`, the Snowflake connection (as the service user with its key, read from your Mac, never shown), a dbt-managed git repository, two environments and a job. Show the lines and keep the two links. |
-| Learner | Opens the **studio** link. If Studio shows **Initialize dbt project**, they click it. |
-| Claude | Puts the two files in place, in the browser: `bin/f1 dbt files --copy dbt_project.yml`, opens `dbt_project.yml` in Studio, selects all and pastes. Then `bin/f1 dbt files --copy packages.yml` and creates `packages.yml` at the top level the same way. Deletes the `models/example` folder (dbt's sample). Show the learner the two short files and explain them in one line each. |
-| Learner | Clicks **Commit and sync** (any message, for example "F1 tutorial"). |
+| Learner | Makes a token. Say: "Click the **gear** or **your name** (top or bottom left), then **Account settings**, then **API tokens** → **Personal tokens**, then **Create personal access token**. Any name is fine." dbt shows the token once. |
+| Claude | `bin/f1 secret dbt_token`. Say: "Click the **copy** icon next to the token. In the small Mac window, click in the box, press **Cmd+V**, then **Save**. I never see it." |
+| Claude | `bin/f1 dbt setup`: creates the project `F1T F1 analyst`, the Snowflake connection (as the service user, with its key read from your Mac and never shown), a dbt-managed git repository, two environments and a job. It first checks the trial has no other project; if it has one, see Common errors. Say one line per object, in plain words. |
+| Learner | Opens the **studio** link that setup printed (Claude clicks it in the browser if it can). If Studio shows **Initialize dbt project**, the learner clicks it. |
+| Claude | Puts in the two files, in the browser: `bin/f1 dbt files --copy dbt_project.yml`, opens `dbt_project.yml` in Studio's file list, clicks in the editor, presses Cmd+A then Cmd+V. Then `bin/f1 dbt files --copy packages.yml`, creates a file named `packages.yml` at the top level (next to `dbt_project.yml`) and pastes the same way. Then deletes the `models/example` folder (right-click → Delete). If pasting doesn't work, say: "Click inside the editor, then press **Cmd+A** and **Cmd+V**." Show the two short files and explain each in one line. |
+| Learner | Saves the work to the project's history. Say: "Top left, click **Commit and sync**, type `F1 tutorial` as the message, then click **Commit changes**." If Studio first asks for a **branch** (dbt protects `main`): "Type `f1` as the branch name and click **Create**. Then **Commit and sync**, then **Merge this branch to main**." Wait for "done". |
 | Learner | Answers the predict question. |
-| Learner | Opens the **job** link and clicks **Run now**. |
-| Claude | `bin/f1 dbt status --wait 15` (usually 2 to 4 minutes). Meanwhile, the business leader question or "tell me more". |
+| Claude | `bin/f1 dbt run --wait 15`: starts the job (`dbt build`) and waits, usually 2 to 4 minutes. Open the **job** link in the browser so the learner can watch the steps go green. Meanwhile, the business leader question or "tell me more". |
 | Claude | `bin/f1 dbt winner`: the Singapore winner, now with a name. |
-| Claude | `bin/f1 dbt context`: the four context tables, one join rule (`qualifying_to_race`), and the start of the dataset guide. Point at the join's description: that sentence is written for an AI. |
+| Claude | `bin/f1 dbt context`: the four context tables, one join rule (`qualifying_to_race`) and the start of the dataset guide. Point at the join's description: "That sentence is written for an AI. It's the catalogue entry." |
 | Claude | `bin/f1 check 3` |
+| Claude | If the full season is still loading (`bin/f1 status`), suggest pausing here: "Lesson 4 is better with the whole season. Come back later and say **Start the F1 tutorial**." |
 
 The two files say: "use the F1 models from the tutorial's public repo" (`packages.yml`) and "the prefix is F1T"
 (`dbt_project.yml`). Everything else (about 30 models, their tests and descriptions) comes from that package.
@@ -80,7 +83,7 @@ script on someone's laptop and a service the business can depend on.
 
     ✓ job: F1T build (runs dbt build; you start it)
 
-`bin/f1 dbt status --wait 15` ends with `✓ dbt job: Success (...)`.
+`bin/f1 dbt run --wait 15` starts the job and ends with `✔ dbt job: Success (...)`.
 
 `bin/f1 dbt winner` prints the meeting, the winner's full name, the car number and the `driver_id`.
 
@@ -91,16 +94,18 @@ complete."
 
 - **"this dbt account already has a project"**. The trial allows one project. If dbt's welcome screens made one,
   the learner deletes it (Account settings → Projects → the project → Delete); then run `bin/f1 dbt setup` again.
+- **Typing in Studio's editor doesn't work** in the browser. The learner clicks in the editor and presses Cmd+A,
+  then Cmd+V (Claude has already copied the file).
 - **"dbt didn't accept the token"**. The token was pasted wrongly, or it's a service token. Make a personal access
   token and save it again.
-- **Studio asks for a branch** before committing. Create one (any name), commit, then click **Merge this branch to
-  main**. The job runs what is on `main`.
+- **The job ran the old files.** The commit is on a branch, not on `main`. In Studio click **Merge this branch to
+  main**, then `bin/f1 dbt run --wait 15` again.
 - **The run fails at "dbt deps"**. `packages.yml` is wrong or in a folder. It must be at the top level, next to
   `dbt_project.yml`, with exactly the text from `bin/f1 dbt files`.
 - **The run fails with a Snowflake permission error**. Lesson 1's script didn't finish; `bin/f1 check 1` shows what
   is missing.
 - **A test fails**. Read the test's name in the run log aloud: that's the point of tests. Usually the data is still
-  syncing; wait for `bin/f1 fivetran status` to show a success and run the job again.
+  syncing; wait for `bin/f1 fivetran status` to show a success, then `bin/f1 dbt run --wait 15` again.
 
 ## Tell me more (Deep track)
 

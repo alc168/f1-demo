@@ -31,6 +31,19 @@ def launcher(cfg: Config) -> str:
     return str((cfg.kit_dir / "bin" / "f1-mcp").resolve())
 
 
+def add_tutor(cfg: Config) -> None:
+    """Give the tutorial folder's own Claude Code sessions the analyst tools (with context), so the learner can ask
+    questions in the same chat from Lesson 4. Written by `bin/f1 setup` and again when the prefix changes. Both
+    files are local to the tutorial folder and go with it."""
+    server = cfg.names.mcp_server
+    (cfg.kit_dir / ".mcp.json").write_text(json.dumps({"mcpServers": {server: {
+        "command": launcher(cfg), "args": [], "env": {"F1_CONTEXT": "on"}}}}, indent=2) + "\n")
+    local = cfg.kit_dir / ".claude" / "settings.local.json"
+    local.parent.mkdir(exist_ok=True)
+    local.write_text(json.dumps({"enabledMcpjsonServers": [server],
+                                 "permissions": {"allow": [f"mcp__{server}"]}}, indent=2) + "\n")
+
+
 def folders(cfg: Config) -> dict[str, Path]:
     return {"on": cfg.kit_dir / "analyst", "off": cfg.kit_dir / "analyst-no-context"}
 

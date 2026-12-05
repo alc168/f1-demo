@@ -16,14 +16,39 @@ def lesson_files(cfg: config.Config) -> list[str]:
 
 
 def cmd_status(cfg, st, a) -> int:
-    lessons = lesson_files(cfg)
-    done = [n for n in lessons if st.is_done(int(n[:2]))]
-    nxt = next((n for n in lessons if n not in done), None)
-    print(f"Prefix {cfg.prefix} · track {st.data['track'] or 'not chosen'} · "
-          f"{len(done)} of {len(lessons)} lessons done")
-    for n in lessons:
-        (ui.ok if n in done else ui.info)(f"lesson {n}")
-    print(f"Next: lessons/{nxt}.md" if nxt else "All lessons done.")
+    from . import progress
+    done = [n for n in progress.TITLES if st.is_done(n)]
+    nxt = progress.next_lesson(st)
+    if st.fact("introduced") and not done:
+        print("The introduction was already given (in the install chat): don't repeat it.")
+    print(f"{len(done)} of {len(progress.TITLES)} lessons done · track {st.data['track'] or 'not chosen'} · "
+          f"prefix {cfg.prefix}")
+    for n, title in progress.TITLES.items():
+        (ui.ok if n in done else ui.info)(f"Lesson {n}: {title}")
+    if nxt is None:
+        print("All lessons done.")
+    else:
+        print(f"Next: Lesson {nxt}, {progress.TITLES[nxt]} (lessons/{lesson_file(cfg, nxt)}.md)")
+    if done and not a.quick:
+        for line in progress.running(cfg, st):
+            ui.info(f"Still running: {line}")
+    return 0
+
+
+def lesson_file(cfg, n: int) -> str:
+    return next((f for f in lesson_files(cfg) if f.startswith(f"{n:02d}")), f"{n:02d}")
+
+
+def cmd_introduced(cfg, st, a) -> int:
+    st.set_fact("introduced", True)
+    st.save()
+    return 0
+
+
+def cmd_map(cfg, st, a) -> int:
+    from . import progress
+    lesson = a.lesson if a.lesson is not None else progress.next_lesson(st)
+    print(progress.map_text(lesson))
     return 0
 
 
@@ -36,9 +61,10 @@ def cmd_check(cfg, st, a) -> int:
     if fn is None:
         raise F1Error(f"there is no check for lesson {a.lesson} yet")
     if doctor.show(fn(cfg, st)):
+        from . import progress
         st.mark_done(a.lesson)
         st.save()
-        print(f"Lesson {a.lesson} is complete.")
+        print(f"Lesson {a.lesson} is complete. {progress.DONE.get(a.lesson, '')}".rstrip())
         return 0
     print(f"Lesson {a.lesson} is not complete yet.")
     return 1
@@ -87,6 +113,9 @@ def cmd_prefix(cfg, st, a) -> int:
         raise F1Error(f"the tutorial has already created {cfg.prefix}_ objects; remove them first "
                       "(bin/f1 remove --cloud) before changing the prefix")
     prefix = config.set_prefix(cfg.kit_dir, a.name)
+    if (cfg.kit_dir / ".mcp.json").exists():
+        from . import mcp_setup
+        mcp_setup.add_tutor(config.load(cfg.kit_dir))
     ui.ok(f"prefix set to {prefix}: everything this tutorial creates will be named {prefix}_..., "
           f"for example {prefix}_DEMO")
     return 0
@@ -168,6 +197,9 @@ def cmd_ft_widen(cfg, st, a) -> int:
     print("Switching both connectors to the whole 2025 season (the next syncs take longer)...")
     for line in fivetran.deploy(cfg, st, "full"):
         ui.ok(line)
+    from .state import now
+    st.set_fact("fivetran_widened_at", now())
+    st.save()
     print("Data already loaded stays; the next sync adds the rest. Syncs run every 6 hours, or start one now in "
           "Fivetran with Sync Now.")
     return 0
@@ -231,6 +263,17 @@ def cmd_dbt_files(cfg, st, a) -> int:
     return 0
 
 
+def cmd_dbt_run(cfg, st, a) -> int:
+    from . import dbt_platform
+    ui.ok(dbt_platform.trigger(cfg, st))
+    for name, url in dbt_platform.urls(cfg, st).items():
+        if name == "job":
+            ui.info(f"watch it here: {url}")
+    if a.wait:
+        return cmd_dbt_status(cfg, st, a)
+    return 0
+
+
 def cmd_dbt_status(cfg, st, a) -> int:
     from . import dbt_platform
     run = dbt_platform.wait(cfg, st, a.wait) if a.wait else dbt_platform.last_run(cfg, st)
@@ -284,7 +327,8 @@ def cmd_mcp_add(cfg, st, a) -> int:
     if a.client == "claude":
         for line in mcp_setup.add_claude(cfg, st):
             ui.ok(line)
-        print("Open the analyst folder in a new Code session and allow the tools when Claude asks.")
+        print("This chat already has the tools. For the experiment, open a new Code session in the "
+              "analyst-no-context folder; for Lesson 6, the analyst folder is a second agent.")
     else:
         ui.ok(mcp_setup.add_codex(cfg, st))
         print("Restart Codex (or open a new Codex session) to pick up the tools.")
@@ -372,6 +416,8 @@ def cmd_record_setup(cfg, st, a) -> int:
     st.record("dir", str(kit / ".tools"), existed=a.tools_existed == "1", uv_version=a.uv_version)
     st.record("dir", str(kit / ".venv"), existed=a.venv_existed == "1")
     st.save()
+    from . import mcp_setup
+    mcp_setup.add_tutor(config.load(cfg.kit_dir))
     return 0
 
 
@@ -392,7 +438,13 @@ def cmd_secret_saved(cfg, st, a) -> int:
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="f1", description="F1 tutorial helper. Claude runs these commands.")
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("status", help="where the learner is").set_defaults(fn=cmd_status)
+    sp = sub.add_parser("status", help="where the learner is, and anything still running")
+    sp.add_argument("--quick", action="store_true", help="don't ask Fivetran or dbt what is running")
+    sp.set_defaults(fn=cmd_status)
+    sub.add_parser("introduced", help="note that the introduction was given").set_defaults(fn=cmd_introduced)
+    mp = sub.add_parser("map", help="the six stages, with 'you are here'")
+    mp.add_argument("lesson", type=int, nargs="?")
+    mp.set_defaults(fn=cmd_map)
     sub.add_parser("doctor", help="is this Mac ready?").set_defaults(fn=cmd_doctor)
     c = sub.add_parser("check", help="is lesson N done?")
     c.add_argument("lesson", type=int)
@@ -449,6 +501,9 @@ def parser() -> argparse.ArgumentParser:
     dfl = dbt.add_parser("files", help="the two files to type in Studio")
     dfl.add_argument("--copy", choices=["dbt_project.yml", "packages.yml"])
     dfl.set_defaults(fn=cmd_dbt_files)
+    dr = dbt.add_parser("run", help="start the dbt job (dbt build) and optionally wait for it")
+    dr.add_argument("--wait", type=float, default=0, metavar="MINUTES")
+    dr.set_defaults(fn=cmd_dbt_run)
     ds = dbt.add_parser("status", help="the dbt job's latest run")
     ds.add_argument("--wait", type=float, default=0, metavar="MINUTES", help="wait for the run to finish")
     ds.set_defaults(fn=cmd_dbt_status)

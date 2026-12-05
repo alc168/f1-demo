@@ -6,6 +6,9 @@ answers a question that mixes numbers and documents, with citations.
 
 ## Concept card
 
+Picture: so far the researcher can only look books up by their exact title. Embeddings let it find a passage by
+what it's about, even when the words are different.
+
 - Half of what a business knows is **text**: contracts, tickets, calls, rules. Numbers alone can't answer "why".
 - An **embedding** turns a passage into a list of numbers (768 here) that captures its meaning. Passages that mean
   similar things get similar numbers, even with different words.
@@ -24,7 +27,7 @@ answers a question that mixes numbers and documents, with citations.
 | Learner | Answers the predict question. |
 | Claude | `bin/f1 search "limit on how much rubber a team can use" --mode keyword`, then the same with `--mode vector`. Compare the top results. |
 | Learner | Writes their own search in plain words, about anything in the documents (rules, what a driver said). Claude runs it both ways. |
-| Learner | In the `analyst` session, asks: "How does bad weather affect Ferrari?" and reads the citations. |
+| Learner | Asks here in this chat: "How does bad weather affect Ferrari?" and reads the citations. Claude answers with the tools only. |
 | Claude | `bin/f1 check 5` |
 
 ## Predict

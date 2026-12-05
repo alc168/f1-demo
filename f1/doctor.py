@@ -191,13 +191,16 @@ def check_4(cfg: Config, st: State) -> list[Check]:
     from . import mcp_setup, snowflake as sf
     checks: list[Check] = []
     f = mcp_setup.folders(cfg)
-    checks.append((all((d / ".mcp.json").exists() for d in f.values()), "analyst folders set up for Claude Code",
+    checks.append(((cfg.kit_dir / ".mcp.json").exists(), "this tutorial folder's chats have the analyst's tools",
+                   "ask Claude to run: bin/f1 setup"))
+    checks.append(((f["off"] / ".mcp.json").exists(), "the no-context folder is set up for the experiment",
                    "ask Claude to run: bin/f1 mcp add claude"))
     calls = mcp_setup.tool_calls(cfg, since_hours=24 * 30)
     on = [c for c in calls if c["context"] and c["calls"].get("run_sql")]
     off = [c for c in calls if not c["context"] and c["calls"].get("run_sql")]
-    checks.append((bool(on), "asked the analyst a question with the context", "ask a question in analyst/"))
-    checks.append((bool(off), "asked the same question without the context", "ask it in analyst-no-context/"))
+    checks.append((bool(on), "asked the analyst a question with the context", "ask a question in this chat"))
+    checks.append((bool(off), "asked the same question without the context",
+                   "ask it in a chat opened in the analyst-no-context folder"))
 
     def season():
         con = sf.connect(cfg, st, "agent")
@@ -243,12 +246,14 @@ def check_6(cfg: Config, st: State) -> list[Check]:
     from . import mcp_setup
     text = mcp_setup.CODEX_CONFIG.read_text() if mcp_setup.CODEX_CONFIG.exists() else ""
     answers = st.data["answers"].get("6", {})
-    skipped = str(answers.get("codex", "")).lower().startswith("skipped")
+    codex = f"[mcp_servers.{cfg.names.mcp_server}]" in text
+    other = (mcp_setup.folders(cfg)["on"] / ".mcp.json").exists()
     return [
-        (skipped or f"[mcp_servers.{cfg.names.mcp_server}]" in text,
-         "Codex skipped (no Codex)" if skipped else "Codex has the analyst's tools",
-         "ask Claude to run: bin/f1 mcp add codex"),
-        (bool(answers.get("codex")), "compared Codex's answer with Claude's", "ask the check question in Codex"),
+        (codex or other, "a second agent has the analyst's tools" + (" (Codex)" if codex else
+                                                                     " (a new Claude chat)" if other else ""),
+         "ask Claude to run: bin/f1 mcp add codex, or bin/f1 mcp add claude"),
+        (bool(answers.get("second")), "compared the second agent's answers with the answer card",
+         "ask the answer card's questions in the second agent"),
         (bool(answers.get("teachback")), "explained the whole pipeline back", "do the teach-back"),
     ]
 

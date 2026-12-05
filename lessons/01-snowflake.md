@@ -5,6 +5,9 @@ Claude makes the keys, writes the script, puts it in a worksheet and tests the l
 
 ## Concept card
 
+Picture: Snowflake is the library building. We build it with locked doors and three kinds of library card: one for
+the delivery van, one for the librarian, and a read-only card for the AI researcher.
+
 - **Snowflake** is a cloud data warehouse: one place where all the data lives, so everyone (and every AI tool) asks
   the same copy.
 - A **warehouse** in Snowflake is the compute that runs queries; the **database** is where the data is stored. They
@@ -48,8 +51,8 @@ Snowsight.
 |---|---|
 | Claude | `bin/f1 keys`: makes two key pairs, one for the service user (Fivetran and dbt) and one for the agent. Say: "The private keys stay in a folder only you can read; Snowflake only ever sees the public halves." |
 | Claude | `bin/f1 snowflake setup-sql --copy`: writes the setup script and copies it to the clipboard. |
-| Claude | In Snowsight, opens a new SQL file (**Create → SQL file** in the left menu; older Snowsight: **+ Create → SQL Worksheet**), clicks into the editor and pastes with Cmd+V. If pasting doesn't work, ask the learner to click in the editor and press Cmd+V. Walk through the five numbered sections in one line each. |
-| Learner | Clicks **Run All**: the **▾** next to the blue Run button, then Run All (or Cmd+Shift+Return). The plain Run button only runs one statement. |
+| Claude | In Snowsight, opens a new SQL file (**Create → SQL file** in the left menu; older Snowsight: **+ Create → SQL Worksheet**), clicks into the editor and pastes with Cmd+V. If pasting doesn't work, ask the learner to click in the editor and press Cmd+V. *(Deep)* Walk through the five numbered sections in one line each. |
+| Learner | Runs the whole script. Say: "Top right of the editor, click the small **▾** arrow next to the blue **Run** button, then click **Run All**." Point at the arrow. (Cmd+Shift+Return does the same. The blue button on its own runs only one line.) Wait for "done": the results area shows a table with `ACCOUNT_IDENTIFIER` and `setup done`. |
 | Claude | Reads `ACCOUNT_IDENTIFIER` from the result and runs `bin/f1 snowflake account <identifier>` (it isn't secret). |
 | Learner | Answers the predict question. |
 | Claude | `bin/f1 snowflake try-write`: the agent's user reads, then tries to create a table. Show the refusal line. |

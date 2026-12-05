@@ -14,4 +14,4 @@ def test_a_folder_called_f1_in_the_current_directory_is_not_imported(tmp_path):
     (decoy / "__main__.py").write_text("print('DECOY')")
     r = subprocess.run([str(KIT / "bin" / "f1"), "status"], cwd=tmp_path, capture_output=True, text=True)
     assert "DECOY" not in r.stdout
-    assert "Prefix" in r.stdout
+    assert "lessons done" in r.stdout

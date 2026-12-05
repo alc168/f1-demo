@@ -293,6 +293,17 @@ def last_run(cfg: Config, st: State) -> dict | None:
     return runs[0] if runs else None
 
 
+def trigger(cfg: Config, st: State) -> str:
+    """Start the job. Re-runnable: if a run is already queued or running, that one is used."""
+    current = last_run(cfg, st)
+    if current and not current.get("is_complete"):
+        return f"the dbt job is already running ({current.get('status_humanized')})"
+    api = Api(cfg, st)
+    acct, job = api.account_id(st), rec_id(st, "dbt_job")
+    run = api.call("POST", f"/api/v2/accounts/{acct}/jobs/{job}/run/", json={"cause": "F1 tutorial"})
+    return f"started the dbt job (run {run.get('id')})"
+
+
 def wait(cfg: Config, st: State, minutes: float = 15, progress=print) -> dict | None:
     """Wait for the latest run of the job to finish (the learner starts it)."""
     end, last = time.time() + minutes * 60, None

@@ -1,11 +1,15 @@
 # Lesson 6: Prove it, and present it
 
-A second agent from another company (Codex, from OpenAI) gets the same tools and must give the same answers. Then the
+A second agent (Codex from OpenAI, or a fresh Claude chat on a different model) gets the same tools and must give
+the same answers. Then the
 learner explains the whole pipeline back, and leaves with a 5-minute demo they can run for anyone.
 
 Support fades here: the learner drives, Claude checks.
 
 ## Concept card
+
+Picture: a second researcher, trained somewhere else, walks into the same library with the same catalogue. If both
+come back with the same numbers, the catalogue is doing its job.
 
 - The context layer belongs to **the data team, not to one AI vendor**. Any agent that speaks MCP can use it.
 - Same tools + same context = **the same numbers**, whichever model asks. That is what makes answers trustworthy
@@ -18,20 +22,21 @@ Support fades here: the learner drives, Claude checks.
 
 | Who | What |
 |---|---|
-| Claude | Asks whether the learner has Codex (the Codex app, or Codex in ChatGPT's desktop app) signed in. If not, skip to the teach-back: run `bin/f1 answer 6 codex "skipped: no Codex"` and say the point in one line instead. |
-| Claude | `bin/f1 mcp add codex`: adds the analyst's tools to Codex's settings file (one marked block, removed later). |
-| Learner | Restarts Codex, opens a new chat, and pastes the questions from `lessons/answer-card.md` (Claude shows them, or copies them with the clipboard helper if pasting is easier). |
-| Learner | Reads Codex's answers against the card's expected numbers, aloud or in the chat. Claude helps compare. If a number differs, look at the SQL Codex showed for the reason. |
-| Claude | Saves the result: `bin/f1 answer 6 codex "<what matched, what didn't>"`. |
-| Learner | **Teach-back:** explains the six stages in their own words, one or two sentences each: Snowflake, Fivetran, dbt, the agent and MCP, embeddings, and why a second agent matters. Claude points out gaps kindly, one at a time. |
+| Claude | Asks: "Do you have Codex (from OpenAI) on this Mac and signed in? If not, we'll use a fresh Claude chat on a different model as the second agent: same point, nothing to install." |
+| Claude | **With Codex:** `bin/f1 mcp add codex` (adds the analyst's tools to Codex's settings in one marked block, removed later). Say: "Quit and reopen Codex, then start a new chat." |
+| Claude | **Without Codex:** `bin/f1 mcp add claude` if the `analyst` folder isn't there yet. Say: "In the Claude app, start a new session in the Code tab, choose the folder `<full path>/analyst`, and pick a **different model** from the model menu (for example a smaller, faster one)." |
+| Claude | Shows the questions from `lessons/answer-card.md` one at a time, each as one line the learner can copy. |
+| Learner | Asks them in the second agent, allows the tools if asked, and comes back with what it said (a summary in their words is enough). |
+| Claude | Compares with the card's expected numbers, line by line. If one differs, ask the learner to ask the second agent to show its SQL, and look for the reason together. |
+| Claude | Saves the result: `bin/f1 answer 6 second "<agent>: <what matched, what didn't>"`. |
+| Learner | **Teach-back:** explains the six stages in their own words, one or two sentences each, using the library picture if it helps: Snowflake, Fivetran, dbt, the agent and MCP, embeddings, and why a second agent matters. Run `bin/f1 map 6` first as a prompt. Claude points out gaps kindly, one at a time. |
 | Claude | Saves it: `bin/f1 answer 6 teachback "<their summary>"`. |
 | Claude | Shows the demo script below and offers to rehearse it once with the learner. |
 | Claude | `bin/f1 check 6` |
 
 ## Predict
 
-Before Codex answers: "Codex is a different model from a different company. Will it get the same top three
-drivers?"
+Before the second agent answers: "It's a different model. Will it get the same top three drivers?"
 
 (Yes, when it uses the tools and the context: the numbers come from the same SQL over the same data. Wording and
 format differ; the numbers shouldn't.)
@@ -62,7 +67,7 @@ cheapest this year without changing your answers.
    AI, it's the context." Show one raw table (Lesson 2's raw winner: a car number, not a name).
 2. **(1 min) The pipeline.** Fivetran loads it into Snowflake, untouched and fresh. dbt makes it trustworthy and writes
    the context. Show `bin/f1 dbt context`: one join rule in plain words.
-3. **(1.5 min) The agent.** In the `analyst` session, ask the gainers question. Point at the SQL it shows and the
+3. **(1.5 min) The agent.** In a chat opened in the `f1-tutorial` folder, ask the gainers question. Point at the SQL it shows and the
    numbers.
 4. **(1 min) The proof.** Show `bin/f1 experiment`: the same question without context took several times the queries.
 5. **(30 s) Documents.** Ask one question that needs a rule or a quote; point at the citation.
@@ -72,13 +77,14 @@ cheapest this year without changing your answers.
 
 `bin/f1 mcp add codex` prints `Codex: added f1t-analyst to ~/.codex/config.toml`.
 
-`bin/f1 check 6` shows Codex's tools (or skipped), the comparison and the teach-back, then "Lesson 6 is complete."
+`bin/f1 check 6` shows the second agent's tools (Codex or a new Claude chat), the comparison and the teach-back,
+then "Lesson 6 is complete."
 
 ## Common errors
 
 - **Codex doesn't list the tools**. It wasn't restarted, or it reads settings from a different place. Restart it; if
   still missing, skip Codex rather than editing its settings by hand.
-- **Codex's numbers differ**. Ask it to show the SQL. Most often it skipped `get_context`; ask it to call
+- **The second agent's numbers differ**. Ask it to show the SQL. Most often it skipped `get_context`; ask it to call
   `get_context` first, then ask again.
 - **"already has an mcp_servers.f1t-analyst entry"**. Something else added that name; the tutorial leaves it alone.
 

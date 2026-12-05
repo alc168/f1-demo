@@ -4,6 +4,9 @@ No accounts needed. The learner only answers questions.
 
 ## Concept card
 
+Picture: today we look at the books out in the world (raw data); over the next lessons we build the library around
+them.
+
 - Data about almost anything is already out there, behind an API (a web address that answers with data).
 - Raw API data is exact but not ready: it says "car 4", not a driver's name, and 155 weather readings, not
   "it rained".
@@ -21,7 +24,7 @@ No accounts needed. The learner only answers questions.
 | Claude | `bin/f1 setup` if `bin/f1 status` said "not set up yet". Say: "I'm installing Python into this folder only; no admin rights needed." |
 | Learner | Answers the predict question. |
 | Claude | `bin/f1 peek`: asks the public OpenF1 API who won the 2025 British Grand Prix and what the weather was. Show the raw result row first, then the plain-words line. |
-| Claude | Points out `"driver_number": 4`: the API knows who won, but only as a number. Then shows the six-stage map and the finished answer (below). |
+| Claude | Points out `"driver_number": 4`: the API knows who won, but only as a number. Then runs `bin/f1 map 0` to show the six stages, and the finished answer (below). |
 | Claude | `bin/f1 check 0` |
 
 ## Predict
@@ -37,19 +40,11 @@ can belong to different drivers in different years, which is a problem we solve 
 A real answer about a real race, straight away: Lando Norris (McLaren) won at Silverstone on 6 July 2025,
 in a race with some rain (28 of 155 weather readings). And the learner has seen how raw the data really is.
 
-## The six stages (show this map)
+## The six stages
 
-    1 SOURCE     OpenF1 API + FIA documents          public F1 data            (Lesson 0, today)
-         │
-    2 LOAD       Fivetran                            copies it, keeps it fresh (Lesson 2)
-         │
-    3 STORE      Snowflake                           one governed warehouse    (Lesson 1)
-         │
-    4 MODEL      dbt                                 trusted tables + context  (Lesson 3)
-         │
-    5 SEARCH     embeddings (Ollama, on this Mac)    search rules and          (Lesson 5)
-         │                                           interviews by meaning
-    6 ANSWER     MCP server → Claude Code, Codex     read-only agent           (Lesson 4, checked in Lesson 6)
+`bin/f1 map 0` shows them in the order the data flows, each with its library picture: source, load (Fivetran),
+store (Snowflake), model (dbt), search (embeddings), answer (the agent). The same map opens every lesson with
+"you are here".
 
 The lessons don't run in stage order. Snowflake (Lesson 1) comes before Fivetran because Fivetran needs somewhere to
 put the data. The agent (Lesson 4) comes before search (Lesson 5) because numbers are the quicker win.
@@ -110,6 +105,6 @@ work. A pipeline plus context makes answers consistent, fast and governed.
 
 - An API answers one question at a time. A warehouse holds the whole history, so you can ask questions nobody
   planned for.
-- `bin/f1 peek` made five calls, 2.1 seconds apart, to answer one question. Lesson 2 loads every race once.
+- *(Deep)* `bin/f1 peek` made five calls, 2.1 seconds apart, to answer one question. Lesson 2 loads every race once.
 - The "context" in Lesson 3 is just tables: what each table means, its grain (what one row is) and how tables join.
   The agent reads them before writing SQL.

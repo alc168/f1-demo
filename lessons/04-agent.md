@@ -5,6 +5,9 @@ learner writes their own question, then asks it again with the context hidden an
 
 ## Concept card
 
+Picture: the AI agent is a researcher with a read-only library card. With the catalogue, it goes straight to the
+right shelves; without it, it wanders the aisles opening books.
+
 - An **AI agent** answers by using tools, step by step, not from memory. Ours has three: read the context, run a
   read-only SQL query, and search documents.
 - **MCP** (Model Context Protocol) is a standard plug for agent tools: write the tools once, and Claude, Codex and
@@ -20,19 +23,20 @@ learner writes their own question, then asks it again with the context hidden an
 
 | Who | What |
 |---|---|
-| Claude | `bin/f1 mcp add claude`: makes two small folders in the tutorial folder, `analyst` (with context) and `analyst-no-context` (the same tools, context hidden). Each tells Claude Code how to start the tools and allows only them. |
-| Learner | Opens a **new Code session** in the `analyst` folder (in the Claude app: new session → choose folder → the `f1-tutorial/analyst` folder). Claude gives the full path. When asked, they allow the analyst's tools. |
-| Learner | Writes their own first question there. If they want a suggestion: "Which drivers gained the most places from qualifying to the race in 2025?" |
-| Learner | Comes back to this chat and answers the predict question. |
-| Learner | Opens a new Code session in `analyst-no-context` and asks exactly the same question. |
+| Claude | `bin/f1 fivetran status`. If the full season isn't loaded yet, say so and offer: carry on with the four races now (fine for this lesson), or widen now and come back later. If it has finished loading since dbt last ran, `bin/f1 dbt run --wait 15` first. |
+| Claude | `bin/f1 mcp add claude`: sets up the `analyst-no-context` folder for the experiment (and the `analyst` folder for Lesson 6). This chat already has the analyst's tools. |
+| Learner | Writes their own first question, here in this chat. If they want a suggestion: "Which drivers gained the most places from qualifying to the race in 2025?" If the app asks to allow the analyst's tools, they click **Allow**. |
+| Claude | Answers with the tools only (see "The analyst's tools in this chat" in your rules): `get_context` first, then `run_sql`; show the SQL and the answer. |
+| Learner | Answers the predict question. |
+| Learner | Opens a **new Code session** in the `analyst-no-context` folder. Say: "In the Claude app, start a new session in the Code tab and choose the folder `<full path>/analyst-no-context`. Ask exactly the same question there, allow the tools if asked, then come back here and say **done**." Give the question as one line they can copy. If you can start that session for them, offer to. |
 | Claude | `bin/f1 experiment`: one line per chat, with the number of SQL queries each needed. Compare the two, and the answers. |
-| Claude | `bin/f1 fivetran status`. If the full season isn't loaded yet (Lesson 2's widen step), offer to widen now, or pause here. When both connections show a success after widening, the learner clicks **Run now** on the dbt job again and Claude runs `bin/f1 dbt status --wait 15`. |
-| Learner | Asks, in the `analyst` session, the season question below. |
-| Claude | `bin/f1 check 4` |
+| Claude | `bin/f1 check 4` (it needs the full season loaded and modelled; if it isn't yet, say the lesson finishes once it is, and offer to go on to Lesson 5 meanwhile) |
 
-The season question, once the full season is loaded: "Which drivers gained the most places from qualifying to the
-race over the 2025 season?" Expected: Hülkenberg +75, Bearman +73, Albon +66 (then Ocon +61, Hamilton and Stroll
-+53). If the learner's numbers differ, look at the SQL the agent showed: did it use the `qualifying_to_race` join?
+Expected answers:
+- **Four races** (the small load): the top gainer in our run was Albon, +20 net places. Trust the agent's SQL over
+  this note: the exact list depends on what has loaded.
+- **Full season**: Hülkenberg +75, Bearman +73, Albon +66 (then Ocon +61, Hamilton and Stroll +53). If the numbers
+  differ, look at the SQL: did it use the `qualifying_to_race` join?
 
 ## Predict
 
@@ -69,22 +73,24 @@ extra copy of the data to secure.
 
 ## Expected output
 
-`bin/f1 mcp add claude` prints two lines, one per folder, then "Open the analyst folder in a new Code session...".
+`bin/f1 mcp add claude` prints two lines, one per folder, then "This chat already has the tools...".
 
 `bin/f1 experiment` prints lines like:
 
     WITHOUT context  run_sql  41   get_context 0   search_documents 0
     WITH context     run_sql  11   get_context 1   search_documents 0
 
-`bin/f1 check 4` shows the folders, one chat with and one without context, and the full season (about 24 races),
-then "Lesson 4 is complete."
+`bin/f1 check 4` shows the tools here and in the no-context folder, one chat with and one without context, and the
+full season (about 24 races), then "Lesson 4 is complete."
 
 ## Common errors
 
-- **The tools don't show up** in the new session. The session wasn't opened in the `analyst` folder itself, or the
-  tools weren't allowed. Open a new session in exactly that folder.
+- **The tools don't show up** in this chat. It wasn't opened in the `f1-tutorial` folder, or the tools weren't
+  allowed when the app asked. Start a new session in the `f1-tutorial` folder and say **Start the F1 tutorial**.
+- **The tools don't show up** in the no-context chat. It wasn't opened in exactly the `analyst-no-context` folder.
 - **A tool says "the agent user can't sign in"**. Lesson 1's script didn't finish; run `bin/f1 check 1`.
-- **`bin/f1 experiment` shows no chats**. The question was asked somewhere else (for example in this chat).
+- **`bin/f1 experiment` shows only one kind of chat**. One of the two questions was asked somewhere without the
+  tools, or the tools weren't allowed there.
 - **Only a few races** in check 4. The full season is still syncing, or dbt hasn't run since. Check
   `bin/f1 fivetran status`, then run the dbt job again.
 
@@ -94,6 +100,8 @@ then "Lesson 4 is complete."
   opens, and talks to Snowflake as `F1T_AGENT` with the `F1T_ANALYST` role.
 - `get_context` returns the rules plus the four AGENTS tables as text. In `analyst-no-context` it returns only the
   rules, so the agent must explore with `SHOW TABLES` and `DESCRIBE`.
+- This chat counts as the "with context" side of the experiment. It's a fair comparison only because the answer
+  comes from the tools, not from what the tutor has read.
 - Each tool call is logged locally (tool name and time, not the question) in `logs/mcp-calls.jsonl`: that's how
   `bin/f1 experiment` counts.
 - Extra question for the full season: "How many overtakes did Hamilton make in the first half of 2025 versus the

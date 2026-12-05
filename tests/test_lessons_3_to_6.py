@@ -114,3 +114,26 @@ def test_search_keywords_are_safe():
     assert words and all(k.isalnum() for k in words)
     q = search.sql("rubber limit", "F1T_DEMO", mode="keyword")
     assert "F1T_DEMO.F1." in q and ";" not in q.strip().rstrip(";")
+
+
+# progress and the tutor's own tools ------------------------------------------------------------------------------
+
+def test_map_marks_the_current_lesson():
+    from f1 import progress
+    text = progress.map_text(3)
+    assert text.count("you are here") == 1 and "dbt" in [l for l in text.splitlines() if "you are here" in l][0]
+    assert progress.map_text(6).count("you are here") == 1          # Lesson 6 is the answer stage again
+    assert set(progress.DONE) == set(progress.TITLES)
+
+
+def test_tutor_folder_gets_tools_and_follows_the_prefix(cfg):
+    import json
+    from f1 import config
+    mcp_setup.add_tutor(cfg)
+    servers = json.loads((cfg.kit_dir / ".mcp.json").read_text())["mcpServers"]
+    assert list(servers) == ["f1t-analyst"] and servers["f1t-analyst"]["env"]["F1_CONTEXT"] == "on"
+    local = json.loads((cfg.kit_dir / ".claude" / "settings.local.json").read_text())
+    assert local["permissions"]["allow"] == ["mcp__f1t-analyst"]
+    config.set_prefix(cfg.kit_dir, "F1T2")
+    mcp_setup.add_tutor(config.load(cfg.kit_dir))
+    assert list(json.loads((cfg.kit_dir / ".mcp.json").read_text())["mcpServers"]) == ["f1t2-analyst"]

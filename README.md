@@ -58,7 +58,15 @@ flowchart LR
 You need:
 - a Mac
 - the [Claude desktop app](https://claude.ai/download) with a plan that includes Claude Code
-- an email address for the free trials (Snowflake, Fivetran and dbt)
+- a personal email address for three free trials (Snowflake, Fivetran and dbt). If your work email already has a
+  Fivetran or dbt login, use a personal one.
+
+Good to know before you start:
+- The Fivetran and dbt trials last 14 days, so do Lessons 2 and 3 within two weeks of each other.
+- Websites open in a browser panel next to the chat. Claude points at the buttons; you type your own details and
+  passwords.
+- Now and then the app or your Mac asks you to **Allow** something (a website, a small Keychain window, the
+  analyst's tools). Claude tells you first which ones to expect.
 
 Then:
 1. Open the Claude desktop app, go to the **Code** tab, and start a session in a folder of your choice (your
@@ -70,9 +78,10 @@ Then:
    ```
 
 Before downloading anything, Claude explains what the tutorial is, what it will install and where, and how much
-space it needs, then asks you. If you say yes, it creates a folder called `f1-tutorial` inside the folder you chose
-and gets started. To carry on another day, open that `f1-tutorial` folder in the Code tab and say
-**Start the F1 tutorial**. It remembers where you stopped.
+space it needs, then asks you. If you say yes, it creates a folder called `f1-tutorial` inside the folder you chose.
+Then it asks you to open a new session in that `f1-tutorial` folder and say **Start the F1 tutorial**: the lessons
+run there. To carry on another day, open that folder in the Code tab again and say **Start the F1 tutorial** (or
+**where am I?**). It remembers where you stopped.
 
 ## What it does on your Mac and in your accounts
 
@@ -137,8 +146,12 @@ fi
 sh "$DEST/bin/f1" setup
 ```
 
-**4. Become the tutor.** Read `CLAUDE.md` in the install folder and act as the tutor it describes, starting with
-`<install folder>/bin/f1 status`. You have already given the introduction, so don't repeat it.
+**4. Hand over to the tutorial folder.** Run `<install folder>/bin/f1 introduced` (you have already given the
+introduction). Then, unless this chat is already open in the install folder, ask the learner to continue there,
+because lessons run without a permission prompt for each step only in that folder. Say exactly: "In the Claude app,
+start a new session in the Code tab and choose the folder `<full path of the install folder>`. Then type: **Start
+the F1 tutorial**." If you can start a session in that folder for them, offer to. If they'd rather stay here, read
+`CLAUDE.md` in the install folder and act as the tutor it describes, running the helper by its full path.
 
 ## Credits
 

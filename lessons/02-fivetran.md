@@ -5,6 +5,9 @@ two connectors; the learner starts the first sync. A few minutes later the raw F
 
 ## Concept card
 
+Picture: Fivetran is the delivery van. It brings copies of the books to the library and comes back on a schedule
+with whatever is new, without anyone driving it.
+
 - **Fivetran** copies data from where it lives (apps, databases, APIs, files) into the warehouse, and keeps the copy
   up to date on a schedule. Nobody writes or babysits the pipeline.
 - A **connector** knows one source. Fivetran has hundreds ready-made; for anything else, the **Connector SDK** lets
@@ -21,16 +24,18 @@ two connectors; the learner starts the first sync. A few minutes later the raw F
 |---|---|
 | Claude | Opens https://fivetran.com/signup in the browser. Says: "Use an email that doesn't already have a Fivetran login, so this trial stays separate from any company account." |
 | Learner | Signs up, confirms the email, and finishes the welcome screens. They don't need to add a connector or destination there: Claude does that by API. |
-| Learner | Makes an API key: their name (bottom left) → **API Key** → **Generate API key**. Fivetran shows a key and a secret once. |
-| Claude | `bin/f1 secret fivetran_api_key`, then `bin/f1 secret fivetran_api_secret`. Each opens a small Mac window; the learner copies the value from Fivetran and pastes it there. Say: "It goes straight into your Mac's Keychain. I never see it." |
+| Learner | Makes an API key. Say: "Bottom left, click **your name**, then **API Key**, then **Generate API key**." Fivetran shows a key and a secret, once; keep that page open. |
+| Claude | `bin/f1 secret fivetran_api_key`. Say: "In Fivetran, click the **copy** icon next to the **key**. A small Mac window has opened: click in its box, press **Cmd+V**, then **Save**. It goes straight into your Mac's Keychain; I never see it." Wait for "done". |
+| Claude | `bin/f1 secret fivetran_api_secret`, with the same words for the **secret**. If the Mac asks whether `security` may use the Keychain, the learner clicks **Allow**. |
 | Claude | `bin/f1 fivetran setup`: creates the destination `F1T_DEMO` pointing at their Snowflake, and Fivetran tests the connection. Show the setup test lines. |
 | Claude | `bin/f1 fivetran deploy`: uploads both connectors with the small configuration (four 2025 races and the 2023 Singapore press conferences). They start paused. |
 | Learner | Answers the predict question. |
 | Learner | Opens each connection (Claude gives the links from `bin/f1 fivetran status`) and clicks **Start initial sync**. That starts the trial's clock, which is why it's the learner's click. |
 | Claude | `bin/f1 fivetran status` every minute or so, until both show a last success (usually 2 to 5 minutes). Meanwhile, use "tell me more" material or the business leader question. |
 | Claude | `bin/f1 fivetran raw-winner`: the 2025 Singapore race winner, straight from the raw table. |
-| Claude | Asks: "Shall I switch both connectors to the whole 2025 season now? It loads in the background and can take a few hours; we need it from Lesson 4." On yes: `bin/f1 fivetran widen`, and the learner clicks **Sync Now** on each connection (or it starts within 6 hours by itself). |
+| Claude | Recommends the full season now: "Shall I switch both connectors to the whole 2025 season? It loads in the background over a few hours, so it's ready by Lesson 4. I recommend yes." On yes: `bin/f1 fivetran widen`, then the learner opens each connection and clicks **Sync Now** (top right). On no: Lesson 4 works with the four races, and you can widen later. |
 | Claude | `bin/f1 check 2` |
+| Claude | If the full season is loading, suggest a natural stopping point: "Lesson 3 is next. After it, a good place to pause is before Lesson 4, so the season can finish loading." |
 
 ## Predict
 
@@ -89,7 +94,7 @@ Fivetran does that for hundreds of sources, and the Connector SDK covers the rar
 
 ## Tell me more (Deep track)
 
-- The connectors live in `connectors/` in the tutorial folder: one Python file each. Fivetran runs them on its
+- *(Deep)* The connectors live in `connectors/` in the tutorial folder: one Python file each. Fivetran runs them on its
   servers on a schedule (every 6 hours here) and keeps their place (the *state*), so a failed sync resumes.
 - The connection name `f1t_openf1` becomes the schema `F1T_OPENF1` in Snowflake: one table per OpenF1 endpoint.
 - Fivetran adds `_fivetran_synced` (when the row arrived) and keeps deleted rows marked rather than losing them, so
