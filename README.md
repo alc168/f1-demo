@@ -76,7 +76,12 @@ Good to know before you start:
 Then:
 1. Open the Claude desktop app, go to the **Code** tab, and start a session in a folder of your choice (your
    Documents folder is fine).
-2. Paste this and press Enter:
+2. Choose the model before your first message: **Opus 5.5**, with effort set to **High**. The tutorial drives a
+   browser, follows safety rules and builds across three services, so it needs a capable model; High gives it room
+   to think on the multi-step parts without the extra time and usage of the levels above it. **Sonnet 5.5** at
+   **High** also works and uses less of your plan. Avoid Haiku: it is too light for this. Use the same setting in the
+   `f1-tutorial` session you open later.
+3. Paste this and press Enter:
 
    ```
    Install and start the F1 tutorial from https://github.com/alc168/f1-demo
@@ -154,8 +159,10 @@ sh "$DEST/bin/f1" setup
 **4. Hand over to the tutorial folder.** Run `<install folder>/bin/f1 introduced` (you have already given the
 introduction). Then, unless this chat is already open in the install folder, ask the learner to continue there,
 because lessons run without a permission prompt for each step only in that folder. Say exactly: "In the Claude app,
-start a new session in the Code tab and choose the folder `<full path of the install folder>`. Then type: **Start
-the F1 tutorial**." If you can start a session in that folder for them, offer to. If they'd rather stay here, read
+start a new session in the Code tab and choose the folder `<full path of the install folder>`. Choose **Opus 5.5**
+with effort **High** (or Sonnet 5.5 at High to use less of your plan). Then type: **Start the F1 tutorial**." If you
+can start a session in that folder for them, offer to, and start it on that model and effort where the app lets
+you. If they'd rather stay here, read
 `CLAUDE.md` in the install folder and act as the tutor it describes, running the helper by its full path.
 
 ## Credits
