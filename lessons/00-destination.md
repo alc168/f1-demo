@@ -1,0 +1,111 @@
+# Lesson 0: See where we're going
+
+About 10 minutes. No accounts needed. The learner only answers questions.
+
+## Concept card
+
+- Data about almost anything is already out there, behind an API (a web address that answers with data).
+- Raw API data is exact but not ready: it says "car 4", not a driver's name, and 155 weather readings, not
+  "it rained".
+- To answer questions reliably, you **load** the data, **store** it in one place, **model** it so its meaning is
+  written down, and give an AI **read-only access plus that meaning** (the *context*).
+- Over six lessons the learner builds each stage with their own trial accounts, using public F1 data.
+- The finished agent gives the same answers in Claude and in Codex, because the context lives in the warehouse,
+  not in the AI.
+
+## Steps
+
+| Who | What |
+|---|---|
+| Claude | `bin/f1 doctor`: checks the Mac is ready (one line per item). Mention only a red line. |
+| Claude | `bin/f1 setup` if `bin/f1 status` said "not set up yet". Say: "I'm installing Python into this folder only; no admin rights needed." |
+| Learner | Answers the predict question. |
+| Claude | `bin/f1 peek`: asks the public OpenF1 API who won the 2025 British Grand Prix and what the weather was. Show the raw result row first, then the plain-words line. |
+| Claude | Points out `"driver_number": 4`: the API knows who won, but only as a number. Then shows the six-stage map and the finished answer (below). |
+| Claude | `bin/f1 check 0` |
+
+## Predict
+
+Before `bin/f1 peek`: "We'll ask a public F1 data service who won the 2025 British Grand Prix. Do you think its
+answer will include the winner's name?"
+
+(It won't: the result row says `driver_number: 4`. A second call turns 4 into Lando Norris for that race. Car numbers
+can belong to different drivers in different years, which is a problem we solve properly in Lesson 3.)
+
+## Win
+
+A real answer about a real race in a couple of minutes: Lando Norris (McLaren) won at Silverstone on 6 July 2025,
+in a race with some rain (28 of 155 weather readings). And the learner has seen how raw the data really is.
+
+## The six stages (show this map)
+
+    1 SOURCE     OpenF1 API + FIA documents          public F1 data            (Lesson 0, today)
+         │
+    2 LOAD       Fivetran                            copies it, keeps it fresh (Lesson 2)
+         │
+    3 STORE      Snowflake                           one governed warehouse    (Lesson 1)
+         │
+    4 MODEL      dbt                                 trusted tables + context  (Lesson 3)
+         │
+    5 SEARCH     embeddings (Ollama, on this Mac)    search rules and          (Lesson 5)
+         │                                           interviews by meaning
+    6 ANSWER     MCP server → Claude Code, Codex     read-only agent           (Lesson 4, checked in Lesson 6)
+
+The lessons don't run in stage order. Snowflake (Lesson 1) comes before Fivetran because Fivetran needs somewhere to
+put the data. The agent (Lesson 4) comes before search (Lesson 5) because numbers are the quicker win.
+
+## Where we're going (show this finished answer)
+
+Question: "Which drivers gained the most places from qualifying to the race in 2025?"
+
+The finished agent answers from the full season: **Hulkenberg +75, Bearman +73, Albon +66.** His biggest single
+race was **this same British Grand Prix: from 19th on the grid to 3rd.** It shows the SQL it ran, and Codex gives the
+same numbers.
+
+Say: "Today the API told us car 4 won. By Lesson 4 you'll ask questions like this one in plain English and get
+answers you can check."
+
+## Say it to a customer (or a colleague)
+
+"Your data is already out there; the hard part is making it reliable and understandable to AI."
+
+Objection: "Can't the AI just call our APIs directly?"
+Answer: For one question, maybe. But APIs return raw codes, limit how fast you can ask (OpenF1 allows one call every
+2 seconds and refuses during live races), and keep no history the way a warehouse does. Every question repeats the
+work. A pipeline plus context makes answers consistent, fast and governed.
+
+## Check yourself
+
+1. "A customer says their AI can just read their APIs directly. What did you see today that makes that harder than
+   it sounds?"
+   Good answers mention: raw codes (car 4, not a name), lots of rows to make sense of, rate limits or refusals,
+   several calls for one answer.
+2. "Name the stages of the pipeline in order, one word each."
+   Expected: source, load, store, model, search, answer (any clear wording is fine).
+
+## Expected output
+
+`bin/f1 peek` ends with:
+
+    In plain words (live): Lando Norris (McLaren, car 4) won the British Grand Prix 2025 at Silverstone on
+    2025-07-06. Air 16.0-19.6 °C, track 20.0-29.6 °C; rain in 28 of 155 weather readings.
+
+`bin/f1 check 0` shows five green lines and "Lesson 0 is complete."
+
+## Common errors
+
+- **"OpenF1 is refusing requests: a live F1 session is on (HTTP 401)".** OpenF1 locks its free API while a race
+  weekend session is running. `bin/f1 peek` then uses a saved copy and says so; the lesson still counts. Explain
+  that this is a real-world limit, and the reason Lesson 2 loads data on a schedule instead of on demand.
+- **"f1: not set up yet".** Run `bin/f1 setup`.
+- **Setup download fails.** Usually the network or a VPN. Run `bin/f1 setup` again; it continues where it stopped.
+- **A window asks to install "command line developer tools".** Something called the Mac's built-in `python3` or
+  `git`. Ask the learner to click **Not Now**; the tutorial doesn't need them.
+
+## Tell me more (Deep track)
+
+- An API answers one question at a time. A warehouse holds the whole history, so you can ask questions nobody
+  planned for.
+- `bin/f1 peek` made five calls, 2.1 seconds apart, to answer one question. Lesson 2 loads every race once.
+- The "context" in Lesson 3 is just tables: what each table means, its grain (what one row is) and how tables join.
+  The agent reads them before writing SQL.

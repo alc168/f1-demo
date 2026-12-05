@@ -1,0 +1,13 @@
+#!/bin/sh
+# Entry point for the tutorial helper. Claude runs it from the tutorial folder, for example: bin/f1 status
+set -eu
+KIT=$(cd "$(dirname "$0")/.." && pwd -P)
+case "${1:-}" in
+  setup)  shift; exec /bin/sh "$KIT/bin/f1-setup" "$@" ;;
+  secret) shift; exec /bin/sh "$KIT/bin/f1-secret" "$@" ;;  # a shell script must own the dialog (see bin/f1-secret)
+esac
+if [ ! -x "$KIT/.venv/bin/python" ]; then
+  echo "f1: not set up yet. Run: bin/f1 setup" >&2
+  exit 1
+fi
+PYTHONPATH="$KIT" exec "$KIT/.venv/bin/python" -P -m f1 "$@"

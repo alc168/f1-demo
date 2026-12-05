@@ -1,0 +1,6 @@
+# Pinned. Installed by bin/f1 setup into .venv inside this folder.
+fivetran-connector-sdk==2.12.1
+requests==2.34.2
+snowflake-connector-python==5.2.0
+cryptography==49.0.0
+mcp==1.30.0

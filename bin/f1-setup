@@ -1,0 +1,41 @@
+#!/bin/sh
+# Installs uv (pinned), Python 3.12 and the packages into THIS folder only.
+# No admin rights, no Homebrew, no Xcode tools. Safe to re-run: it skips what is already there.
+set -eu
+KIT=$(cd "$(dirname "$0")/.." && pwd -P)
+UV_VERSION=0.13.13
+case "$(uname -s)/$(uname -m)" in
+  Darwin/arm64)  TARGET=aarch64-apple-darwin; SHA=9e859ab62a9ad9a37ad8f33bb6982fd1529f1d6cd166355b77eb30fec703a5e5 ;;
+  Darwin/x86_64) TARGET=x86_64-apple-darwin;  SHA=3d03adbdd9f943190a6cc21042396d084f5389a2f2fdeea947616ed8f39d90f5 ;;
+  *) echo "f1: this tutorial needs a Mac." >&2; exit 1 ;;
+esac
+TOOLS="$KIT/.tools"; UV="$TOOLS/uv/uv"; PY="$KIT/.venv/bin/python"
+TOOLS_EXISTED=0; [ -d "$TOOLS" ] && TOOLS_EXISTED=1
+VENV_EXISTED=0;  [ -x "$PY" ] && VENV_EXISTED=1
+mkdir -p "$TOOLS"
+
+if ! "$UV" --version 2>/dev/null | grep -q " $UV_VERSION "; then
+  echo "Downloading uv $UV_VERSION (14 MB)..."
+  TMP=$(mktemp -d "$TOOLS/dl.XXXXXX")
+  /usr/bin/curl -fsSL --retry 3 -o "$TMP/uv.tar.gz" \
+    "https://github.com/astral-sh/uv/releases/download/$UV_VERSION/uv-$TARGET.tar.gz"
+  if [ "$(/usr/bin/shasum -a 256 "$TMP/uv.tar.gz" | cut -d' ' -f1)" != "$SHA" ]; then
+    rm -rf "$TMP"; echo "f1: the uv download failed its checksum; try again later." >&2; exit 1
+  fi
+  /usr/bin/tar -xzf "$TMP/uv.tar.gz" -C "$TMP"
+  rm -rf "$TOOLS/uv"; mv "$TMP/uv-$TARGET" "$TOOLS/uv"; rm -rf "$TMP"
+fi
+
+export UV_PYTHON_INSTALL_DIR="$TOOLS/python" UV_CACHE_DIR="$TOOLS/cache" UV_NO_CONFIG=1 \
+       UV_PYTHON_PREFERENCE=only-managed
+if [ "$VENV_EXISTED" = 0 ]; then
+  echo "Installing Python 3.12 into this folder..."
+  "$UV" venv -q --python 3.12 "$KIT/.venv"
+fi
+echo "Installing Python packages (under a minute)..."
+"$UV" pip install -q --python "$PY" -r "$KIT/requirements.txt"
+if [ "${1:-}" = "--dev" ]; then "$UV" pip install -q --python "$PY" -r "$KIT/requirements-dev.txt"; fi
+
+PYTHONPATH="$KIT" "$PY" -P -m f1 _record-setup --tools-existed "$TOOLS_EXISTED" --venv-existed "$VENV_EXISTED" \
+  --uv-version "$UV_VERSION"
+echo "✔ Ready: Python $("$PY" -c 'import platform; print(platform.python_version())') and packages are in this folder."

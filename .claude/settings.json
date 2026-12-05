@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bin/f1 status)",
+      "Bash(bin/f1 doctor)",
+      "Bash(bin/f1 setup)",
+      "Bash(bin/f1 peek)",
+      "Bash(bin/f1 check:*)",
+      "Bash(bin/f1 track:*)",
+      "Bash(bin/f1 answer:*)",
+      "Bash(bin/f1 secret:*)"
+    ],
+    "ask": [
+      "Bash(bin/f1 remove:*)"
+    ]
+  }
+}

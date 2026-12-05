@@ -1,0 +1,11 @@
+# Settings for the F1 tutorial. Nothing in this file is secret.
+
+[tutorial]
+# Every cloud object the tutorial creates starts with this, for example F1T_DEMO and F1T_WH.
+# Removal only ever touches names that start with it. F1 is reserved (it is used by the original demo).
+prefix = "F1T"
+
+[snowflake]
+# Filled in during Lesson 1, for example "ABCDEFG-XY12345". The account identifier is not secret.
+account = ""
+region = ""
