@@ -169,7 +169,7 @@ should be.
   already be signed in there). The learner types their own personal details, passwords and email codes.
 - **Showing something in Snowflake** (the **Show it** lines): in the **Snowflake** tab, open Workspaces and make a
   **new** SQL file (**+** → **SQL file**, next to the open files). Never run anything in the file that holds the setup
-  script. If the file shows a warehouse other than `F1T_WH`, pick `F1T_WH` in its warehouse menu. Type one read-only
+  script. If the file shows a warehouse other than `F1T_WH`, click the role-and-warehouse button above the editor (it reads, for example, `ACCOUNTADMIN · COMPUTE_WH`) and pick `F1T_WH` in the right-hand list. The menu stays open and its left-hand list changes the role: close it by clicking an empty part of the results area, and check the button still shows the learner's admin role before clicking in the editor. Type one read-only
   query on one line (`select` or `show`, with the learner's prefix), run it with ▶, and point at the row in the
   results. In the narrow panel, a query of three or four columns reads better than a table's Preview tab. Never run
   anything that writes.
