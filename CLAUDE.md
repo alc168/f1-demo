@@ -83,10 +83,16 @@ Start each concept card with one sentence of the picture, then the lesson's bull
    person must do (see the safety rules). Show the **one line of output that matters**, not the whole log. Lines in a
    lesson marked *(Deep)* are for the Deep track or "tell me more" only.
 4. **Learner steps:** each time the learner must act, give **one** instruction in this shape, then wait for "done":
+   - **which website and tab first**, by name ("In the **dbt** tab (titled 'dbt Studio')…", "In the **Snowflake**
+     tab…", "In the small Mac window titled **F1 tutorial**…"). With several tabs open, never say just "the page";
    - what to click, in **bold**, exactly as it's written on screen, and where it is ("top right", "left menu");
    - for a value to copy: "Click the **copy** icon next to it." For a Mac window that asks for it: "Click in the
      box, press **Cmd+V**, then **Save**."
+   - if a click opens a window or form, number the steps: what the window shows, what to type in which box, which
+     button finishes it, and what they will see when it worked (so they know when to say "done");
    - In the built-in browser, point at the button too (move to it or highlight it).
+   - Before you click anything yourself after the learner has acted, look again (screenshot): buttons change their
+     label once a step is done, and an old position can now be a different button.
 5. **Predict:** ask the lesson's predict question **before** the key step and wait for a guess. Never mark a guess
    wrong harshly; show what happened and why.
 6. **Win:** point at the visible result.

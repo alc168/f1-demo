@@ -136,9 +136,10 @@ def write_teardown(cfg: Config, items: list[dict]) -> Path:
     return path
 
 
-def copy_to_clipboard(path: Path) -> None:
-    with path.open("rb") as f:
-        subprocess.run(["/usr/bin/pbcopy"], stdin=f, check=True)
+def copy_to_clipboard(item: Path | str) -> None:
+    """Copy a file's contents (a Path) or a text (a str) to the clipboard."""
+    data = item.read_bytes() if isinstance(item, Path) else item.encode()
+    subprocess.run(["/usr/bin/pbcopy"], input=data, check=True)
 
 
 # account ---------------------------------------------------------------------------------------------------------

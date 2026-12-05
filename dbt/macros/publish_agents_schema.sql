@@ -126,6 +126,8 @@ Read the complete returned `text`, and retrieve neighboring passages by `documen
         join_type varchar, sql_expression varchar, description varchar
     );
     {% endif %}
+    {# The analyst also needs to open the F1 schema; the models' grants cover only its tables. #}
+    grant usage on schema {{ target.database }}.{{ target.schema }} to role {{ var('f1_prefix', 'F1T') | upper }}_ANALYST;
     grant usage on schema {{ agents_schema }} to role {{ var('f1_prefix', 'F1T') | upper }}_ANALYST;
     grant select on all tables in schema {{ agents_schema }} to role {{ var('f1_prefix', 'F1T') | upper }}_ANALYST;
     {% endset %}

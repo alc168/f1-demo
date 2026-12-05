@@ -23,10 +23,29 @@ CONNECTORS = ("openf1", "documents")
 MAX_OTHER_CONNECTIONS = 25   # more than this and it looks like a company account, not a personal trial
 
 
+def split_combined(value: str | None) -> tuple[str, str] | None:
+    """Fivetran's deploy tool uses one value: base64 of "key:secret". Accept that in the key box too."""
+    if not value or len(value) < 24:
+        return None
+    try:
+        text = base64.b64decode(value, validate=True).decode("ascii")
+    except (ValueError, UnicodeDecodeError):
+        return None
+    key, sep, secret = text.partition(":")
+    return (key, secret) if sep and key.isalnum() and secret.isalnum() else None
+
+
+def credentials(cfg: Config) -> tuple[str | None, str | None]:
+    key = secrets.read(cfg.names, "fivetran_api_key")
+    combined = split_combined(key)
+    if combined:
+        return combined
+    return key, secrets.read(cfg.names, "fivetran_api_secret")
+
+
 class Api:
     def __init__(self, cfg: Config):
-        key = secrets.read(cfg.names, "fivetran_api_key")
-        secret = secrets.read(cfg.names, "fivetran_api_secret")
+        key, secret = credentials(cfg)
         if not key or not secret:
             raise F1Error("the Fivetran API key isn't saved yet; ask Claude to run: bin/f1 secret fivetran_api_key "
                           "and bin/f1 secret fivetran_api_secret")
@@ -147,7 +166,8 @@ def deploy(cfg: Config, st: State, size: str = "small", which: tuple[str, ...] =
         name = schema_name(cfg, w)
         before = connections(api, gid).get(name)
         folder = cfg.kit_dir / "connectors" / w
-        env = {**os.environ, "FIVETRAN_API_KEY": api.deploy_key, "FIVETRAN_DESTINATION_NAME": cfg.names.fivetran_group,
+        env = {**os.environ, "PATH": f"{fivetran_cli.parent}{os.pathsep}{os.environ.get('PATH', '')}",
+               "FIVETRAN_API_KEY": api.deploy_key, "FIVETRAN_DESTINATION_NAME": cfg.names.fivetran_group,
                "FIVETRAN_CONNECTION_NAME": name}
         r = subprocess.run([str(fivetran_cli), "deploy", "--configuration", f"configuration.{size}.json",
                             "--python-version", "3.12", "--yes"], cwd=folder, env=env, capture_output=True, text=True)

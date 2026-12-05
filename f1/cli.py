@@ -244,10 +244,16 @@ def cmd_dbt_host(cfg, st, a) -> int:
 
 def cmd_dbt_setup(cfg, st, a) -> int:
     from . import dbt_platform
-    for line in dbt_platform.setup(cfg, st):
+    for line in dbt_platform.setup(cfg, st, reuse=a.reuse_project):
         ui.ok(line)
     for name, url in dbt_platform.urls(cfg, st).items():
         ui.info(f"{name}: {url}")
+    return 0
+
+
+def cmd_dbt_branch(cfg, st, a) -> int:
+    from . import dbt_platform
+    ui.ok(dbt_platform.set_branch(cfg, st, a.name))
     return 0
 
 
@@ -496,8 +502,13 @@ def parser() -> argparse.ArgumentParser:
     dh.add_argument("url")
     dh.add_argument("--user", help="your dbt user id, only if the account has several users")
     dh.set_defaults(fn=cmd_dbt_host)
-    dbt.add_parser("setup", help="create the dbt project, connection, environments and job").set_defaults(
-        fn=cmd_dbt_setup)
+    dsu = dbt.add_parser("setup", help="create the dbt project, connection, environments and job")
+    dsu.add_argument("--reuse-project", action="store_true",
+                     help="use the account's existing project (adds an environment on branch f1-tutorial and a job)")
+    dsu.set_defaults(fn=cmd_dbt_setup)
+    dbr = dbt.add_parser("branch", help="reused project: the branch the tutorial environment reads")
+    dbr.add_argument("name")
+    dbr.set_defaults(fn=cmd_dbt_branch)
     dfl = dbt.add_parser("files", help="the two files to type in Studio")
     dfl.add_argument("--copy", choices=["dbt_project.yml", "packages.yml"])
     dfl.set_defaults(fn=cmd_dbt_files)

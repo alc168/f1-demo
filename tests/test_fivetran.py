@@ -87,3 +87,11 @@ def test_status_text():
     c = {"paused": False, "status": {"sync_state": "scheduled", "setup_state": "connected"},
          "succeeded_at": "2026-12-05T10:00:00Z"}
     assert "last success 2026-12-05" in fivetran.describe_status(c)
+
+
+def test_combined_deploy_key_is_split():
+    import base64
+    combined = base64.b64encode(b"abcDEF123:secretXYZ789").decode()
+    assert fivetran.split_combined(combined) == ("abcDEF123", "secretXYZ789")
+    assert fivetran.split_combined("abcDEF1234567890") is None          # a plain key
+    assert fivetran.split_combined(None) is None

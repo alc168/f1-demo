@@ -81,6 +81,12 @@ Fivetran does that for hundreds of sources, and the Connector SDK covers the rar
 
 ## Common errors
 
+- **The learner already uses a Fivetran API key somewhere** (their own trial, used by another project).
+  Generating a new key replaces the old one and breaks whatever used it. Paste the existing key and secret instead.
+  The key box also accepts the single combined value that Fivetran's deploy tool uses (base64 of `key:secret`); then
+  the secret window isn't needed.
+- **The secret window closes straight away** without saving. Something clicked **Cancel** or pressed Esc (often while
+  switching windows to copy). Copy the value first, then run the step again.
 - **"Fivetran didn't accept the API key".** The key or secret was pasted wrongly, or a new key was generated
   afterwards (that cancels the old one). Generate a key and save both again.
 - **"this Fivetran account already has N connections".** The API key belongs to a company account, not a new trial.

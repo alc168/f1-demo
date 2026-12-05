@@ -118,7 +118,8 @@ def check_1(cfg: Config, st: State) -> list[Check]:
 
 def check_2(cfg: Config, st: State) -> list[Check]:
     from . import fivetran, secrets
-    saved = secrets.exists(cfg.names, "fivetran_api_key") and secrets.exists(cfg.names, "fivetran_api_secret")
+    from . import fivetran
+    saved = all(fivetran.credentials(cfg))
     checks: list[Check] = [(saved, "Fivetran API key saved in the Keychain",
                             "ask Claude to run: bin/f1 secret fivetran_api_key (and fivetran_api_secret)")]
     if not saved:

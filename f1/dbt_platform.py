@@ -26,6 +26,8 @@ PACKAGE_REVISION = "main"
 DBT_VERSION = "latest"           # dbt Core "Latest" release track; tested with dbt-core 1.12
 HOST_RE = re.compile(r"^https://[a-z0-9][a-z0-9.-]*\.dbt\.com$")
 PROD_SCHEMA, DEV_SCHEMA = "F1", "F1_DEV"
+BRANCH = "f1-tutorial"           # the branch a reused project's tutorial environment reads
+UNUSED_DIR = "f1_tutorial_unused"  # dbt_project.yml points its own paths here, so only the package is built
 
 
 def project_name(cfg: Config) -> str:
@@ -74,8 +76,10 @@ class Api:
                           "bin/f1 secret dbt_token")
         if r.status_code >= 400:
             try:
-                st = r.json().get("status", {})
-                msg = st.get("user_message") or st.get("developer_message") or ""
+                body = r.json()
+                data = body.get("data") if isinstance(body.get("data"), dict) else {}
+                st = body.get("status", {})
+                msg = data.get("reason") or st.get("developer_message") or st.get("user_message") or ""
             except ValueError:
                 msg = r.text[:200]
             raise F1Error(f"dbt said {r.status_code}: {str(msg)[:300]}")
@@ -113,8 +117,13 @@ def files(cfg: Config) -> dict[str, str]:
             "version: \"1.0.0\"\n"
             "profile: default\n"
             "\n"
-            "# The F1 models come from the package in packages.yml. This prefix tells them which\n"
-            f"# Snowflake objects to read and grant to ({p}_DEMO, {p}_ANALYST).\n"
+            "# All the F1 models come from the package in packages.yml. These paths point at a folder\n"
+            "# that doesn't exist, so any models or macros already in this project are left out.\n"
+            + "".join(f"{k}: [\"{UNUSED_DIR}\"]\n" for k in
+                      ("model-paths", "macro-paths", "seed-paths", "snapshot-paths", "test-paths",
+                       "analysis-paths")) +
+            "\n"
+            f"# This prefix tells the models which Snowflake objects to read and grant to ({p}_DEMO, {p}_ANALYST).\n"
             "vars:\n"
             f"  f1_prefix: {p}\n"),
         "packages.yml": (
@@ -136,11 +145,16 @@ def _credentials(cfg: Config, st: State, acct: int, project: int, schema: str) -
             "private_key": key.read_text()}
 
 
-def _env(acct: int, project: int, name: str, kind: str, conn: int, creds: int | None) -> dict:
+def env_name(cfg: Config) -> str:
+    return f"{cfg.names.prefix} production"
+
+
+def _env(acct: int, project: int, name: str, kind: str, conn: int, creds: int | None,
+         branch: str | None = None, production: bool = True) -> dict:
     body = {"account_id": acct, "project_id": project, "name": name, "type": kind, "dbt_version": DBT_VERSION,
-            "connection_id": conn, "credentials_id": creds, "use_custom_branch": False, "supports_docs": False,
-            "enable_dbt_state_model_lock": False, "state": 1}
-    if kind == "deployment":
+            "connection_id": conn, "credentials_id": creds, "use_custom_branch": bool(branch),
+            "custom_branch": branch, "supports_docs": False, "enable_dbt_state_model_lock": False, "state": 1}
+    if kind == "deployment" and production:
         body["deployment_type"] = "production"
     return body
 
@@ -161,38 +175,64 @@ def _single_user(api: Api, acct: int) -> int | None:
     return users[0]["id"] if len(users) == 1 else None
 
 
+def options_text(name: str) -> str:
+    return (f"this dbt account already has a project ({name}), and a trial allows only one. Three ways on:\n"
+            f"  1. reuse it: bin/f1 dbt setup --reuse-project. The tutorial adds its own environment and job, "
+            f"reading a branch called {BRANCH} that holds only the tutorial's two files; your main branch, "
+            "environments and jobs don't change\n"
+            "  2. delete it in dbt (Account settings > Projects), if you don't need it; then bin/f1 dbt setup\n"
+            "  3. start a new dbt trial with another email; then save its address and token again")
+
+
 # setup -----------------------------------------------------------------------------------------------------------
 
-def setup(cfg: Config, st: State, progress=print) -> list[str]:
-    """Create everything dbt needs, re-runnably. Returns one line per object."""
+def setup(cfg: Config, st: State, reuse: bool = False, progress=print) -> list[str]:
+    """Create everything dbt needs, re-runnably. Returns one line per object.
+
+    reuse=False: a new project of our own (managed repo, Development and Production environments, job).
+    reuse=True:  the account's existing project, left as it is. We only add a connection, one deployment
+                 environment that reads the branch `f1-tutorial`, and a job. That branch holds only the tutorial's
+                 two files (the learner's own files are removed on that branch only), so nothing can collide.
+    """
     api = Api(cfg, st)
     acct = api.account_id(st)
     base = f"/api/v3/accounts/{acct}"
     lines = []
 
-    # project (Starter allows only one per account)
+    # project (a trial allows only one per account)
+    item = recorded(st, "dbt_project")
     project = rec_id(st, "dbt_project")
     if project and not api.call("GET", f"{base}/projects/{project}/", ok404=True):
         st.forget("dbt", f"project:{project}")
-        project = None
+        project, item = None, None
+    reuse = reuse or bool(item and item.get("reused"))
     if not project:
         found = api.call("GET", f"{base}/projects/", params={"limit": 100}) or []
         mine = [p for p in found if p.get("name") == project_name(cfg)]
         others = [p for p in found if p.get("name") != project_name(cfg)]
         if mine:
-            project = mine[0]["id"]
+            project, reuse = mine[0]["id"], False
             st.record("dbt", f"project:{project}", existed=True, type="dbt_project", name=project_name(cfg))
-        elif others:
-            raise F1Error(f"this dbt account already has a project ({others[0].get('name')}) and a trial allows "
-                          "only one. If you don't need it, delete it in dbt (Account settings > Projects), then "
-                          "run this again")
+        elif reuse:
+            if len(others) != 1:
+                raise F1Error("there is no single project to reuse here; run bin/f1 dbt setup without "
+                              "--reuse-project")
+            project = others[0]["id"]
+            st.record("dbt", f"project:{project}", existed=True, type="dbt_project", name=others[0].get("name"),
+                      reused=True)
         else:
-            project = api.call("POST", f"{base}/projects/", json={
-                "name": project_name(cfg), "account_id": acct, "state": 1, "type": 0,
-                "description": "F1 tutorial: turns raw F1 data into trusted tables and the AI context layer"})["id"]
+            try:
+                project = api.call("POST", f"{base}/projects/", json={
+                    "name": project_name(cfg), "account_id": acct, "state": 1, "type": 0,
+                    "description": "F1 tutorial: turns raw F1 data into trusted tables and the AI context layer"})["id"]
+            except F1Error as e:
+                if not others:
+                    raise
+                raise F1Error(f"{options_text(others[0].get('name'))}\n(dbt said: {e})") from None
             st.record("dbt", f"project:{project}", existed=False, type="dbt_project", name=project_name(cfg))
         st.save()
-    lines.append(f"project: {project_name(cfg)}")
+    proj = api.call("GET", f"{base}/projects/{project}/")
+    lines.append(f"project: {proj.get('name')}" + (" (yours, reused; left as it is)" if reuse else ""))
 
     # Snowflake connection (account-wide; the environments point at it)
     conn = rec_id(st, "dbt_connection")
@@ -216,45 +256,66 @@ def setup(cfg: Config, st: State, progress=print) -> list[str]:
     lines.append(f"connection: {connection_name(cfg)} (Snowflake {cfg.names.database}, role "
                  f"{cfg.names.role_transformer})")
 
-    # managed repository, linked to the project
-    proj = api.call("GET", f"{base}/projects/{project}/")
-    if not proj.get("repository_id"):
-        repo = api.call("POST", f"{base}/projects/{project}/managed-repositories/",
-                        json={"name": f"{cfg.names.prefix.lower()}-f1-analyst"})["id"]
-        api.call("POST", f"{base}/projects/{project}/", json={
-            "name": proj["name"], "account_id": acct, "state": 1, "type": proj.get("type", 0),
-            "description": proj.get("description"), "repository_id": repo})
-    lines.append("repository: managed by dbt (you edit it in Studio)")
+    # repository: a managed one for our own project; a reused project keeps its own
+    if reuse:
+        if not proj.get("repository_id"):
+            raise F1Error(f"the project {proj.get('name')} has no repository yet; set one up in dbt first, or use "
+                          "option 2 or 3 (bin/f1 dbt setup explains them)")
+        lines.append(f"repository: yours; the tutorial reads only the branch {BRANCH}")
+    else:
+        if not proj.get("repository_id"):
+            repo = api.call("POST", f"{base}/projects/{project}/managed-repositories/",
+                            json={"name": f"{cfg.names.prefix.lower()}-f1-analyst"})["id"]
+            api.call("POST", f"{base}/projects/{project}/", json={
+                "name": proj["name"], "account_id": acct, "state": 1, "type": proj.get("type", 0),
+                "description": proj.get("description"), "repository_id": repo})
+        lines.append("repository: managed by dbt (you edit it in Studio)")
 
-    # environments: development (for Studio) and production (for the job)
+    # environments
     envs = {e["name"]: e for e in api.call("GET", f"{base}/projects/{project}/environments/",
                                            params={"limit": 100}) or []}
-    if "Development" not in envs:
-        api.call("POST", f"{base}/projects/{project}/environments/",
-                 json=_env(acct, project, "Development", "development", conn, None))
-    if "Production" not in envs:
-        creds = api.call("POST", f"{base}/projects/{project}/credentials/",
-                         json=_credentials(cfg, st, acct, project, PROD_SCHEMA))["id"]
-        env = api.call("POST", f"{base}/projects/{project}/environments/",
-                       json=_env(acct, project, "Production", "deployment", conn, creds))["id"]
-    else:
-        env = envs["Production"]["id"]
-    lines.append(f"environments: Development, Production (key pair as {cfg.names.user_service}, schema "
-                 f"{PROD_SCHEMA})")
-
-    # development credentials for the learner, so Studio can start (needs their own user id)
-    if not st.fact("dbt_dev_credentials"):
-        user = st.fact("dbt_user_id") or _single_user(api, acct)
-        if user:
-            creds = api.call("POST", f"{base}/projects/{project}/credentials/",
-                             json=_credentials(cfg, st, acct, project, DEV_SCHEMA))["id"]
-            api.call("POST", f"/api/v3/users/{user}/credentials/", json={
-                "account_id": acct, "user_id": user, "project_id": project, "credentials_id": creds, "state": 1})
-            st.set_fact("dbt_dev_credentials", True)
-            st.save()
-            lines.append(f"Studio credentials: key pair as {cfg.names.user_service}, schema {DEV_SCHEMA}")
+    if reuse:
+        name = env_name(cfg)
+        if name in envs:
+            env = envs[name]["id"]
         else:
-            lines.append("Studio credentials: not set (more than one user in this account); set them in Studio")
+            creds = api.call("POST", f"{base}/projects/{project}/credentials/",
+                             json=_credentials(cfg, st, acct, project, PROD_SCHEMA))["id"]
+            env = api.call("POST", f"{base}/projects/{project}/environments/",
+                           json=_env(acct, project, name, "deployment", conn, creds, BRANCH, production=False))["id"]
+            st.record("dbt", f"environment:{env}", existed=False, type="dbt_environment", name=name,
+                      project=project, credentials=creds)
+            st.save()
+        lines.append(f"environment: {name} (branch {BRANCH}; key pair as {cfg.names.user_service}, schema "
+                     f"{PROD_SCHEMA})")
+    else:
+        if "Development" not in envs:
+            api.call("POST", f"{base}/projects/{project}/environments/",
+                     json=_env(acct, project, "Development", "development", conn, None))
+        if "Production" not in envs:
+            creds = api.call("POST", f"{base}/projects/{project}/credentials/",
+                             json=_credentials(cfg, st, acct, project, PROD_SCHEMA))["id"]
+            env = api.call("POST", f"{base}/projects/{project}/environments/",
+                           json=_env(acct, project, "Production", "deployment", conn, creds))["id"]
+        else:
+            env = envs["Production"]["id"]
+        lines.append(f"environments: Development, Production (key pair as {cfg.names.user_service}, schema "
+                     f"{PROD_SCHEMA})")
+
+        # development credentials for the learner, so Studio can start (needs their own user id)
+        if not st.fact("dbt_dev_credentials"):
+            user = st.fact("dbt_user_id") or _single_user(api, acct)
+            if user:
+                creds = api.call("POST", f"{base}/projects/{project}/credentials/",
+                                 json=_credentials(cfg, st, acct, project, DEV_SCHEMA))["id"]
+                api.call("POST", f"/api/v3/users/{user}/credentials/", json={
+                    "account_id": acct, "user_id": user, "project_id": project, "credentials_id": creds,
+                    "state": 1})
+                st.set_fact("dbt_dev_credentials", True)
+                st.save()
+                lines.append(f"Studio credentials: key pair as {cfg.names.user_service}, schema {DEV_SCHEMA}")
+            else:
+                lines.append("Studio credentials: not set (more than one user in this account); set them in Studio")
 
     # job
     job = rec_id(st, "dbt_job")
@@ -266,8 +327,31 @@ def setup(cfg: Config, st: State, progress=print) -> list[str]:
                                                   json=_job(cfg, acct, project, env))["id"]
         st.record("dbt", f"job:{job}", existed=bool(jobs), type="dbt_job", name=job_name(cfg), project=project)
         st.save()
-    lines.append(f"job: {job_name(cfg)} (runs dbt build; you start it)")
+    lines.append(f"job: {job_name(cfg)} (runs dbt build)")
     return lines
+
+
+def set_branch(cfg: Config, st: State, branch: str) -> str:
+    """Point the tutorial's own environment (reuse mode) at the branch Studio actually created."""
+    branch = branch.strip()
+    if not re.match(r"^[A-Za-z0-9._/-]{1,100}$", branch) or branch in ("main", "master"):
+        raise F1Error("give the name of the tutorial's own branch (not main)")
+    item = recorded(st, "dbt_environment")
+    if not item:
+        raise F1Error("only a reused project has a tutorial environment; run bin/f1 dbt setup --reuse-project")
+    api = Api(cfg, st)
+    acct, env_id, project = api.account_id(st), int(item["id"].split(":", 1)[1]), item["project"]
+    path = f"/api/v3/accounts/{acct}/projects/{project}/environments/{env_id}/"
+    env = api.call("GET", path)
+    if env.get("name") != env_name(cfg):
+        raise F1Error(f"environment {env_id} is now called {env.get('name')}; not changing it")
+    body = _env(acct, project, env["name"], env["type"], env.get("connection_id"), env.get("credentials_id"),
+                branch, production=False)
+    body["deployment_type"] = env.get("deployment_type")
+    api.call("POST", path, json=body)          # a full replace: every field is sent again
+    st.set_fact("dbt_branch", branch)
+    st.save()
+    return f"{env_name(cfg)} now reads the branch {branch}"
 
 
 # status ----------------------------------------------------------------------------------------------------------
@@ -325,18 +409,22 @@ def delete(cfg: Config, st: State, item: dict) -> None:
     """Delete one recorded dbt object. Only names the tutorial made, and never one that already existed."""
     kind, ident = item.get("type"), int(item["id"].split(":", 1)[1])
     expected = {"dbt_project": project_name(cfg), "dbt_connection": connection_name(cfg),
-                "dbt_job": job_name(cfg)}.get(kind)
+                "dbt_job": job_name(cfg), "dbt_environment": env_name(cfg)}.get(kind)
     if not expected or item.get("name") != expected or not expected.startswith(cfg.names.prefix):
         raise F1Error(f"refusing to delete dbt {kind} {item.get('name')}: not a tutorial name")
-    if kind == "dbt_job":
-        return  # goes with its project
     api = Api(cfg, st)
     acct = api.account_id(st)
+    project = item.get("project")
     path = {"dbt_project": f"/api/v3/accounts/{acct}/projects/{ident}/",
-            "dbt_connection": f"/api/v3/accounts/{acct}/connections/{ident}/"}[kind]
+            "dbt_connection": f"/api/v3/accounts/{acct}/connections/{ident}/",
+            "dbt_job": f"/api/v2/accounts/{acct}/jobs/{ident}/",
+            "dbt_environment": f"/api/v3/accounts/{acct}/projects/{project}/environments/{ident}/"}[kind]
     current = api.call("GET", path, ok404=True)
-    if current is None:
-        return
+    if current is None or (isinstance(current, dict) and current.get("state") == 2):
+        return                                           # already gone (with its project, or deleted by hand)
     if current.get("name") != expected:
         raise F1Error(f"dbt {kind} {ident} is now called {current.get('name')}; not deleting it")
     api.call("DELETE", path, ok404=True)
+    if kind == "dbt_environment" and item.get("credentials"):
+        api.call("DELETE", f"/api/v3/accounts/{acct}/projects/{project}/credentials/{item['credentials']}/",
+                 ok404=True)

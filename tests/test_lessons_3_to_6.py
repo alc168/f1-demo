@@ -40,12 +40,19 @@ def test_files_use_prefix_and_public_package(cfg):
     assert "subdirectory: dbt" in f["packages.yml"] and "https://github.com/" in f["packages.yml"]
 
 
-def test_setup_refuses_when_another_project_exists(cfg, tmp_path, dbt):
+def test_setup_explains_when_dbt_refuses_a_second_project(cfg, tmp_path, dbt):
     st = State(tmp_path / "state.json")
     dbt.answers[("GET", "/api/v3/accounts/7/projects/")] = [{"id": 1, "name": "Analytics"}]
-    with pytest.raises(F1Error, match="only one"):
+    original = dbt.call
+
+    def refuse(method, path, ok404=False, **kw):
+        if method == "POST" and path.endswith("/projects/"):
+            raise F1Error("dbt said 400: project limit")
+        return original(method, path, ok404, **kw)
+    dbt.call = refuse
+    with pytest.raises(F1Error, match="reuse-project"):
         dbt_platform.setup(cfg, st)
-    assert not [c for c in dbt.calls if c[0] == "POST"]
+    assert not [i for i in st.installed if i["kind"] == "dbt"]           # nothing recorded, nothing else touched
 
 
 def test_delete_only_tutorial_names(cfg, tmp_path, dbt):
@@ -137,3 +144,65 @@ def test_tutor_folder_gets_tools_and_follows_the_prefix(cfg):
     config.set_prefix(cfg.kit_dir, "F1T2")
     mcp_setup.add_tutor(config.load(cfg.kit_dir))
     assert list(json.loads((cfg.kit_dir / ".mcp.json").read_text())["mcpServers"]) == ["f1t2-analyst"]
+
+
+def test_reuse_adds_branch_environment_and_job_only(cfg, tmp_path, dbt, monkeypatch):
+    from f1 import snowflake as sf
+    st = State(tmp_path / "state.json")
+    monkeypatch.setattr(sf, "account", lambda cfg, st: "ORG-ACCT")
+    keys = tmp_path / "svc.p8"
+    keys.write_text("-----BEGIN PRIVATE KEY-----\nx\n-----END PRIVATE KEY-----\n")
+    monkeypatch.setattr(sf, "key_paths", lambda cfg: {"svc": keys})
+    a = "/api/v3/accounts/7"
+    dbt.answers.update({
+        ("GET", f"{a}/projects/"): [{"id": 1, "name": "Analytics"}],
+        ("GET", f"{a}/projects/1/"): {"id": 1, "name": "Analytics", "repository_id": 99},
+        ("POST", f"{a}/connections/"): {"id": 11},
+        ("POST", f"{a}/projects/1/credentials/"): {"id": 12},
+        ("POST", f"{a}/projects/1/environments/"): {"id": 13},
+        ("POST", "/api/v2/accounts/7/jobs/"): {"id": 14},
+    })
+    dbt_platform.setup(cfg, st, reuse=True)
+    posts = {path: body for m, path, body in dbt.calls if m == "POST"}
+    assert f"{a}/projects/" not in posts and f"{a}/projects/1/" not in posts      # their project untouched
+    assert not any("managed-repositories" in p for p in posts)
+    env = posts[f"{a}/projects/1/environments/"]
+    assert env["custom_branch"] == "f1-tutorial" and env["use_custom_branch"] and "deployment_type" not in env
+    assert posts["/api/v2/accounts/7/jobs/"]["execute_steps"] == ["dbt build"]
+    assert st.find("dbt", "project:1")["existed"] is True
+    order = [i["id"] for i in remove.plan(st, "cloud")]
+    assert order == ["job:14", "environment:13", "connection:11"]                  # never the project
+
+
+def test_branch_refuses_main_and_needs_reuse(cfg, tmp_path, dbt):
+    st = State(tmp_path / "state.json")
+    with pytest.raises(F1Error, match="not main"):
+        dbt_platform.set_branch(cfg, st, "main")
+    with pytest.raises(F1Error, match="reuse-project"):
+        dbt_platform.set_branch(cfg, st, "alc168-patch-1")
+
+
+def test_copy_to_clipboard_takes_text_or_file(tmp_path, monkeypatch):
+    from f1 import snowflake as sf
+    got = []
+    monkeypatch.setattr(sf.subprocess, "run", lambda cmd, input, check: got.append(input))
+    f = tmp_path / "a.txt"
+    f.write_text("from file")
+    sf.copy_to_clipboard(f)
+    sf.copy_to_clipboard("from text")
+    assert got == [b"from file", b"from text"]
+
+
+def test_project_file_skips_the_projects_own_models():
+    from f1 import dbt_platform as dp
+    from types import SimpleNamespace
+    text = dp.files(SimpleNamespace(names=SimpleNamespace(prefix="F1T")))["dbt_project.yml"]
+    for key in ("model-paths", "macro-paths", "test-paths"):
+        assert f'{key}: ["{dp.UNUSED_DIR}"]' in text
+    assert "f1_prefix: F1T" in text
+
+
+def test_macro_grants_the_analyst_the_f1_schema():
+    from pathlib import Path
+    sql = (Path(__file__).parents[1] / "dbt/macros/publish_agents_schema.sql").read_text()
+    assert "grant usage on schema {{ target.database }}.{{ target.schema }} to role" in sql
