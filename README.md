@@ -103,3 +103,8 @@ Then read `~/f1-tutorial/CLAUDE.md` and act as the tutor it describes, starting 
   [FIA](https://www.fia.com/regulations) (regulations and press-conference transcripts).
 - Original demo: [fivetran/f1-demo](https://github.com/fivetran/f1-demo).
 - This is an unofficial learning project. It is not associated with Formula 1 or the FIA.
+
+## Licence
+
+[MIT](LICENSE): free to use, change and share, including commercially; keep the copyright notice. Parts adapted from
+[fivetran/f1-demo](https://github.com/fivetran/f1-demo) keep Fivetran's MIT notice as well.
