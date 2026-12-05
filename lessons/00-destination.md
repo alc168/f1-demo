@@ -65,19 +65,19 @@ same numbers.
 Say: "Today the API told us car 4 won. By Lesson 4 you'll ask questions like this one in plain English and get
 answers you can check."
 
-## Say it to a customer (or a colleague)
+## Talking to a business leader
 
 "Your data is already out there; the hard part is making it reliable and understandable to AI."
 
-Objection: "Can't the AI just call our APIs directly?"
+If they ask: "Can't the AI just call our APIs directly?"
 Answer: For one question, maybe. But APIs return raw codes, limit how fast you can ask (OpenF1 allows one call every
 2 seconds and refuses during live races), and keep no history the way a warehouse does. Every question repeats the
 work. A pipeline plus context makes answers consistent, fast and governed.
 
 ## Check yourself
 
-1. "A customer says their AI can just read their APIs directly. What did you see today that makes that harder than
-   it sounds?"
+1. "A business leader says their AI can just read the company's APIs directly. What did you see today that makes
+   that harder than it sounds?"
    Good answers mention: raw codes (car 4, not a name), lots of rows to make sense of, rate limits or refusals,
    several calls for one answer.
 2. "Name the stages of the pipeline in order, one word each."
