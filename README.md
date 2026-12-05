@@ -1,9 +1,16 @@
-# F1 analyst: build an AI data analyst, guided by Claude
+# F1 analyst: learn the context layer for AI, hands-on
 
-A hands-on tutorial. You end up with an AI analyst that answers questions about the 2025 Formula 1 season with
-numbers you can check. Claude is your tutor and does the technical work; you learn what each piece does and why.
+An interactive way to learn about the **context layer for AI**: the plain descriptions of your data (what each table
+means, what one row is, how tables join) that let an AI agent answer questions correctly, and cheaply.
 
-Everything runs on **free trial accounts** and **public F1 data**. You don't need to code or use a command line.
+To show it working, Claude walks you through setting up a real solution with **free trial accounts**. Fivetran loads
+2025 Formula 1 data into Snowflake, dbt models it and writes the context layer, and an AI agent on your laptop uses
+that context to answer your questions. Along the way you see real examples of what the context saves: the same
+answer with far fewer queries.
+
+Claude is your tutor and does the technical work; you learn what each piece does and why. You don't need to code or
+use a command line. The whole tutorial takes anywhere from 20 minutes to a couple of hours, depending on your
+choices.
 
 > **Status: work in progress.** Lesson 0 is ready. Lessons 1 to 6 are being built and tested.
 
@@ -11,7 +18,7 @@ Everything runs on **free trial accounts** and **public F1 data**. You don't nee
 
 This tutorial is a hands-on version of George Fraser's talk
 **[The New Job of the Data Team Is Providing Context to AI](https://www.youtube.com/watch?v=jluFLznjXSo)**
-(YouTube, 27 minutes).
+(YouTube).
 
 The idea: AI agents can write SQL, but they only give trustworthy answers when the data team gives them **context**,
 meaning what each table means, what one row is, and how tables join. If that context lives in the warehouse next to
@@ -36,24 +43,22 @@ flowchart LR
     A --> C2[Codex]
 ```
 
-| Lesson | What you do | Time |
-|---|---|---|
-| 0 See where we're going | Ask a live F1 data service a question and see how raw the answer is | 10 min |
-| 1 Snowflake | Start a free trial; set up a warehouse with a read-only user for the AI | 20 min |
-| 2 Fivetran | Start a free trial; load four races, then the whole season in the background | 25 min |
-| 3 dbt | Start a free trial; turn raw data into trusted tables and the AI's context | 30 min |
-| 4 The agent | Connect Claude Code; ask your own questions; see what context changes | 20 min |
-| 5 Embeddings | Search rules and interviews by meaning, on your own Mac | 25 min |
-| 6 Prove it | Get the same answers from Codex; explain the whole thing back | 25 min |
-
-About 3 hours in total, in one or two sittings.
+| Lesson | What you do |
+|---|---|
+| 0 See where we're going | Ask a live F1 data service a question and see how raw the answer is |
+| 1 Snowflake | Start a free trial; set up a warehouse with a read-only user for the AI |
+| 2 Fivetran | Start a free trial; load four races, then the whole season in the background |
+| 3 dbt | Start a free trial; turn raw data into trusted tables and the AI's context layer |
+| 4 The agent | Connect Claude Code; ask your own questions; compare answers with and without the context |
+| 5 Embeddings | Search rules and interviews by meaning, on your own Mac |
+| 6 Prove it | Get the same answers from Codex; explain the whole thing back |
 
 ## Get started
 
 You need:
 - a Mac
 - the [Claude desktop app](https://claude.ai/download) with a plan that includes Claude Code
-- an email address for the free trials (Snowflake, Fivetran and dbt), and about 3 hours
+- an email address for the free trials (Snowflake, Fivetran and dbt)
 
 Then:
 1. Open the Claude desktop app, go to the **Code** tab, and start a session in any folder.
@@ -63,7 +68,8 @@ Then:
    Install and start the F1 tutorial from https://github.com/alc168/f1-demo
    ```
 
-Claude installs the tutorial into a folder called `f1-tutorial` in your home folder, then starts Lesson 0. To carry on
+Claude explains what the tutorial is and what will happen, installs it into a folder called `f1-tutorial` in your
+home folder, and gets started. To carry on
 another day, open that folder in the Code tab and say **Start the F1 tutorial**. It remembers where you stopped.
 
 ## What it does on your Mac and in your accounts
@@ -77,10 +83,23 @@ another day, open that folder in the Code tab and say **Start the F1 tutorial**.
 - **Removing it:** say **remove the F1 tutorial**. Claude shows what will be deleted, asks you, and then removes the
   `F1T_` objects and the folder. The trials expire on their own.
 
-## For Claude: installing the tutorial
+## For Claude: starting the tutorial
 
-When the user asks you to install or start the F1 tutorial from this repository, run these commands (macOS; they use
-only built-in tools):
+When the user asks you to install or start the F1 tutorial from this repository:
+
+**1. Introduce it first, before installing anything.** In a few short sentences of your own, tell the user:
+- what it is: an interactive way to learn about the context layer for AI (the plain descriptions of data that let
+  an AI agent answer questions correctly and cheaply), inspired by George Fraser's talk linked above;
+- how it shows it: you'll walk them through setting up a working solution with free trial accounts (Snowflake,
+  Fivetran, dbt) that loads and models 2025 Formula 1 data, so an agent on their laptop can use the context layer;
+  along the way they'll see real examples of the context in action, including the cost saving (the same answer
+  with far fewer queries);
+- what happens next: you install the tutorial into `~/f1-tutorial` (no admin password needed), then start with a
+  live look at raw F1 data; they make the sign-ups and the important clicks, you do the technical steps;
+- that the whole tutorial takes anywhere from 20 minutes to a couple of hours, depending on their choices.
+Don't give any other durations. Then get started; no need to wait for a reply.
+
+**2. Install.** Run these commands (macOS; they use only built-in tools):
 
 ```sh
 DEST="$HOME/f1-tutorial"
@@ -95,7 +114,8 @@ fi
 sh "$DEST/bin/f1" setup
 ```
 
-Then read `~/f1-tutorial/CLAUDE.md` and act as the tutor it describes, starting with `~/f1-tutorial/bin/f1 status`.
+**3. Become the tutor.** Read `~/f1-tutorial/CLAUDE.md` and act as the tutor it describes, starting with
+`~/f1-tutorial/bin/f1 status`. You have already given the introduction, so don't repeat it.
 
 ## Credits
 

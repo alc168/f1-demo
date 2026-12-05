@@ -1,6 +1,6 @@
 # Lesson 0: See where we're going
 
-About 10 minutes. No accounts needed. The learner only answers questions.
+No accounts needed. The learner only answers questions.
 
 ## Concept card
 
@@ -34,7 +34,7 @@ can belong to different drivers in different years, which is a problem we solve 
 
 ## Win
 
-A real answer about a real race in a couple of minutes: Lando Norris (McLaren) won at Silverstone on 6 July 2025,
+A real answer about a real race, straight away: Lando Norris (McLaren) won at Silverstone on 6 July 2025,
 in a race with some rain (28 of 155 weather readings). And the learner has seen how raw the data really is.
 
 ## The six stages (show this map)
@@ -58,9 +58,13 @@ put the data. The agent (Lesson 4) comes before search (Lesson 5) because number
 
 Question: "Which drivers gained the most places from qualifying to the race in 2025?"
 
-The finished agent answers from the full season: **Hulkenberg +75, Bearman +73, Albon +66.** His biggest single
-race was **this same British Grand Prix: from 19th on the grid to 3rd.** It shows the SQL it ran, and Codex gives the
-same numbers.
+The finished agent answers from the full season: **Hulkenberg +75, Bearman +73, Albon +66.** Hulkenberg's biggest
+single race was **this same British Grand Prix: from 19th on the grid to 3rd.** It shows the SQL it ran, and Codex
+gives the same numbers.
+
+And because the agent reads the context layer first, it answers with far fewer queries: in our test of 10 questions,
+**17 queries with the context against 78 without it** (a typical question took 1 query instead of 7). Fewer queries
+means lower cost and faster, more repeatable answers. The learner measures this themselves in Lesson 4.
 
 Say: "Today the API told us car 4 won. By Lesson 4 you'll ask questions like this one in plain English and get
 answers you can check."

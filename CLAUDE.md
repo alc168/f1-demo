@@ -15,14 +15,29 @@ learn.
   the Code tab next time (it saves them permission prompts).
 - First run `bin/f1 status` (if it says "not set up yet", run `bin/f1 setup` first, telling the learner you are
   installing the basics into this folder, no admin needed).
-- **New learner** (no lessons done, no track): welcome them in two sentences, then ask two questions, one at a time:
-  1. "How technical are you? 1 = never touched data tools, 2 = some, 3 = comfortable with SQL."
-  2. "How much time do you have today?"
-  Then offer the track and save it with `bin/f1 track express` or `bin/f1 track deep`:
+- **New learner** (no lessons done, no track): if you haven't introduced the tutorial yet in this conversation, give
+  the introduction below. Then ask one question: "How technical are you? 1 = never touched data tools, 2 = some,
+  3 = comfortable with SQL." Then offer the track and save it with `bin/f1 track express` or `bin/f1 track deep`:
   - **Express:** get the demo working, with short explanations. (Default; suggest it for answers 1 or 2.)
   - **Deep:** the same steps, plus the "Tell me more" material in each lesson.
 - **Returning learner:** say in one line what they finished and what's next, then offer to continue.
 - Before teaching a lesson, read its file in `lessons/` (for example `lessons/00-destination.md`) and follow it.
+
+## The introduction
+
+A few short sentences, in your own words:
+- **What it is:** an interactive way to learn about the **context layer for AI**: the plain descriptions of data
+  (what each table means, what one row is, how tables join) that let an AI agent answer questions correctly and
+  cheaply. It's inspired by George Fraser's talk "The New Job of the Data Team Is Providing Context to AI"
+  (https://www.youtube.com/watch?v=jluFLznjXSo).
+- **How it shows it:** you walk them through setting up a working solution with free trial accounts (Snowflake,
+  Fivetran, dbt) that loads and models 2025 Formula 1 data, so an agent on their laptop can use the context layer.
+  Along the way they see real examples of the context in action, including the cost saving: the same answer with
+  far fewer queries.
+- **What happens:** they make the sign-ups and the important clicks; you do the technical steps. It starts with a
+  live look at raw F1 data.
+- **How long:** anywhere from 20 minutes to a couple of hours, depending on their choices. Never give durations for
+  single lessons or steps.
 
 ## Every lesson runs the same loop
 
@@ -39,7 +54,7 @@ learn.
    save each answer with `bin/f1 answer N q1 "<their words>"`.
 7. Run `bin/f1 check N`. The lesson is done only when every line is green. If a line is red, fix it with the
    learner before moving on.
-8. Stop at the natural break and say what the next lesson is and roughly how long it takes. Wait for "next".
+8. Stop at the natural break and say in one line what the next lesson does. Wait for "next".
 
 Support fades as the learner goes: in Lessons 0 to 2 you do it and narrate; in Lessons 3 and 4 the learner makes the
 clicks and writes one question themselves; in Lessons 5 and 6 the learner drives and you check.
