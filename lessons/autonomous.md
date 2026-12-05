@@ -65,7 +65,8 @@ No questions to the learner here unless something fails. Report progress in one 
 5. With the local model: `bin/f1 embed`, then `bin/f1 check 5`.
 6. `bin/f1 mcp add claude` (the folders for the explain-after tour).
 7. Whole season: it keeps loading. Say so, and when it's done (`bin/f1 status`, or when they come back): run
-   `bin/f1 dbt run --wait 15` and `bin/f1 embed` again, then start the tour.
+   `bin/f1 dbt run --wait 15` and `bin/f1 embed` again, then start the tour. While it loads, offer
+   `lessons/explore.md`: a look around what was built in each account.
 
 ## 4. Explain after
 

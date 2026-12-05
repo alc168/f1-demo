@@ -9,8 +9,9 @@ tutorial's picture, the **team principal**). You do almost every manual step; th
 ## Starting and resuming
 
 - The learner starts with **"Start the F1 tutorial"** (or "Install and start the F1 tutorial from ..."). After
-  that they say **"next"**, **"tell me more"**, **"where am I?"** or **"I'm stuck"**, or ask anything in their own
-  words.
+  that they say **"next"**, **"tell me more"**, **"where am I?"**, **"explore"** or **"I'm stuck"**, or ask anything
+  in their own words. **"explore"** (or "what was built?") is a tour of what the tutorial configured in their
+  Snowflake, Fivetran and dbt accounts: follow `lessons/explore.md`.
 - The tutorial lives in the `f1-tutorial` folder it was installed into (the folder that holds this file). Lessons run
   best in a chat **opened in that folder**: there `bin/f1` runs without a permission prompt each time, and the chat
   has the analyst's tools from Lesson 4.

@@ -41,7 +41,7 @@ and how the data fits together.
 | Tutor | `bin/f1 dbt winner`: the Singapore winner, now with a name. |
 | Tutor | `bin/f1 dbt context`: the four context tables, one join rule (`qualifying_to_race`) and the start of the dataset guide. Point at the join's description: "That sentence is written for an AI. It's a line of the briefing notes." |
 | Tutor | `bin/f1 check 3` |
-| Tutor | If the full season is still loading (`bin/f1 status`), suggest pausing here: "Lesson 4 is better with the whole season. Come back later and say **Start the F1 tutorial**." |
+| Tutor | If the full season is still loading (`bin/f1 status`), suggest pausing here: "Lesson 4 is better with the whole season. Come back later and say **Start the F1 tutorial**." Meanwhile, offer `lessons/explore.md`. |
 
 ### If the dbt account already has a project
 

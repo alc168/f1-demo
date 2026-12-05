@@ -32,6 +32,7 @@ both come back with the same numbers, the notes are doing their job.
 | Learner | **Teach-back:** explains the six stages in their own words, one or two sentences each, using the F1 team picture if it helps: Snowflake, Fivetran, dbt, the agent and MCP, embeddings, and why a second agent matters. Run `bin/f1 map 6` first as a prompt. The tutor points out gaps kindly, one at a time. |
 | Tutor | Saves it: `bin/f1 answer 6 teachback "<their summary>"`. |
 | Tutor | Shows the demo script below and offers to rehearse it once with the learner. |
+| Tutor | Offers `lessons/explore.md`: "Say **explore** for a look around what was built in your Snowflake, Fivetran and dbt accounts." |
 | Tutor | `bin/f1 check 6` |
 
 ## Predict
