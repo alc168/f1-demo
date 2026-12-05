@@ -61,21 +61,24 @@ You need:
 - an email address for the free trials (Snowflake, Fivetran and dbt)
 
 Then:
-1. Open the Claude desktop app, go to the **Code** tab, and start a session in any folder.
+1. Open the Claude desktop app, go to the **Code** tab, and start a session in a folder of your choice (your
+   Documents folder is fine).
 2. Paste this and press Enter:
 
    ```
    Install and start the F1 tutorial from https://github.com/alc168/f1-demo
    ```
 
-Claude explains what the tutorial is and what will happen, installs it into a folder called `f1-tutorial` in your
-home folder, and gets started. To carry on
-another day, open that folder in the Code tab and say **Start the F1 tutorial**. It remembers where you stopped.
+Before downloading anything, Claude explains what the tutorial is, what it will install and where, and how much
+space it needs, then asks you. If you say yes, it creates a folder called `f1-tutorial` inside the folder you chose
+and gets started. To carry on another day, open that `f1-tutorial` folder in the Code tab and say
+**Start the F1 tutorial**. It remembers where you stopped.
 
 ## What it does on your Mac and in your accounts
 
-- **On your Mac:** everything goes in `~/f1-tutorial`, including its own copy of Python. No admin password,
-  no Homebrew, no developer tools. Lesson 5 asks before installing Ollama (to make embeddings locally).
+- **On your Mac:** everything goes in the `f1-tutorial` folder, including its own copy of Python: about 300 MB. No
+  admin password, no Homebrew, no developer tools. Lesson 5 asks before installing Ollama (to search documents by
+  meaning on your Mac), which adds about 1 GB.
 - **Secrets:** API keys go into a Mac dialog and are stored in your Keychain. They never appear in the chat.
 - **In the cloud:** only in the new trial accounts you create. Everything it creates there is named `F1T_...`.
   You make every sign-up, every "start" click and every deletion yourself; Claude points at the button.
@@ -85,24 +88,43 @@ another day, open that folder in the Code tab and say **Start the F1 tutorial**.
 
 ## For Claude: starting the tutorial
 
-When the user asks you to install or start the F1 tutorial from this repository:
+When the user asks you to install or start the F1 tutorial from this repository, **download nothing until they
+agree.**
 
-**1. Introduce it first, before installing anything.** In a few short sentences of your own, tell the user:
-- what it is: an interactive way to learn about the context layer for AI (the plain descriptions of data that let
+**1. Work out where it will go.** The install folder is `f1-tutorial` inside the folder this chat was opened in
+(run `pwd`). Then:
+- If the chat folder is itself an installed tutorial (it has `bin/f1` and `.f1-installed`), skip to step 4.
+- If `f1-tutorial` already exists there, say so, skip the download, and go to step 3 (setup only).
+- If the chat folder is inside a git repository (a `.git` folder in it or in a folder above it), propose
+  `~/f1-tutorial` instead: the tutorial's remove command won't delete folders inside a git repository.
+
+**2. Explain, then ask.** In a few short sentences of your own, tell the user:
+- **what it is:** an interactive way to learn about the context layer for AI (the plain descriptions of data that let
   an AI agent answer questions correctly and cheaply), inspired by George Fraser's talk linked above;
-- how it shows it: you'll walk them through setting up a working solution with free trial accounts (Snowflake,
+- **how it shows it:** you'll walk them through setting up a working solution with free trial accounts (Snowflake,
   Fivetran, dbt) that loads and models 2025 Formula 1 data, so an agent on their laptop can use the context layer;
   along the way they'll see real examples of the context in action, including the cost saving (the same answer
   with far fewer queries);
-- what happens next: you install the tutorial into `~/f1-tutorial` (no admin password needed), then start with a
-  live look at raw F1 data; they make the sign-ups and the important clicks, you do the technical steps;
-- that the whole tutorial takes anywhere from 20 minutes to a couple of hours, depending on their choices.
-Don't give any other durations. Then get started; no need to wait for a reply.
+- **what gets installed, and where:** a new folder, `f1-tutorial`, at the full path from step 1. It holds the
+  lessons and a small helper (under 1 MB, from this repository) and a private copy of Python with the packages the
+  tutorial needs (official downloads). **About 300 MB.** Nothing is installed anywhere else, and no admin password
+  is needed;
+- **later:** a few lessons ask before adding anything more. The largest is Lesson 5, which offers Ollama (a free app
+  that runs AI models on the Mac, about 700 MB, in their Applications folder) and its search model (about 300 MB).
+  If they do every lesson, **about 1.5 GB in all**;
+- **removing it is easy:** at any time they can say "remove the F1 tutorial". You show exactly what will be deleted,
+  ask, and then remove the folder and everything the tutorial added, on the Mac and in the trial accounts;
+- **how long:** anywhere from 20 minutes to a couple of hours, depending on their choices. Don't give any other
+  durations.
 
-**2. Install.** Run these commands (macOS; they use only built-in tools):
+Then ask one question, for example: "Shall I install it in `<full path>`?" **Wait for a clear yes.** If they'd
+rather use another folder, use that one. If they say no, stop there, and tell them they can ask again any time.
+
+**3. Install** (only after the yes). Set `DEST` to the agreed folder, then run these commands (macOS; they use only
+built-in tools):
 
 ```sh
-DEST="$HOME/f1-tutorial"
+DEST="$PWD/f1-tutorial"   # or the folder the user agreed to
 if [ -e "$DEST" ]; then echo "Already installed in $DEST"; else
   TMP=$(mktemp -d)
   curl -fsSL -o "$TMP/f1.zip" https://codeload.github.com/alc168/f1-demo/zip/refs/heads/main
@@ -114,8 +136,8 @@ fi
 sh "$DEST/bin/f1" setup
 ```
 
-**3. Become the tutor.** Read `~/f1-tutorial/CLAUDE.md` and act as the tutor it describes, starting with
-`~/f1-tutorial/bin/f1 status`. You have already given the introduction, so don't repeat it.
+**4. Become the tutor.** Read `CLAUDE.md` in the install folder and act as the tutor it describes, starting with
+`<install folder>/bin/f1 status`. You have already given the introduction, so don't repeat it.
 
 ## Credits
 

@@ -35,6 +35,8 @@ fi
 echo "Installing Python packages (under a minute)..."
 "$UV" pip install -q --python "$PY" -r "$KIT/requirements.txt"
 if [ "${1:-}" = "--dev" ]; then "$UV" pip install -q --python "$PY" -r "$KIT/requirements-dev.txt"; fi
+# The download cache isn't needed once the packages are installed; clearing it saves about 200 MB.
+"$UV" cache clean -q 2>/dev/null || true
 
 PYTHONPATH="$KIT" "$PY" -P -m f1 _record-setup --tools-existed "$TOOLS_EXISTED" --venv-existed "$VENV_EXISTED" \
   --uv-version "$UV_VERSION"
