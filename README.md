@@ -12,7 +12,9 @@ Claude is your tutor and does the technical work; you learn what each piece does
 use a command line. The whole tutorial takes anywhere from 20 minutes to a couple of hours, depending on your
 choices.
 
-> **Status: first full draft.** Every lesson is written; Lessons 1 to 6 are being tested end to end.
+> **Status: early.** Every lesson is written. One full run in the Claude app, in "build it for me" mode, has gone
+> from install to removal; the lesson-by-lesson mode hasn't had a full run yet. Codex and Antigravity are untested
+> (see [Using Codex or Antigravity instead](#using-codex-or-antigravity-instead)).
 
 ## The idea
 
@@ -103,19 +105,27 @@ The tutorial is built and tested in the Claude app. Codex and Antigravity read t
 - If your app can't drive a browser, you open the websites yourself and the tutor walks you through each step.
 - Lessons 4 to 6 need the Claude app or Codex for now: Lesson 4 compares answers in a Claude Code session, and
   Antigravity doesn't get the analyst's tools yet.
+- Neither app has had a full run yet. In "build it for me" mode, expect the build to pause for approvals (the
+  Keychain window, the private keys, Ollama), so stay nearby.
 
 ## What it does on your Mac and in your accounts
 
-- **On your Mac:** everything goes in the `f1-tutorial` folder, including its own copy of Python: about 300 MB. No
-  admin password, no Homebrew, no developer tools. Lesson 5 asks before installing Ollama (to search documents by
-  meaning on your Mac), which adds about 1 GB.
+- **On your Mac:** almost everything goes in the `f1-tutorial` folder, including its own copy of Python: about 300 MB.
+  No admin password, no Homebrew, no developer tools. A few things go elsewhere, and removal takes them too:
+  - the private keys for the tutorial's two Snowflake users, in a hidden `~/.f1-tutorial` folder only you can read;
+  - your API keys, in your Mac's Keychain;
+  - Ollama (to search documents by meaning on your Mac), in your own Applications folder, about 1 GB. Lesson 5 asks
+    first;
+  - if you use Codex as the second agent in Lesson 6, one marked entry in Codex's settings.
 - **Secrets:** API keys go into a Mac dialog and are stored in your Keychain. They never appear in the chat.
 - **In the cloud:** only in your own trial accounts: new ones, or for Snowflake a trial you already have.
   Everything it creates there is named `F1T_...`, and removal touches nothing else.
-  You make every sign-up, every "start" click and every deletion yourself; Claude points at the button.
+  You make every sign-up, every "start" click and every deletion yourself; Claude points at the button. That
+  includes Snowflake's setup and teardown scripts: Claude puts each one in a worksheet, and you click **Run All**.
 - **Cost:** the trials are free. Snowflake uses its smallest warehouse, which switches itself off after a minute.
-- **Removing it:** say **remove the F1 tutorial**. Claude shows what will be deleted, asks you, and then removes the
-  `F1T_` objects and the folder. The trials expire on their own.
+- **Removing it:** say **remove the F1 tutorial**. Claude shows what will be deleted and asks you. You delete the
+  Snowflake objects with one **Run All** on a teardown script. Once you've confirmed each deletion, Claude removes
+  the rest, in Fivetran, dbt and on your Mac, including the folder. The trials expire on their own.
 
 ## For the AI tutor (Claude, Codex or Antigravity): starting the tutorial
 
@@ -180,6 +190,15 @@ because lessons run without a permission prompt for each step only in that folde
 If you can start a session in that folder for them, offer to, and in the Claude app start it on that model and
 effort where the app lets you. If they'd rather stay here, read `AGENTS.md` in the install folder and act as the
 tutor it describes, running the helper by its full path.
+
+## Working on the tutorial
+
+- `AGENTS.md` is the tutor's instructions, shared by Claude, Codex and Antigravity; `CLAUDE.md` only imports it.
+  Each lesson is a file in `lessons/`, and `lessons/autonomous.md` is the "build it for me" plan.
+- `bin/f1` is the helper the tutor runs (Python in `f1/`). It records everything it creates, so `bin/f1 remove`
+  can undo exactly that.
+- Tests: `pip install -r requirements.txt -r requirements-dev.txt`, then `pytest`. They don't touch any cloud
+  account.
 
 ## Credits
 
