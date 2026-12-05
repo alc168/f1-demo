@@ -50,6 +50,13 @@ and keeps it fresh. Turning numbers into names, safely, is dbt's job in Lesson 3
 Real F1 data in their own warehouse, loaded and kept fresh without code, and a row that shows each piece of data was
 stamped with when it arrived (`_fivetran_synced`).
 
+**Show it:** in the **Snowflake** tab, a new SQL file (see `AGENTS.md`, "Showing something in Snowflake"):
+
+    select m.meeting_name, r.position, r.driver_number, r._fivetran_synced from F1T_DEMO.F1T_OPENF1.SESSION_RESULT r join F1T_DEMO.F1T_OPENF1.SESSIONS s on s.session_key = r.session_key join F1T_DEMO.F1T_OPENF1.MEETINGS m on m.meeting_key = s.meeting_key where m.country_name = 'Singapore' and s.session_name = 'Race' and r.position <= 3 order by r.position;
+
+Point at the first row: position 1 is a car number, with no name. Then at `_fivetran_synced`: when Fivetran
+delivered it. This is the raw shelf (`F1T_OPENF1`), exactly as the van unloaded it.
+
 ## Talking to a business leader
 
 "Fivetran keeps an up-to-date copy of every source in one place, automatically, so nobody spends their week writing
@@ -97,6 +104,54 @@ Fivetran does that for hundreds of sources, and the Connector SDK covers the rar
   connector picks up where it stopped on the next sync; nothing to fix.
 - **A sync is still running after 15 minutes.** The first sync of the small configuration takes minutes, not hours.
   Check the connection's log in Fivetran for an error and say what it shows.
+
+## Learn more: raw data lands, but it isn't ready
+
+Offer this after the check question (`AGENTS.md`, step 10): "say **next**, or **show me more** to see why raw data
+needs a librarian". Then show one example at a time in the **Snowflake** tab, in a new SQL file (see `AGENTS.md`,
+"Showing something in Snowflake"). Each has a raw query that shows the problem, then a modelled query that shows how
+Lesson 3 fixes it. Before Lesson 3 has run, show only the raw query and say "Lesson 3 fixes this". Ask after each
+one: "another one, or **next**?"
+
+1. **One driver, many rows.** In the raw data each driver appears once for every race loaded:
+
+       select full_name, count(*) as rows_in_raw from F1T_DEMO.F1T_OPENF1.DRIVERS group by full_name order by full_name limit 5;
+
+   Count drivers from this and you count every one several times. The same query on dbt's `F1.DRIVERS` gives one
+   row per driver:
+
+       select full_name, count(*) as rows_after_dbt from F1T_DEMO.F1.DRIVERS group by full_name order by full_name limit 5;
+
+2. **Numbers stored as text.** The gap to the race leader is usually seconds, but thousands of readings say
+   `+1 LAP` instead, so the whole column arrives as text, which can't be added up or averaged:
+
+       select gap_to_leader, count(*) as readings from F1T_DEMO.F1T_OPENF1.INTERVALS where try_to_double(gap_to_leader) is null group by 1 order by 2 desc;
+
+   dbt keeps the label and adds a number column next to it, empty where there's no number:
+
+       select gap_to_leader, gap_to_leader_seconds from F1T_DEMO.F1.INTERVALS where session_key = 9896 and gap_to_leader in ('+1 LAP', '54.213') group by 1, 2;
+
+3. **The obvious join finds nothing.** The starting grid is stored under the *qualifying* session; the result under
+   the *race*. Joining them on the session, as anyone would first try, matches no rows at all:
+
+       select count(*) as matches from F1T_DEMO.F1T_OPENF1.STARTING_GRID g join F1T_DEMO.F1T_OPENF1.SESSION_RESULT r on r.session_key = g.session_key and r.driver_number = g.driver_number;
+
+   The catalogue dbt writes tells the AI the right way to join them:
+
+       select join_name, description from F1T_DEMO.AGENTS.DBT_JOINS where join_name = 'qualifying_to_race';
+
+4. **Time without a place.** Times are stored in UTC, with the local offset as a separate piece of text:
+
+       select session_name, date_start, gmt_offset from F1T_DEMO.F1T_OPENF1.SESSIONS where session_key = 9896;
+
+   Add the offset and the race started at 20:00 local time. dbt's catalogue says so, so the AI doesn't report the
+   wrong hour:
+
+       select column_name, description from F1T_DEMO.AGENTS.DBT_COLUMNS where table_name ilike '%.sessions' and column_name = 'gmt_offset';
+
+Close with one line: Fivetran's job is a faithful copy; turning it into something you can count, join and trust is
+the transformation layer's job, and that is Lesson 3. Session 9896 is the Singapore race; with another race
+configuration, pick a race from `F1T_OPENF1.SESSIONS`.
 
 ## Tell me more (Deep track)
 

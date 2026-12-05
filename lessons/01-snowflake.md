@@ -70,6 +70,13 @@ your database, what do you think happens?"
 Snowflake itself refused the agent's write: *Insufficient privileges*. That's governance you can see. And the
 learner now has their own warehouse, ready for data.
 
+**Show it:** in the **Snowflake** tab, a new SQL file (see `AGENTS.md`, "Showing something in Snowflake"):
+
+    show grants to role F1T_ANALYST;
+
+Point at the `privilege` column: only `USAGE` (and, from Lesson 3, `SELECT`). No `CREATE`, `INSERT` or `DELETE`
+anywhere: that list is the AI's read-only library card, kept by the database.
+
 ## Talking to a business leader
 
 "The AI only ever gets read-only access, and the database enforces it, not a prompt."

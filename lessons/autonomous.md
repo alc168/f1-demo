@@ -73,11 +73,14 @@ Walk through the six stages in order, one lesson at a time, on the Express track
 
 1. `bin/f1 map N` and one line: what this stage does.
 2. The concept card, at most three bullets, starting with the library picture.
-3. **The win, already built:** show it (for example `bin/f1 fivetran raw-winner`, `bin/f1 dbt winner`,
-   `bin/f1 dbt context`, `bin/f1 search ...`), and say what you did to get there in two lines.
+3. **The win, already built: show it, then ask about it.** Show it where it lives, in the browser panel, as the
+   lesson's **Show it** line says (`AGENTS.md`, step 6), and point at the value that matters. Say what you did to
+   get there in two lines. The `bin/f1` win commands (`bin/f1 fivetran raw-winner`, `bin/f1 dbt winner`,
+   `bin/f1 dbt context`, `bin/f1 search ...`) tell you which value to look for.
 4. The "talking to a business leader" line.
-5. The first check question; save the answer with `bin/f1 answer N q1 "..."`.
-6. Wait for "next".
+5. The first check question, about what is on screen; save the answer with `bin/f1 answer N q1 "..."`.
+6. Offer the lesson's **Learn more** section, if it has one (`AGENTS.md`, step 10). Wait for "next" or
+   "show me more".
 
 Lessons 4 and 6 need the learner: in Lesson 4 they write their own question here and ask it again in the
 `analyst-no-context` folder; in Lesson 6 they ask the second agent and do the teach-back. Run those steps as the

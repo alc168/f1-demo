@@ -52,6 +52,11 @@ to keep the context.)
 An answer to the learner's own question, grounded in SQL they can see, and a measured difference: the same question
 with and without context, side by side.
 
+**Show it:** once the learner has asked their question in both chats, open the AI user's query history in the
+**Snowflake** tab: the Snowsight address with `#/compute/history/queries?user=NAMED%3AF1T_AGENT&preset=PRESET_LAST_DAY&type=relative`
+after the account part (for example `https://app.snowflake.com/<org>/<account>/`). Point at the queries each chat
+ran: fewer, and simpler, with the context. Every query the AI runs is on record there.
+
 ## Talking to a business leader
 
 "Context doesn't just make AI correct, it makes it efficient and repeatable: fewer queries, lower cost, and the same
