@@ -131,7 +131,8 @@ def remove_snowflake(cfg: Config, st: State, items: list[dict], done: bool) -> b
     if not done:
         path = sf.write_teardown(cfg, items)
         ui.bad(f"the Snowflake objects are still there; teardown SQL written: {path}",
-               "the learner runs it in a Snowsight worksheet (Run All), then run this command again")
+               "put it in a Snowsight worksheet; the learner clicks Run All themselves (the tutor never runs it), "
+               "then run this command again")
         return False
     for item in items:
         st.forget(item["kind"], item["id"])
@@ -163,7 +164,8 @@ def run(cfg: Config, st: State, scope: str, yes: bool, keep_cloud: bool = False,
         for n, line in enumerate(lines, 1):
             ui.info(f"{n}. {line}")
         if any(i["kind"] == "snowflake" for i in items):
-            print("Snowflake objects are dropped by a teardown SQL that the learner runs in Snowsight (Run All).")
+            print("Snowflake objects are dropped by a teardown SQL that the learner runs in Snowsight (Run All). "
+                  "The tutor never runs it.")
         print("Nothing removed yet. Run again with --yes after the learner agrees.")
         return 0
     sf_items = [i for i in items if i["kind"] == "snowflake"]
