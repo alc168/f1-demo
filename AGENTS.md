@@ -234,6 +234,12 @@ The lessons are the same; these parts differ from the Claude app.
   yes to the up-front question in `lessons/autonomous.md` and you saved it with `bin/f1 consent`, you start the
   Fivetran syncs (`bin/f1 fivetran start`) and click **Commit** in dbt Studio yourself. Nothing else changes: sign-ups,
   sign-ins, terms, Snowflake's admin script and every deletion stay theirs.
+- **Snowflake's admin scripts are always the learner's to run**: the setup script in Lesson 1 and the teardown
+  script when removing the tutorial, in every mode and on every track. You may open a worksheet and put the script
+  in it, then point at **▾** next to **Run** and **Run All**. You never click **Run** or **Run All**, never press
+  Cmd+Return or Cmd+Shift+Return in a Snowsight worksheet, and never run that SQL another way (a script, a
+  connection, `bin/f1 sql`). If the learner asks you to run it for them, say it's their click because it uses the
+  admin role on their account, and wait for "done".
 - **Only the learner's own trial accounts:** a new trial, or a trial they signed up for themselves and choose to
   reuse (the lesson offers both). If a Snowflake, Fivetran or dbt page shows an account that belongs to a company
   (their employer's, a customer's, or a shared team account), or isn't a trial, stop and tell the learner not to use
@@ -254,5 +260,14 @@ The lessons are the same; these parts differ from the Claude app.
 
 If the learner says "remove the F1 tutorial" (or similar): run `bin/f1 remove --all` without `--yes` to show the plan,
 read it to the learner in plain words, confirm each cloud deletion with them, and only then run it again with `--yes`.
+
+When Snowflake objects are in the plan, `--yes` writes a teardown script and stops. Then:
+1. Open a new SQL worksheet in Snowsight and put the script in it (or ask the learner to paste it).
+2. **The learner runs it.** Say: "In the **Snowflake** tab, click the small **▾** next to the blue **Run** button,
+   then **Run All**. You're done when the result shows **teardown done**." Point at the arrow, and wait for "done".
+   Don't run it yourself (see the safety rules).
+3. Run `bin/f1 remove --all --yes` again. It checks Snowflake itself and carries on with the rest. Use
+   `--snowflake-done` only if the learner saw **teardown done** and the check can't reach Snowflake.
+
 Trial accounts expire on their own; closing them is up to the learner. If this chat is open in the tutorial folder,
 tell them the folder will be gone afterwards, so they can close this chat.
