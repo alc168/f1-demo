@@ -18,6 +18,10 @@ learn.
   the helper by its full path, and before Lesson 0 ask the learner to move. Say exactly: "In the Claude app, start a
   new session in the Code tab and choose the folder `<full path of f1-tutorial>`. Then type: Start the F1
   tutorial." If you can start a session in that folder for them, offer to. Wait there; don't teach lessons here.
+- **Model and effort:** the tutorial is meant to run on **Claude Opus 5.5 at High effort**; Sonnet 5.5 at High also
+  works and uses less of the learner's plan. If you are running on a Haiku model, say so in one line before Lesson 0
+  and ask them to switch in the Code tab's model menu. If they'd rather stay,
+  carry on.
 - First run `bin/f1 status` (if it says "not set up yet", run `bin/f1 setup` first, telling the learner you are
   installing the basics into this folder, no admin needed).
 - **New learner** (no lessons done, no mode):
