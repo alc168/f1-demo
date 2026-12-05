@@ -45,6 +45,9 @@ format differ; the numbers shouldn't.)
 
 Two vendors' agents, one context layer, the same numbers. And the learner can explain how.
 
+**Show it:** the two answers side by side, then the AI user's query history in the **Snowflake** tab (as in Lesson
+4): both agents' SQL ran on the same tables in the same warehouse, under the same read-only user.
+
 ## Talking to a business leader
 
 "Swap the AI model any time: the context is yours, so the answers stay consistent."

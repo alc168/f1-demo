@@ -43,6 +43,13 @@ matches. Keyword search looks for "rubber" and "limit" and finds passages that h
 A cited answer that mixes race results, weather data and what drivers said, each quote with its source link: numbers
 and text, answered together from one governed place.
 
+**Show it:** in the **Snowflake** tab, a new SQL file (see `AGENTS.md`, "Showing something in Snowflake"):
+
+    select source, position, model, embedded_at, embedding from F1T_DEMO.F1.PASSAGE_EMBEDDINGS limit 3;
+
+Point at the `embedding` column: each passage became a list of 768 numbers that describe its meaning. Searching by
+topic is finding the passages whose numbers are closest to the question's.
+
 ## Talking to a business leader
 
 "Structured and unstructured data, in one governed place, answered together, with every quote traceable to its

@@ -82,6 +82,17 @@ and the season and test that it is unique, so a wrong join fails the run instead
 The Singapore winner has a name, the tests passed, and the context layer exists: plain-language descriptions, the
 grain of every table and the right join rules, sitting in Snowflake next to the data.
 
+**Show it:** in the **Snowflake** tab, a new SQL file (see `AGENTS.md`, "Showing something in Snowflake"). The same
+question as Lesson 2, now on dbt's tables:
+
+    select m.meeting_name, r.position, r.driver_number, d.full_name from F1T_DEMO.F1.SESSION_RESULT r join F1T_DEMO.F1.SESSIONS s on s.session_key = r.session_key join F1T_DEMO.F1.MEETINGS m on m.meeting_key = s.meeting_key join F1T_DEMO.F1.SESSION_ENTRIES e on e.session_key = r.session_key and e.driver_number = r.driver_number join F1T_DEMO.F1.DRIVERS d on d.driver_id = e.driver_id where m.meeting_name ilike '%Singapore%' and s.session_name = 'Race' and r.position <= 3 order by r.position;
+
+Point at the new `full_name` column. Then the catalogue itself:
+
+    select table_name, description from F1T_DEMO.AGENTS.DBT_TABLES;
+
+Point at the `session_result` row: one plain sentence saying what one row is. The AI reads this before it writes SQL.
+
 ## Talking to a business leader
 
 "dbt is where the business meaning of the data lives: what each table means, how they join, and the tests that prove

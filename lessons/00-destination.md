@@ -40,6 +40,10 @@ can belong to different drivers in different years, which is a problem we solve 
 A real answer about a real race, straight away: Lando Norris (McLaren) won at Silverstone on 6 July 2025,
 in a race with some rain (28 of 155 weather readings). And the learner has seen how raw the data really is.
 
+**Show it:** open `https://api.openf1.org/v1/session_result?session_key=9947&position=1` in a new browser tab. It
+is the raw answer, as the API sends it: point at `"driver_number":4`, with no name anywhere. If OpenF1 is locked
+(HTTP 401), say why and show the raw row from `bin/f1 peek` instead.
+
 ## The six stages
 
 `bin/f1 map 0` shows them in the order the data flows, each with its library picture: source, load (Fivetran),

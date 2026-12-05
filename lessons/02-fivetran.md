@@ -50,6 +50,13 @@ and keeps it fresh. Turning numbers into names, safely, is dbt's job in Lesson 3
 Real F1 data in their own warehouse, loaded and kept fresh without code, and a row that shows each piece of data was
 stamped with when it arrived (`_fivetran_synced`).
 
+**Show it:** in the **Snowflake** tab, a new SQL file (see `AGENTS.md`, "Showing something in Snowflake"):
+
+    select m.meeting_name, r.position, r.driver_number, r._fivetran_synced from F1T_DEMO.F1T_OPENF1.SESSION_RESULT r join F1T_DEMO.F1T_OPENF1.SESSIONS s on s.session_key = r.session_key join F1T_DEMO.F1T_OPENF1.MEETINGS m on m.meeting_key = s.meeting_key where m.country_name = 'Singapore' and s.session_name = 'Race' and r.position <= 3 order by r.position;
+
+Point at the first row: position 1 is a car number, with no name. Then at `_fivetran_synced`: when Fivetran
+delivered it. This is the raw shelf (`F1T_OPENF1`), exactly as the van unloaded it.
+
 ## Talking to a business leader
 
 "Fivetran keeps an up-to-date copy of every source in one place, automatically, so nobody spends their week writing

@@ -119,7 +119,11 @@ Start each concept card with one sentence of the picture, then the lesson's bull
      label once a step is done, and an old position can now be a different button.
 5. **Predict:** ask the lesson's predict question **before** the key step and wait for a guess. Never mark a guess
    wrong harshly; show what happened and why.
-6. **Win:** point at the visible result.
+6. **Win: show it where it lives, then ask.** Open the result in the browser panel, in the tab of the tool that
+   holds it (the lesson's **Show it** line says where), and point at the one value that matters (move to it or
+   highlight it). Say which tab, which row and which column. Output in the chat isn't enough on its own: the learner
+   should see it in their own account. Then ask the check question (step 8) about what is on screen. If you can't
+   drive a browser, give the address and say what to look for.
 7. **Talking to a business leader:** the lesson's one-line explanation for a business leader, and the question they
    might ask, with its answer. Never frame this as selling or as talking to a customer.
 8. **Check yourself:** on the Express track ask the first check question; on Deep, both, one at a time. Plain
@@ -161,6 +165,12 @@ should be.
 - When a lesson needs a website (sign-ups, Snowsight, Fivetran, dbt), open it in your app's built-in browser so you
   can point at buttons, or through your app's Chrome extension if the learner prefers their own Chrome (they may
   already be signed in there). The learner types their own personal details, passwords and email codes.
+- **Showing something in Snowflake** (the **Show it** lines): in the **Snowflake** tab, open Workspaces and make a
+  **new** SQL file (**+** → **SQL file**, next to the open files). Never run anything in the file that holds the setup
+  script. If the file shows a warehouse other than `F1T_WH`, pick `F1T_WH` in its warehouse menu. Type one read-only
+  query on one line (`select` or `show`, with the learner's prefix), run it with ▶, and point at the row in the
+  results. In the narrow panel, a query of three or four columns reads better than a table's Preview tab. Never run
+  anything that writes.
 - **If you can't drive a browser** (no browser tool, or it can't open these sites), the learner uses their own
   browser: give the address, then one step at a time in the same shape as the learner steps above, and ask what they
   see before the next one. Where a lesson says you paste or click something in a page, the learner does it instead;
