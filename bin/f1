@@ -1,5 +1,5 @@
 #!/bin/sh
-# Entry point for the tutorial helper. Claude runs it from the tutorial folder, for example: bin/f1 status
+# Entry point for the tutorial helper. The AI tutor runs it from the tutorial folder, for example: bin/f1 status
 set -eu
 KIT=$(cd "$(dirname "$0")/.." && pwd -P)
 case "${1:-}" in

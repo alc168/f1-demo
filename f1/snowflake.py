@@ -1,7 +1,7 @@
 """Lesson 1: key pairs, the setup and teardown SQL, and key-pair logins to Snowflake.
 
 The learner runs the SQL as an admin in Snowsight. After that, scripts sign in with key pairs: the private keys stay
-in ~/.f1-tutorial (mode 600) and never pass through Claude, the chat or a web page.
+in ~/.f1-tutorial (mode 600) and never pass through the AI, the chat or a web page.
 """
 from __future__ import annotations
 
@@ -72,7 +72,7 @@ def _load_private(path: Path):
     try:
         return serialization.load_pem_private_key(path.read_bytes(), password=None)
     except FileNotFoundError:
-        raise F1Error(f"missing key file {path}; ask Claude to run: bin/f1 keys") from None
+        raise F1Error(f"missing key file {path}; ask your AI tutor to run: bin/f1 keys") from None
 
 
 def public_key_body(path: Path) -> str:
@@ -156,7 +156,7 @@ def normalise_account(value: str) -> str:
 def account(cfg: Config, st: State) -> str:
     acct = cfg.snowflake_account or st.fact("snowflake_account") or ""
     if not acct:
-        raise F1Error("the Snowflake account identifier isn't saved yet; ask Claude to run: "
+        raise F1Error("the Snowflake account identifier isn't saved yet; ask your AI tutor to run: "
                       "bin/f1 snowflake account ORG-ACCOUNT")
     return normalise_account(acct)
 

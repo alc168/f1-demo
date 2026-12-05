@@ -4,7 +4,8 @@ Claude Code: two small folders inside the tutorial folder, each with a project `
   analyst/             the analyst with the context layer
   analyst-no-context/  the same tools with the context hidden (for the experiment)
 They go when the tutorial folder goes. Codex: one block in ~/.codex/config.toml between marker lines, removed by
-`bin/f1 remove`. Nothing else in that file is touched.
+`bin/f1 remove`. Nothing else in that file is touched. The tutorial folder also gets its own `.codex/config.toml`
+(network access and the analyst's tools for Codex chats opened there), which goes with the folder.
 """
 from __future__ import annotations
 
@@ -42,6 +43,22 @@ def add_tutor(cfg: Config) -> None:
     local.parent.mkdir(exist_ok=True)
     local.write_text(json.dumps({"enabledMcpjsonServers": [server],
                                  "permissions": {"allow": [f"mcp__{server}"]}}, indent=2) + "\n")
+    codex = cfg.kit_dir / ".codex" / "config.toml"
+    codex.parent.mkdir(exist_ok=True)
+    codex.write_text(codex_project_config(cfg))
+
+
+def codex_project_config(cfg: Config) -> str:
+    """Codex settings for chats opened in the tutorial folder. Codex reads them only once the learner trusts the
+    folder. Network access lets `bin/f1` reach the trials and downloads; the server gives the chat the analyst's
+    tools, as `.mcp.json` does for Claude Code. json.dumps writes a valid TOML string for the path."""
+    server = cfg.names.mcp_server
+    return ("# Written by bin/f1 setup. Codex reads this once you trust the f1-tutorial folder.\n"
+            "sandbox_mode = \"workspace-write\"\n\n"
+            "[sandbox_workspace_write]\nnetwork_access = true\n\n"
+            f"[mcp_servers.{server}]\ncommand = {json.dumps(launcher(cfg))}\nargs = []\n"
+            "startup_timeout_sec = 60\ntool_timeout_sec = 180\n\n"
+            f"[mcp_servers.{server}.env]\nF1_CONTEXT = \"on\"\n")
 
 
 def folders(cfg: Config) -> dict[str, Path]:

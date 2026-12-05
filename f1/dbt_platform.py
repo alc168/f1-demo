@@ -56,10 +56,10 @@ class Api:
     def __init__(self, cfg: Config, st: State):
         token = secrets.read(cfg.names, "dbt_token")
         if not token:
-            raise F1Error("the dbt token isn't saved yet; ask Claude to run: bin/f1 secret dbt_token")
+            raise F1Error("the dbt token isn't saved yet; ask your AI tutor to run: bin/f1 secret dbt_token")
         host = st.fact("dbt_host")
         if not host:
-            raise F1Error("the dbt address isn't saved yet; ask Claude to run: bin/f1 dbt host <Access URL>")
+            raise F1Error("the dbt address isn't saved yet; ask your AI tutor to run: bin/f1 dbt host <Access URL>")
         self.host = host
         self._headers = {"Authorization": f"Token {token}", "Accept": "application/json",
                          "Content-Type": "application/json", "User-Agent": "f1-tutorial"}
@@ -137,7 +137,7 @@ def files(cfg: Config) -> dict[str, str]:
 def _credentials(cfg: Config, st: State, acct: int, project: int, schema: str) -> dict:
     key = sf.key_paths(cfg)["svc"]
     if not key.exists():
-        raise F1Error("the service user's key is missing; ask Claude to run: bin/f1 keys")
+        raise F1Error("the service user's key is missing; ask your AI tutor to run: bin/f1 keys")
     return {"account_id": acct, "project_id": project, "type": "snowflake", "state": 1, "threads": 4,
             "auth_type": "keypair", "schema": schema, "user": cfg.names.user_service,
             "role": cfg.names.role_transformer, "database": cfg.names.database,
@@ -371,7 +371,7 @@ def last_run(cfg: Config, st: State) -> dict | None:
     api = Api(cfg, st)
     acct, job = api.account_id(st), rec_id(st, "dbt_job")
     if not job:
-        raise F1Error("the dbt job isn't set up yet; ask Claude to run: bin/f1 dbt setup")
+        raise F1Error("the dbt job isn't set up yet; ask your AI tutor to run: bin/f1 dbt setup")
     runs = api.call("GET", f"/api/v2/accounts/{acct}/runs/",
                     params={"job_definition_id": job, "order_by": "-id", "limit": 1}) or []
     return runs[0] if runs else None

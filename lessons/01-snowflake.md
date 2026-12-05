@@ -1,7 +1,7 @@
 # Lesson 1: Snowflake, your warehouse
 
 The learner chooses a Snowflake trial (a new one, or one of their own they already have) and runs one setup script.
-Claude makes the keys, writes the script, puts it in a worksheet and tests the logins.
+The tutor makes the keys, writes the script, puts it in a worksheet and tests the logins.
 
 ## Concept card
 
@@ -33,30 +33,30 @@ Snowsight.
 
 | Who | What |
 |---|---|
-| Claude | Opens https://signup.snowflake.com in the built-in browser. |
-| Learner | Fills in the form and starts the trial: any edition (the default is fine), **AWS**, the region nearest to them. Then confirms the email and chooses a username and password. Claude points at each button and never types personal details or passwords. |
+| Tutor | Opens https://signup.snowflake.com in the built-in browser. |
+| Learner | Fills in the form and starts the trial: any edition (the default is fine), **AWS**, the region nearest to them. Then confirms the email and chooses a username and password. The tutor points at each button and never types personal details or passwords. |
 | Learner | Signs in to Snowflake in the built-in browser (Snowsight is Snowflake's web app). |
 
 **Existing trial**
 
 | Who | What |
 |---|---|
-| Claude | Opens https://app.snowflake.com in the built-in browser. |
-| Learner | Signs in to their trial. Claude checks the page shows a trial (days or credits left) and that the learner can use the ACCOUNTADMIN role. |
-| Claude | Looks at the database list in Snowsight (Data, or Catalog → Database Explorer) for `F1T_DEMO`. If it's there from an earlier run, ask: **continue with it** (the setup script is safe to run again) or **set up a second, separate copy** next to it with `bin/f1 prefix F1T2` (any unused name of 2 to 10 capital letters and digits). Then use that name instead of `F1T` everywhere below. |
+| Tutor | Opens https://app.snowflake.com in the built-in browser. |
+| Learner | Signs in to their trial. The tutor checks the page shows a trial (days or credits left) and that the learner can use the ACCOUNTADMIN role. |
+| Tutor | Looks at the database list in Snowsight (Data, or Catalog → Database Explorer) for `F1T_DEMO`. If it's there from an earlier run, ask: **continue with it** (the setup script is safe to run again) or **set up a second, separate copy** next to it with `bin/f1 prefix F1T2` (any unused name of 2 to 10 capital letters and digits). Then use that name instead of `F1T` everywhere below. |
 
 **Then, either way**
 
 | Who | What |
 |---|---|
-| Claude | `bin/f1 keys`: makes two key pairs, one for the service user (Fivetran and dbt) and one for the agent. Say: "The private keys stay in a folder only you can read; Snowflake only ever sees the public halves." |
-| Claude | `bin/f1 snowflake setup-sql --copy`: writes the setup script and copies it to the clipboard. |
-| Claude | In Snowsight, opens a new SQL file (**Create → SQL file** in the left menu; older Snowsight: **+ Create → SQL Worksheet**), clicks into the editor and pastes with Cmd+V. If pasting doesn't work, ask the learner to click in the editor and press Cmd+V. *(Deep)* Walk through the five numbered sections in one line each. |
+| Tutor | `bin/f1 keys`: makes two key pairs, one for the service user (Fivetran and dbt) and one for the agent. Say: "The private keys stay in a folder only you can read; Snowflake only ever sees the public halves." |
+| Tutor | `bin/f1 snowflake setup-sql --copy`: writes the setup script and copies it to the clipboard. |
+| Tutor | In Snowsight, opens a new SQL file (**Create → SQL file** in the left menu; older Snowsight: **+ Create → SQL Worksheet**), clicks into the editor and pastes with Cmd+V. If pasting doesn't work, ask the learner to click in the editor and press Cmd+V. *(Deep)* Walk through the five numbered sections in one line each. |
 | Learner | Runs the whole script. Say: "Top right of the editor, click the small **▾** arrow next to the blue **Run** button, then click **Run All**." Point at the arrow. (Cmd+Shift+Return does the same. The blue button on its own runs only one line.) Wait for "done": the results area shows a table with `ACCOUNT_IDENTIFIER` and `setup done`. |
-| Claude | Reads `ACCOUNT_IDENTIFIER` from the result and runs `bin/f1 snowflake account <identifier>` (it isn't secret). |
+| Tutor | Reads `ACCOUNT_IDENTIFIER` from the result and runs `bin/f1 snowflake account <identifier>` (it isn't secret). |
 | Learner | Answers the predict question. |
-| Claude | `bin/f1 snowflake try-write`: the agent's user reads, then tries to create a table. Show the refusal line. |
-| Claude | `bin/f1 check 1` |
+| Tutor | `bin/f1 snowflake try-write`: the agent's user reads, then tries to create a table. Show the refusal line. |
+| Tutor | `bin/f1 check 1` |
 
 ## Predict
 

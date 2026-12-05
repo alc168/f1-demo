@@ -1,7 +1,7 @@
 """Lesson 2: Fivetran by REST API and the Connector SDK.
 
 The API key and secret come from the Keychain (entered by the learner in a native dialog). The Snowflake private key
-is read from ~/.f1-tutorial and sent straight to Fivetran's API: it never passes through Claude or a web page.
+is read from ~/.f1-tutorial and sent straight to Fivetran's API: it never passes through the AI or a web page.
 Only objects named with the prefix are created, and only recorded ones are deleted.
 """
 from __future__ import annotations
@@ -47,7 +47,7 @@ class Api:
     def __init__(self, cfg: Config):
         key, secret = credentials(cfg)
         if not key or not secret:
-            raise F1Error("the Fivetran API key isn't saved yet; ask Claude to run: bin/f1 secret fivetran_api_key "
+            raise F1Error("the Fivetran API key isn't saved yet; ask your AI tutor to run: bin/f1 secret fivetran_api_key "
                           "and bin/f1 secret fivetran_api_secret")
         self._auth = (key, secret)
         self.deploy_key = base64.b64encode(f"{key}:{secret}".encode()).decode()
@@ -93,7 +93,7 @@ def recorded(st: State, kind: str) -> list[dict]:
 def group_id(st: State) -> str:
     g = recorded(st, "group")
     if not g:
-        raise F1Error("the Fivetran destination isn't set up yet; ask Claude to run: bin/f1 fivetran setup")
+        raise F1Error("the Fivetran destination isn't set up yet; ask your AI tutor to run: bin/f1 fivetran setup")
     return g[0]["id"].split(":", 1)[1]
 
 
@@ -192,7 +192,7 @@ def start(cfg: Config, st: State) -> list[str]:
     front (bin/f1 consent): otherwise starting a sync is the learner's click, because it starts the trial clock."""
     if not st.fact("autonomous_consent"):
         raise F1Error("starting the syncs is the learner's click: they open each connection and click Start "
-                      "initial sync (in autonomous mode, after they agree up front, Claude may: bin/f1 consent)")
+                      "initial sync (in autonomous mode, after they agree up front, the tutor may: bin/f1 consent)")
     api = Api(cfg)
     lines = []
     for item in recorded(st, "connection"):

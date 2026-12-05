@@ -13,10 +13,10 @@ from .errors import F1Error
 # name -> what the dialog asks for. Only these names can be stored.
 SECRETS = {
     "fivetran_api_key": "Paste your Fivetran API KEY (Fivetran > your name > API key). It goes straight into "
-                        "your Mac's Keychain; Claude never sees it.",
+                        "your Mac's Keychain; the AI never sees it.",
     "fivetran_api_secret": "Paste your Fivetran API SECRET (shown once, next to the key). It goes straight into "
-                           "your Mac's Keychain; Claude never sees it.",
-    "dbt_token": "Paste your dbt personal access token. It goes straight into your Mac's Keychain; Claude never "
+                           "your Mac's Keychain; the AI never sees it.",
+    "dbt_token": "Paste your dbt personal access token. It goes straight into your Mac's Keychain; the AI never "
                  "sees it.",
     "selftest": "Test only: type any word (not a real secret), then press Save.",
 }

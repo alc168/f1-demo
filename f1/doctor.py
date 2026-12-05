@@ -41,7 +41,7 @@ def doctor_checks(cfg: Config) -> list[Check]:
         (sys.platform == "darwin", f"macOS {mac or '?'} on {platform.machine()}", "this tutorial needs a Mac"),
         (free_gb >= 5, f"free disk space {free_gb:.0f} GB", "free up at least 5 GB"),
         (_in_kit(Path(sys.prefix), cfg), "Python runs from the tutorial folder (not the system one)",
-         "ask Claude to run: bin/f1 setup"),
+         "ask your AI tutor to run: bin/f1 setup"),
         (Path("/usr/bin/security").exists(), "Keychain tool present", "unusual Mac setup; ask for help"),
         (_reachable("https://api.openf1.org/v1/meetings?year=2025&country_name=Monaco"), "OpenF1 API reachable",
          "check the internet connection or VPN"),
@@ -60,15 +60,15 @@ def check_0(cfg: Config, st: State) -> list[Check]:
     missing = [p for p in PACKAGES if importlib.util.find_spec(p) is None]
     peek = st.fact("openf1_peek")
     return [
-        (uv_ok, "uv installed inside the tutorial folder", "ask Claude to run: bin/f1 setup"),
+        (uv_ok, "uv installed inside the tutorial folder", "ask your AI tutor to run: bin/f1 setup"),
         (sys.version_info[:2] == (3, 12) and _in_kit(Path(sys.prefix), cfg),
-         f"Python {platform.python_version()} in the tutorial folder", "ask Claude to run: bin/f1 setup"),
+         f"Python {platform.python_version()} in the tutorial folder", "ask your AI tutor to run: bin/f1 setup"),
         (not missing, "Python packages installed" + (f" (missing: {', '.join(missing)})" if missing else ""),
-         "ask Claude to run: bin/f1 setup"),
+         "ask your AI tutor to run: bin/f1 setup"),
         (True, f"settings read: prefix {cfg.prefix}", ""),
         (bool(peek), "asked OpenF1 a live question" + (f" ({peek['source']}: {peek['winner_name']} won)"
                                                          if peek else ""),
-         "ask Claude to run: bin/f1 peek"),
+         "ask your AI tutor to run: bin/f1 peek"),
     ]
 
 
@@ -78,7 +78,7 @@ def check_1(cfg: Config, st: State) -> list[Check]:
     paths = sf.key_paths(cfg)
     private = all(p.exists() and (p.stat().st_mode & 0o077) == 0 for p in paths.values())
     checks: list[Check] = [(private, "key pairs made; the private keys are readable only by you (~/.f1-tutorial)",
-                            "ask Claude to run: bin/f1 keys")]
+                            "ask your AI tutor to run: bin/f1 keys")]
     try:
         checks.append((True, f"account identifier saved: {sf.account(cfg, st)}", ""))
     except F1Error as e:
@@ -121,7 +121,7 @@ def check_2(cfg: Config, st: State) -> list[Check]:
     from . import fivetran
     saved = all(fivetran.credentials(cfg))
     checks: list[Check] = [(saved, "Fivetran API key saved in the Keychain",
-                            "ask Claude to run: bin/f1 secret fivetran_api_key (and fivetran_api_secret)")]
+                            "ask your AI tutor to run: bin/f1 secret fivetran_api_key (and fivetran_api_secret)")]
     if not saved:
         return checks
     try:
@@ -193,9 +193,9 @@ def check_4(cfg: Config, st: State) -> list[Check]:
     checks: list[Check] = []
     f = mcp_setup.folders(cfg)
     checks.append(((cfg.kit_dir / ".mcp.json").exists(), "this tutorial folder's chats have the analyst's tools",
-                   "ask Claude to run: bin/f1 setup"))
+                   "ask your AI tutor to run: bin/f1 setup"))
     checks.append(((f["off"] / ".mcp.json").exists(), "the no-context folder is set up for the experiment",
-                   "ask Claude to run: bin/f1 mcp add claude"))
+                   "ask your AI tutor to run: bin/f1 mcp add claude"))
     calls = mcp_setup.tool_calls(cfg, since_hours=24 * 30)
     on = [c for c in calls if c["context"] and c["calls"].get("run_sql")]
     off = [c for c in calls if not c["context"] and c["calls"].get("run_sql")]
@@ -218,10 +218,10 @@ def check_4(cfg: Config, st: State) -> list[Check]:
 
 def check_5(cfg: Config, st: State) -> list[Check]:
     from . import embed, ollama, search, snowflake as sf
-    checks: list[Check] = [(ollama.running(), "Ollama is running", "ask Claude to run: bin/f1 ollama start")]
+    checks: list[Check] = [(ollama.running(), "Ollama is running", "ask your AI tutor to run: bin/f1 ollama start")]
     if not checks[0][0]:
         return checks
-    checks.append((ollama.has_model(), f"{embed.MODEL} model on this Mac", "ask Claude to run: bin/f1 ollama pull"))
+    checks.append((ollama.has_model(), f"{embed.MODEL} model on this Mac", "ask your AI tutor to run: bin/f1 ollama pull"))
 
     def vectors():
         con = sf.connect(cfg, st, "svc")
@@ -231,14 +231,14 @@ def check_5(cfg: Config, st: State) -> list[Check]:
         finally:
             con.close()
         checks.append((have > 0 and left == 0, f"{have:,} passages embedded, {left:,} still to do",
-                       "ask Claude to run: bin/f1 embed"))
+                       "ask your AI tutor to run: bin/f1 embed"))
         con = sf.connect(cfg, st, "agent")
         try:
             rows = search.search(con, "limit on how much rubber a team can use", cfg.names.database)
         finally:
             con.close()
         checks.append((bool(rows and rows[0].get("source_url")), "search returns passages with a source_url",
-                       "ask Claude to run: bin/f1 embed"))
+                       "ask your AI tutor to run: bin/f1 embed"))
     _safely(checks, "embeddings in Snowflake", vectors)
     return checks
 
@@ -252,7 +252,7 @@ def check_6(cfg: Config, st: State) -> list[Check]:
     return [
         (codex or other, "a second agent has the analyst's tools" + (" (Codex)" if codex else
                                                                      " (a new Claude chat)" if other else ""),
-         "ask Claude to run: bin/f1 mcp add codex, or bin/f1 mcp add claude"),
+         "ask your AI tutor to run: bin/f1 mcp add codex, or bin/f1 mcp add claude"),
         (bool(answers.get("second")), "compared the second agent's answers with the answer card",
          "ask the answer card's questions in the second agent"),
         (bool(answers.get("teachback")), "explained the whole pipeline back", "do the teach-back"),

@@ -4,7 +4,7 @@ A second agent (Codex from OpenAI, or a fresh Claude chat on a different model) 
 the same answers. Then the
 learner explains the whole pipeline back, and leaves with a 5-minute demo they can run for anyone.
 
-Support fades here: the learner drives, Claude checks.
+Support fades here: the learner drives, the tutor checks.
 
 ## Concept card
 
@@ -22,17 +22,17 @@ come back with the same numbers, the catalogue is doing its job.
 
 | Who | What |
 |---|---|
-| Claude | Asks: "Do you have Codex (from OpenAI) on this Mac and signed in? If not, we'll use a fresh Claude chat on a different model as the second agent: same point, nothing to install." |
-| Claude | **With Codex:** `bin/f1 mcp add codex` (adds the analyst's tools to Codex's settings in one marked block, removed later). Say: "Quit and reopen Codex, then start a new chat." |
-| Claude | **Without Codex:** `bin/f1 mcp add claude` if the `analyst` folder isn't there yet. Say: "In the Claude app, start a new session in the Code tab, choose the folder `<full path>/analyst`, and pick a **different model** from the model menu (for example a smaller, faster one)." |
-| Claude | Shows the questions from `lessons/answer-card.md` one at a time, each as one line the learner can copy. |
+| Tutor | Asks: "Do you have Codex (from OpenAI) on this Mac and signed in? If not, we'll use a fresh Claude chat on a different model as the second agent: same point, nothing to install." |
+| Tutor | **With Codex:** `bin/f1 mcp add codex` (adds the analyst's tools to Codex's settings in one marked block, removed later). Say: "Quit and reopen Codex, then start a new chat." |
+| Tutor | **Without Codex:** `bin/f1 mcp add claude` if the `analyst` folder isn't there yet. Say: "In the Claude app, start a new session in the Code tab, choose the folder `<full path>/analyst`, and pick a **different model** from the model menu (for example a smaller, faster one)." |
+| Tutor | Shows the questions from `lessons/answer-card.md` one at a time, each as one line the learner can copy. |
 | Learner | Asks them in the second agent, allows the tools if asked, and comes back with what it said (a summary in their words is enough). |
-| Claude | Compares with the card's expected numbers, line by line. If one differs, ask the learner to ask the second agent to show its SQL, and look for the reason together. |
-| Claude | Saves the result: `bin/f1 answer 6 second "<agent>: <what matched, what didn't>"`. |
-| Learner | **Teach-back:** explains the six stages in their own words, one or two sentences each, using the library picture if it helps: Snowflake, Fivetran, dbt, the agent and MCP, embeddings, and why a second agent matters. Run `bin/f1 map 6` first as a prompt. Claude points out gaps kindly, one at a time. |
-| Claude | Saves it: `bin/f1 answer 6 teachback "<their summary>"`. |
-| Claude | Shows the demo script below and offers to rehearse it once with the learner. |
-| Claude | `bin/f1 check 6` |
+| Tutor | Compares with the card's expected numbers, line by line. If one differs, ask the learner to ask the second agent to show its SQL, and look for the reason together. |
+| Tutor | Saves the result: `bin/f1 answer 6 second "<agent>: <what matched, what didn't>"`. |
+| Learner | **Teach-back:** explains the six stages in their own words, one or two sentences each, using the library picture if it helps: Snowflake, Fivetran, dbt, the agent and MCP, embeddings, and why a second agent matters. Run `bin/f1 map 6` first as a prompt. The tutor points out gaps kindly, one at a time. |
+| Tutor | Saves it: `bin/f1 answer 6 teachback "<their summary>"`. |
+| Tutor | Shows the demo script below and offers to rehearse it once with the learner. |
+| Tutor | `bin/f1 check 6` |
 
 ## Predict
 

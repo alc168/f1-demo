@@ -5,7 +5,7 @@ Safety rules, enforced here and tested in tests/test_remove.py:
 - Files and folders are removed only inside the tutorial folder or ~/.f1-tutorial.
 - The tutorial folder itself is removed only if it has the `.f1-installed` marker (written by the installer, never
   present in the builder's repo) and is not inside a git checkout.
-- Without --yes nothing happens: the plan is printed so Claude can confirm it with the learner.
+- Without --yes nothing happens: the plan is printed so the tutor can confirm it with the learner.
 """
 from __future__ import annotations
 

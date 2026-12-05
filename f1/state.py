@@ -33,7 +33,7 @@ class State:
             try:
                 self.data = {**empty(), **json.loads(path.read_text())}
             except json.JSONDecodeError:
-                raise F1Error(f"{path.name} is damaged; ask Claude to look at it before going on") from None
+                raise F1Error(f"{path.name} is damaged; ask your AI tutor to look at it before going on") from None
 
     def save(self) -> None:
         """Write atomically, so a crash never leaves a half-written file."""
