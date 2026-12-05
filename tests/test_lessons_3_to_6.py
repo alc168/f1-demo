@@ -141,9 +141,16 @@ def test_tutor_folder_gets_tools_and_follows_the_prefix(cfg):
     assert list(servers) == ["f1t-analyst"] and servers["f1t-analyst"]["env"]["F1_CONTEXT"] == "on"
     local = json.loads((cfg.kit_dir / ".claude" / "settings.local.json").read_text())
     assert local["permissions"]["allow"] == ["mcp__f1t-analyst"]
+    import tomllib
+    codex = tomllib.loads((cfg.kit_dir / ".codex" / "config.toml").read_text())
+    assert codex["sandbox_workspace_write"]["network_access"] is True
+    assert codex["mcp_servers"]["f1t-analyst"]["command"] == mcp_setup.launcher(cfg)
+    assert codex["mcp_servers"]["f1t-analyst"]["env"]["F1_CONTEXT"] == "on"
     config.set_prefix(cfg.kit_dir, "F1T2")
     mcp_setup.add_tutor(config.load(cfg.kit_dir))
     assert list(json.loads((cfg.kit_dir / ".mcp.json").read_text())["mcpServers"]) == ["f1t2-analyst"]
+    codex = tomllib.loads((cfg.kit_dir / ".codex" / "config.toml").read_text())
+    assert list(codex["mcp_servers"]) == ["f1t2-analyst"]
 
 
 def test_reuse_adds_branch_environment_and_job_only(cfg, tmp_path, dbt, monkeypatch):

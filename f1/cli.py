@@ -1,4 +1,4 @@
-"""`f1 <command>`. Claude runs these; the learner never has to. Every command is safe to re-run."""
+"""`f1 <command>`. The AI tutor runs these; the learner never has to. Every command is safe to re-run."""
 from __future__ import annotations
 
 import argparse
@@ -101,7 +101,7 @@ def cmd_consent(cfg, st, a) -> int:
     st.set_fact("autonomous_consent", {"at": now(),
                                        "covers": "start the Fivetran syncs; commit in dbt Studio"})
     st.save()
-    ui.ok("saved: the learner agreed that Claude starts the Fivetran syncs and commits in dbt Studio")
+    ui.ok("saved: the learner agreed that the tutor starts the Fivetran syncs and commits in dbt Studio")
     return 0
 
 
@@ -474,7 +474,7 @@ def cmd_secret_saved(cfg, st, a) -> int:
 
 
 def parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="f1", description="F1 tutorial helper. Claude runs these commands.")
+    p = argparse.ArgumentParser(prog="f1", description="F1 tutorial helper. The AI tutor runs these commands.")
     sub = p.add_subparsers(dest="cmd", required=True)
     sp = sub.add_parser("status", help="where the learner is, and anything still running")
     sp.add_argument("--quick", action="store_true", help="don't ask Fivetran or dbt what is running")
@@ -491,7 +491,7 @@ def parser() -> argparse.ArgumentParser:
     m = sub.add_parser("mode", help="guided (step by step) or autonomous (build first, explain after)")
     m.add_argument("mode", choices=["guided", "autonomous"])
     m.set_defaults(fn=cmd_mode)
-    sub.add_parser("consent", help="autonomous mode: the learner agreed Claude starts the syncs and commits in dbt "
+    sub.add_parser("consent", help="autonomous mode: the learner agreed the tutor starts the syncs and commits in dbt "
                    "Studio").set_defaults(fn=cmd_consent)
     pf = sub.add_parser("preflight", help="look at an existing account and say what to reuse or delete")
     pf.add_argument("service", choices=["fivetran", "dbt"])

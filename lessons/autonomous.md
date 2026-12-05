@@ -37,21 +37,21 @@ For a trial they already have, they sign in instead of signing up.
 
 | Who | What |
 |---|---|
-| Claude | `bin/f1 peek` (Lesson 0's live look; no need to show it yet). |
-| Learner | **Snowflake:** signs up (or signs in), as in Lesson 1. Claude checks the trial banner and the ACCOUNTADMIN role, and looks for an earlier `F1T_DEMO`. |
-| Claude | `bin/f1 keys`, `bin/f1 snowflake setup-sql --copy`, pastes the script into a new SQL file in Snowsight. |
+| Tutor | `bin/f1 peek` (Lesson 0's live look; no need to show it yet). |
+| Learner | **Snowflake:** signs up (or signs in), as in Lesson 1. The tutor checks the trial banner and the ACCOUNTADMIN role, and looks for an earlier `F1T_DEMO`. |
+| Tutor | `bin/f1 keys`, `bin/f1 snowflake setup-sql --copy`, pastes the script into a new SQL file in Snowsight. |
 | Learner | Clicks **▾** next to **Run**, then **Run All** (Lesson 1). |
-| Claude | `bin/f1 snowflake account <identifier>` from the result. |
+| Tutor | `bin/f1 snowflake account <identifier>` from the result. |
 | Learner | **Fivetran:** signs up (or signs in) and makes an API key (Lesson 2). |
-| Learner + Claude | `bin/f1 secret fivetran_api_key` and `bin/f1 secret fivetran_api_secret`: the learner copies each value and pastes it into the small Mac window. |
-| Claude | `bin/f1 preflight fivetran`: say its lines in plain words. Then `bin/f1 fivetran setup` and `bin/f1 fivetran deploy` (four races first; it's quick and proves the path). |
-| Claude or learner | With the up-front OK: `bin/f1 fivetran start`. Without it: the learner clicks **Start initial sync** on both connections. |
-| Learner | **dbt:** signs up (or signs in), skips dbt's own setup screens. Claude runs `bin/f1 dbt host <address>`. The learner makes a personal access token (Lesson 3). |
-| Learner + Claude | `bin/f1 secret dbt_token`, as above. |
-| Claude | `bin/f1 preflight dbt`. If it lists a project already there, say its suggestion: **delete** a project that looks empty (the learner's click, in dbt) or **reuse** one in use (`--reuse-project`, Lesson 3's reuse steps). Or a new trial. Follow their choice. |
-| Claude | `bin/f1 dbt setup` (or `--reuse-project`). In Studio: puts in the two files (Lesson 3). With the up-front OK, Claude clicks **Initialize dbt project** if Studio shows it, and **Commit and sync** (message `F1 tutorial`). Without it, the learner does, with numbered steps. Look at the screen again before every click. |
-| Claude | If they said yes to the local model: `bin/f1 ollama all`. If the Mac asks to allow or open Ollama, the learner clicks **Allow** / **Open**. |
-| Claude | Say: "That's everything I need from you. I'll build the rest now. You can watch, or come back later and say **Start the F1 tutorial**." |
+| Learner + tutor | `bin/f1 secret fivetran_api_key` and `bin/f1 secret fivetran_api_secret`: the learner copies each value and pastes it into the small Mac window. |
+| Tutor | `bin/f1 preflight fivetran`: say its lines in plain words. Then `bin/f1 fivetran setup` and `bin/f1 fivetran deploy` (four races first; it's quick and proves the path). |
+| Tutor or learner | With the up-front OK: `bin/f1 fivetran start`. Without it: the learner clicks **Start initial sync** on both connections. |
+| Learner | **dbt:** signs up (or signs in), skips dbt's own setup screens. The tutor runs `bin/f1 dbt host <address>`. The learner makes a personal access token (Lesson 3). |
+| Learner + tutor | `bin/f1 secret dbt_token`, as above. |
+| Tutor | `bin/f1 preflight dbt`. If it lists a project already there, say its suggestion: **delete** a project that looks empty (the learner's click, in dbt) or **reuse** one in use (`--reuse-project`, Lesson 3's reuse steps). Or a new trial. Follow their choice. |
+| Tutor | `bin/f1 dbt setup` (or `--reuse-project`). In Studio: puts in the two files (Lesson 3). With the up-front OK, the tutor clicks **Initialize dbt project** if Studio shows it, and **Commit and sync** (message `F1 tutorial`). Without it, the learner does, with numbered steps. Look at the screen again before every click. |
+| Tutor | If they said yes to the local model: `bin/f1 ollama all`. If the Mac asks to allow or open Ollama, the learner clicks **Allow** / **Open**. |
+| Tutor | Say: "That's everything I need from you. I'll build the rest now. You can watch, or come back later and say **Start the F1 tutorial**." |
 
 ## 3. Build on your own
 

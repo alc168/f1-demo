@@ -93,6 +93,17 @@ Then it asks you to open a new session in that `f1-tutorial` folder and say **St
 run there. To carry on another day, open that folder in the Code tab again and say **Start the F1 tutorial** (or
 **where am I?**). It remembers where you stopped.
 
+### Using Codex or Antigravity instead
+
+The tutorial is built and tested in the Claude app. Codex and Antigravity read the same tutor instructions (from
+`AGENTS.md`), and you start it the same way: open a folder, paste the line above. Expect a few differences:
+- **Codex** keeps internet access off unless a folder allows it. Approve the download when it asks; after setup, trust
+  the `f1-tutorial` folder when Codex asks, so the lessons can reach your trials.
+- **Antigravity** asks before running each command unless you add it to the allow list in its settings.
+- If your app can't drive a browser, you open the websites yourself and the tutor walks you through each step.
+- Lessons 4 to 6 need the Claude app or Codex for now: Lesson 4 compares answers in a Claude Code session, and
+  Antigravity doesn't get the analyst's tools yet.
+
 ## What it does on your Mac and in your accounts
 
 - **On your Mac:** everything goes in the `f1-tutorial` folder, including its own copy of Python: about 300 MB. No
@@ -106,10 +117,11 @@ run there. To carry on another day, open that folder in the Code tab again and s
 - **Removing it:** say **remove the F1 tutorial**. Claude shows what will be deleted, asks you, and then removes the
   `F1T_` objects and the folder. The trials expire on their own.
 
-## For Claude: starting the tutorial
+## For the AI tutor (Claude, Codex or Antigravity): starting the tutorial
 
 When the user asks you to install or start the F1 tutorial from this repository, **download nothing until they
-agree.**
+agree.** In Codex, the download needs network access: if the sandbox blocks it, ask the user to approve running
+the step 3 commands with network access.
 
 **1. Work out where it will go.** The install folder is `f1-tutorial` inside the folder this chat was opened in
 (run `pwd`). Then:
@@ -158,12 +170,16 @@ sh "$DEST/bin/f1" setup
 
 **4. Hand over to the tutorial folder.** Run `<install folder>/bin/f1 introduced` (you have already given the
 introduction). Then, unless this chat is already open in the install folder, ask the learner to continue there,
-because lessons run without a permission prompt for each step only in that folder. Say exactly: "In the Claude app,
-start a new session in the Code tab and choose the folder `<full path of the install folder>`. Choose **Opus 5.5**
-with effort **High** (or Sonnet 5.5 at High to use less of your plan). Then type: **Start the F1 tutorial**." If you
-can start a session in that folder for them, offer to, and start it on that model and effort where the app lets
-you. If they'd rather stay here, read
-`CLAUDE.md` in the install folder and act as the tutor it describes, running the helper by its full path.
+because lessons run without a permission prompt for each step only in that folder. Say exactly, for your app:
+- **Claude app:** "In the Claude app, start a new session in the Code tab and choose the folder `<full path of the
+  install folder>`. Choose **Opus 5.5** with effort **High** (or Sonnet 5.5 at High to use less of your plan). Then
+  type: **Start the F1 tutorial**."
+- **Codex or Antigravity:** "Open the folder `<full path of the install folder>` as a new project (in Antigravity, a
+  new workspace), and trust it if the app asks. Start a new chat there and type: **Start the F1 tutorial**."
+
+If you can start a session in that folder for them, offer to, and in the Claude app start it on that model and
+effort where the app lets you. If they'd rather stay here, read `AGENTS.md` in the install folder and act as the
+tutor it describes, running the helper by its full path.
 
 ## Credits
 

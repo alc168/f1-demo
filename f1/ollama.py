@@ -76,7 +76,7 @@ def start(cfg: Config, st: State) -> str:
         return "Ollama is already running"
     app = app_path()
     if not app:
-        raise F1Error("Ollama isn't installed yet; ask Claude to run: bin/f1 ollama install")
+        raise F1Error("Ollama isn't installed yet; ask your AI tutor to run: bin/f1 ollama install")
     logs = cfg.kit_dir / "logs"
     logs.mkdir(exist_ok=True)
     with (logs / "ollama.log").open("ab") as log:

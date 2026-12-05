@@ -1,6 +1,6 @@
 # Lesson 5: Teach it to read
 
-Claude installs a free app (Ollama) that turns text into numbers on the Mac, embeds the FIA documents and press
+The tutor installs a free app (Ollama) that turns text into numbers on the Mac, embeds the FIA documents and press
 conferences into Snowflake, and the learner compares keyword search with meaning-based search. Then the agent
 answers a question that mixes numbers and documents, with citations.
 
@@ -21,14 +21,14 @@ what it's about, even when the words are different.
 
 | Who | What |
 |---|---|
-| Claude | Asks first: "I'd like to install Ollama, a free app that runs AI models on this Mac. It goes in your own Applications folder (no admin), about 240 MB to download and 700 MB on disk, plus a 275 MB model. It runs only while we use it, and 'remove the F1 tutorial' removes both. OK?" Wait for a yes. If Ollama is already installed, say so: it will be used as it is and left in place afterwards. |
-| Claude | `bin/f1 ollama all`: downloads and checks the app, starts it in the background, downloads the model. |
-| Claude | `bin/f1 embed`: embeds every passage that is new or changed (thousands for the full documents; a few minutes on a recent Mac). Show the progress lines every so often, not all of them. |
+| Tutor | Asks first: "I'd like to install Ollama, a free app that runs AI models on this Mac. It goes in your own Applications folder (no admin), about 240 MB to download and 700 MB on disk, plus a 275 MB model. It runs only while we use it, and 'remove the F1 tutorial' removes both. OK?" Wait for a yes. If Ollama is already installed, say so: it will be used as it is and left in place afterwards. |
+| Tutor | `bin/f1 ollama all`: downloads and checks the app, starts it in the background, downloads the model. |
+| Tutor | `bin/f1 embed`: embeds every passage that is new or changed (thousands for the full documents; a few minutes on a recent Mac). Show the progress lines every so often, not all of them. |
 | Learner | Answers the predict question. |
-| Claude | `bin/f1 search "limit on how much rubber a team can use" --mode keyword`, then the same with `--mode vector`. Compare the top results. |
-| Learner | Writes their own search in plain words, about anything in the documents (rules, what a driver said). Claude runs it both ways. |
-| Learner | Asks here in this chat: "How does bad weather affect Ferrari?" and reads the citations. Claude answers with the tools only. |
-| Claude | `bin/f1 check 5` |
+| Tutor | `bin/f1 search "limit on how much rubber a team can use" --mode keyword`, then the same with `--mode vector`. Compare the top results. |
+| Learner | Writes their own search in plain words, about anything in the documents (rules, what a driver said). The tutor runs it both ways. |
+| Learner | Asks here in this chat: "How does bad weather affect Ferrari?" and reads the citations. The tutor answers with the tools only. |
+| Tutor | `bin/f1 check 5` |
 
 ## Predict
 

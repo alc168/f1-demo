@@ -1,6 +1,6 @@
 # Lesson 4: Give an agent the keys
 
-Claude gives Claude Code three tools that read the learner's Snowflake (an MCP server running on their Mac). The
+The tutor gives Claude Code three tools that read the learner's Snowflake (an MCP server running on their Mac). The
 learner writes their own question, then asks it again with the context hidden and counts the queries.
 
 ## Concept card
@@ -23,14 +23,14 @@ right shelves; without it, it wanders the aisles opening books.
 
 | Who | What |
 |---|---|
-| Claude | `bin/f1 fivetran status`. If the full season isn't loaded yet, say so and offer: carry on with the four races now (fine for this lesson), or widen now and come back later. If it has finished loading since dbt last ran, `bin/f1 dbt run --wait 15` first. |
-| Claude | `bin/f1 mcp add claude`: sets up the `analyst-no-context` folder for the experiment (and the `analyst` folder for Lesson 6). This chat already has the analyst's tools. |
+| Tutor | `bin/f1 fivetran status`. If the full season isn't loaded yet, say so and offer: carry on with the four races now (fine for this lesson), or widen now and come back later. If it has finished loading since dbt last ran, `bin/f1 dbt run --wait 15` first. |
+| Tutor | `bin/f1 mcp add claude`: sets up the `analyst-no-context` folder for the experiment (and the `analyst` folder for Lesson 6). This chat already has the analyst's tools. |
 | Learner | Writes their own first question, here in this chat. If they want a suggestion: "Which drivers gained the most places from qualifying to the race in 2025?" If the app asks to allow the analyst's tools, they click **Allow**. |
-| Claude | Answers with the tools only (see "The analyst's tools in this chat" in your rules): `get_context` first, then `run_sql`; show the SQL and the answer. |
+| Tutor | Answers with the tools only (see "The analyst's tools in this chat" in your rules): `get_context` first, then `run_sql`; show the SQL and the answer. |
 | Learner | Answers the predict question. |
 | Learner | Opens a **new Code session** in the `analyst-no-context` folder. Say: "In the Claude app, start a new session in the Code tab and choose the folder `<full path>/analyst-no-context`. Ask exactly the same question there, allow the tools if asked, then come back here and say **done**." Give the question as one line they can copy. If you can start that session for them, offer to. |
-| Claude | `bin/f1 experiment`: one line per chat, with the number of SQL queries each needed. Compare the two, and the answers. |
-| Claude | `bin/f1 check 4` (it needs the full season loaded and modelled; if it isn't yet, say the lesson finishes once it is, and offer to go on to Lesson 5 meanwhile) |
+| Tutor | `bin/f1 experiment`: one line per chat, with the number of SQL queries each needed. Compare the two, and the answers. |
+| Tutor | `bin/f1 check 4` (it needs the full season loaded and modelled; if it isn't yet, say the lesson finishes once it is, and offer to go on to Lesson 5 meanwhile) |
 
 Expected answers:
 - **Four races** (the small load): the top gainer in our run was Albon, +20 net places. Trust the agent's SQL over

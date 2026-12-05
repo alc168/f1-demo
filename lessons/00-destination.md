@@ -20,12 +20,12 @@ them.
 
 | Who | What |
 |---|---|
-| Claude | `bin/f1 doctor`: checks the Mac is ready (one line per item). Mention only a red line. |
-| Claude | `bin/f1 setup` if `bin/f1 status` said "not set up yet". Say: "I'm installing Python into this folder only; no admin rights needed." |
+| Tutor | `bin/f1 doctor`: checks the Mac is ready (one line per item). Mention only a red line. |
+| Tutor | `bin/f1 setup` if `bin/f1 status` said "not set up yet". Say: "I'm installing Python into this folder only; no admin rights needed." |
 | Learner | Answers the predict question. |
-| Claude | `bin/f1 peek`: asks the public OpenF1 API who won the 2025 British Grand Prix and what the weather was. Show the raw result row first, then the plain-words line. |
-| Claude | Points out `"driver_number": 4`: the API knows who won, but only as a number. Then runs `bin/f1 map 0` to show the six stages, and the finished answer (below). |
-| Claude | `bin/f1 check 0` |
+| Tutor | `bin/f1 peek`: asks the public OpenF1 API who won the 2025 British Grand Prix and what the weather was. Show the raw result row first, then the plain-words line. |
+| Tutor | Points out `"driver_number": 4`: the API knows who won, but only as a number. Then runs `bin/f1 map 0` to show the six stages, and the finished answer (below). |
+| Tutor | `bin/f1 check 0` |
 
 ## Predict
 

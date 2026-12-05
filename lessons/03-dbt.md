@@ -1,6 +1,6 @@
 # Lesson 3: dbt makes it trustworthy
 
-The learner starts a dbt trial and makes a token. Claude creates the dbt project by API, types two small files in
+The learner starts a dbt trial and makes a token. The tutor creates the dbt project by API, types two small files in
 dbt Studio, and the learner commits them and runs the job. dbt turns the raw F1 data into tested, described tables,
 and writes the context layer the agent will read in Lesson 4.
 
@@ -24,22 +24,22 @@ catalogue that says what each shelf holds and which books go together.
 
 | Who | What |
 |---|---|
-| Claude | Opens https://www.getdbt.com/signup in the browser. Says: "Use an email that doesn't already have a dbt login, so this trial stays separate from any company account." |
-| Learner | Signs up and confirms the email. If dbt offers to set up a project or connect a warehouse, they click **Skip** (or close it): Claude creates the project. |
-| Claude | Reads the address in the browser's address bar (for example `https://ab123.us1.dbt.com/...`; it isn't secret) and runs `bin/f1 dbt host <that address>`. |
+| Tutor | Opens https://www.getdbt.com/signup in the browser. Says: "Use an email that doesn't already have a dbt login, so this trial stays separate from any company account." |
+| Learner | Signs up and confirms the email. If dbt offers to set up a project or connect a warehouse, they click **Skip** (or close it): the tutor creates the project. |
+| Tutor | Reads the address in the browser's address bar (for example `https://ab123.us1.dbt.com/...`; it isn't secret) and runs `bin/f1 dbt host <that address>`. |
 | Learner | Makes a token. Say: "Click the **gear** or **your name** (top or bottom left), then **Account settings**, then **API tokens** → **Personal tokens**, then **Create personal access token**. Any name is fine." dbt shows the token once. |
-| Claude | `bin/f1 secret dbt_token`. Say: "Click the **copy** icon next to the token. In the small Mac window, click in the box, press **Cmd+V**, then **Save**. I never see it." |
-| Claude | `bin/f1 dbt setup`: creates the project `F1T F1 analyst`, the Snowflake connection (as the service user, with its key read from your Mac and never shown), a dbt-managed git repository, two environments and a job. It first checks the trial has no other project; if it has one, see Common errors. Say one line per object, in plain words. |
-| Claude | **If setup says the account already has a project** (a trial allows one), stop and offer the three options below in plain words, then follow the learner's choice. |
-| Learner | Opens the **studio** link that setup printed (Claude clicks it in the browser if it can). If Studio shows **Initialize dbt project**, the learner clicks it. |
-| Claude | Puts in the two files, in the browser: `bin/f1 dbt files --copy dbt_project.yml`, opens `dbt_project.yml` in Studio's file list, clicks in the editor, presses Cmd+A then Cmd+V. Then `bin/f1 dbt files --copy packages.yml`, creates a file named `packages.yml` at the top level (next to `dbt_project.yml`) and pastes the same way: press **Cmd+S**; in the **Save As** box at the top, replace the suggested name with `/packages.yml` and click **OK**. If pasting doesn't work, say: "Click inside the editor, then press **Cmd+A** and **Cmd+V**." Show the two short files and explain each in one line. |
+| Tutor | `bin/f1 secret dbt_token`. Say: "Click the **copy** icon next to the token. In the small Mac window, click in the box, press **Cmd+V**, then **Save**. I never see it." |
+| Tutor | `bin/f1 dbt setup`: creates the project `F1T F1 analyst`, the Snowflake connection (as the service user, with its key read from your Mac and never shown), a dbt-managed git repository, two environments and a job. It first checks the trial has no other project; if it has one, see Common errors. Say one line per object, in plain words. |
+| Tutor | **If setup says the account already has a project** (a trial allows one), stop and offer the three options below in plain words, then follow the learner's choice. |
+| Learner | Opens the **studio** link that setup printed (the tutor clicks it in the browser if it can). If Studio shows **Initialize dbt project**, the learner clicks it. |
+| Tutor | Puts in the two files, in the browser: `bin/f1 dbt files --copy dbt_project.yml`, opens `dbt_project.yml` in Studio's file list, clicks in the editor, presses Cmd+A then Cmd+V. Then `bin/f1 dbt files --copy packages.yml`, creates a file named `packages.yml` at the top level (next to `dbt_project.yml`) and pastes the same way: press **Cmd+S**; in the **Save As** box at the top, replace the suggested name with `/packages.yml` and click **OK**. If pasting doesn't work, say: "Click inside the editor, then press **Cmd+A** and **Cmd+V**." Show the two short files and explain each in one line. |
 | Learner | Saves the work to the project's history. Give these as numbered steps, one message, then wait for "done": "In the **dbt** tab (titled 'dbt Studio'): 1. On the left, under **Version control**, click the button **Commit and sync**. 2. A window opens with a box for a message. Type `F1 tutorial`. 3. Click the button at the bottom of that window that commits (**Commit Changes**). 4. When it's done, the button on the left changes to **Create a pull request on GitHub** (or **Merge this branch to main**). Don't click that one; just tell me 'done'." If Studio first asks for a **branch** (dbt protects `main`): "Type `f1` as the branch name and click **Create**", then the same steps, then **Merge this branch to main**. |
 | Learner | Answers the predict question. |
-| Claude | `bin/f1 dbt run --wait 15`: starts the job (`dbt build`) and waits, usually 2 to 4 minutes. Open the **job** link in the browser so the learner can watch the steps go green. Meanwhile, the business leader question or "tell me more". |
-| Claude | `bin/f1 dbt winner`: the Singapore winner, now with a name. |
-| Claude | `bin/f1 dbt context`: the four context tables, one join rule (`qualifying_to_race`) and the start of the dataset guide. Point at the join's description: "That sentence is written for an AI. It's the catalogue entry." |
-| Claude | `bin/f1 check 3` |
-| Claude | If the full season is still loading (`bin/f1 status`), suggest pausing here: "Lesson 4 is better with the whole season. Come back later and say **Start the F1 tutorial**." |
+| Tutor | `bin/f1 dbt run --wait 15`: starts the job (`dbt build`) and waits, usually 2 to 4 minutes. Open the **job** link in the browser so the learner can watch the steps go green. Meanwhile, the business leader question or "tell me more". |
+| Tutor | `bin/f1 dbt winner`: the Singapore winner, now with a name. |
+| Tutor | `bin/f1 dbt context`: the four context tables, one join rule (`qualifying_to_race`) and the start of the dataset guide. Point at the join's description: "That sentence is written for an AI. It's the catalogue entry." |
+| Tutor | `bin/f1 check 3` |
+| Tutor | If the full season is still loading (`bin/f1 status`), suggest pausing here: "Lesson 4 is better with the whole season. Come back later and say **Start the F1 tutorial**." |
 
 ### If the dbt account already has a project
 
@@ -55,10 +55,10 @@ have." Recommend 1 if they use the project, 2 if it's an empty one from dbt's we
    | Who | What |
    |---|---|
    | Learner | Opens the **studio** link. Say: "In the **dbt** tab (titled 'dbt Studio'), top left: click the branch name, then **Create branch**, type `f1-tutorial`, then **Create**." (If `f1-tutorial` already exists, check it out instead.) |
-   | Claude | Reads the branch name Studio now shows at the top left. Studio sometimes picks its own name (for example `<user>-patch-1`): then run `bin/f1 dbt branch <that name>` so the tutorial's environment reads that branch. |
-   | Claude | On that branch only, replaces `dbt_project.yml` and adds `packages.yml`, exactly as in the main steps above (copy, Cmd+A, Cmd+V, Cmd+S; Save As `/packages.yml`). Nothing is deleted: the new `dbt_project.yml` tells dbt to skip the project's own models and macros, so only the tutorial's models are built. Say first: "This only changes the new branch. Your main branch keeps all your files." |
+   | Tutor | Reads the branch name Studio now shows at the top left. Studio sometimes picks its own name (for example `<user>-patch-1`): then run `bin/f1 dbt branch <that name>` so the tutorial's environment reads that branch. |
+   | Tutor | On that branch only, replaces `dbt_project.yml` and adds `packages.yml`, exactly as in the main steps above (copy, Cmd+A, Cmd+V, Cmd+S; Save As `/packages.yml`). Nothing is deleted: the new `dbt_project.yml` tells dbt to skip the project's own models and macros, so only the tutorial's models are built. Say first: "This only changes the new branch. Your main branch keeps all your files." |
    | Learner | Commits, with the same numbered steps as above. **Don't merge this branch, and don't create a pull request**: it stays separate from main. |
-   | Claude | Continues with the predict question and `bin/f1 dbt run --wait 15` below. |
+   | Tutor | Continues with the predict question and `bin/f1 dbt run --wait 15` below. |
 
 2. **Delete it.** Only if the learner doesn't need it: the deletion is their click. Say: "**Account settings** →
    **Projects** → the project → **Delete**, then confirm." Then `bin/f1 dbt setup` again and carry on as normal.
@@ -127,7 +127,7 @@ complete."
 - **Someone merges `f1-tutorial` into main** by mistake. That would replace the learner's project on main. Revert the
   merge in their git provider, or ask for help; the tutorial never merges it.
 - **Typing in Studio's editor doesn't work** in the browser. The learner clicks in the editor and presses Cmd+A,
-  then Cmd+V (Claude has already copied the file).
+  then Cmd+V (the tutor has already copied the file).
 - **"dbt didn't accept the token"**. The token was pasted wrongly, or it's a service token. Make a personal access
   token and save it again.
 - **The job ran the old files.** The commit is on a branch, not on `main`. In Studio click **Merge this branch to
