@@ -1,0 +1,6 @@
+{
+  "manifest_path": "manifest.full.json",
+  "cache_dir": ".cache",
+  "refresh": "false",
+  "transcript_start_year": "2025"
+}

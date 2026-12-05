@@ -1,0 +1,5 @@
+{
+  "manifest_path": "manifest.singapore.json",
+  "cache_dir": ".cache",
+  "refresh": "false"
+}

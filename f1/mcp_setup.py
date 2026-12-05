@@ -1,0 +1,115 @@
+"""Lesson 4 and 6: give Claude Code and Codex the analyst's tools (MCP), and take them away again.
+
+Claude Code: two small folders inside the tutorial folder, each with a project `.mcp.json`:
+  analyst/             the analyst with the context layer
+  analyst-no-context/  the same tools with the context hidden (for the experiment)
+They go when the tutorial folder goes. Codex: one block in ~/.codex/config.toml between marker lines, removed by
+`bin/f1 remove`. Nothing else in that file is touched.
+"""
+from __future__ import annotations
+
+import json
+import time
+from collections import defaultdict
+from pathlib import Path
+
+from .config import Config
+from .errors import F1Error
+from .state import State
+
+CODEX_CONFIG = Path.home() / ".codex" / "config.toml"
+
+ANALYST_CLAUDE_MD = """# F1 analyst
+
+You are an F1 data analyst. Answer only from the `{server}` MCP tools: call `get_context` first, then `run_sql` for
+numbers and `search_documents` for quotes, rules and definitions. Ground every number in a query result, never in
+memory. Show the SQL you ran. Don't read or edit files in this folder; it exists only to hold the tool settings.
+"""
+
+
+def launcher(cfg: Config) -> str:
+    return str((cfg.kit_dir / "bin" / "f1-mcp").resolve())
+
+
+def folders(cfg: Config) -> dict[str, Path]:
+    return {"on": cfg.kit_dir / "analyst", "off": cfg.kit_dir / "analyst-no-context"}
+
+
+def add_claude(cfg: Config, st: State) -> list[str]:
+    server = cfg.names.mcp_server
+    lines = []
+    for mode, folder in folders(cfg).items():
+        (folder / ".claude").mkdir(parents=True, exist_ok=True)
+        (folder / ".mcp.json").write_text(json.dumps({"mcpServers": {server: {
+            "command": launcher(cfg), "args": [], "env": {"F1_CONTEXT": mode}}}}, indent=2) + "\n")
+        (folder / ".claude" / "settings.json").write_text(json.dumps({
+            "permissions": {"allow": [f"mcp__{server}"], "deny": ["Bash", "Edit", "Write"]}}, indent=2) + "\n")
+        (folder / "CLAUDE.md").write_text(ANALYST_CLAUDE_MD.format(server=server))
+        st.record("dir", str(folder.resolve()), existed=False)
+        lines.append(f"{folder.name}/: Claude Code tools {server} (context {mode})")
+    st.save()
+    return lines
+
+
+def _block(cfg: Config) -> str:
+    name = cfg.names.mcp_server
+    return (f"# f1-tutorial: begin {name}\n[mcp_servers.{name}]\ncommand = \"{launcher(cfg)}\"\nargs = []\n"
+            f"startup_timeout_sec = 60\ntool_timeout_sec = 180\n# f1-tutorial: end {name}\n")
+
+
+def add_codex(cfg: Config, st: State, path: Path = CODEX_CONFIG) -> str:
+    name = cfg.names.mcp_server
+    existed = path.exists()
+    text = path.read_text() if existed else ""
+    if f"[mcp_servers.{name}]" in text and f"# f1-tutorial: begin {name}" not in text:
+        raise F1Error(f"{path} already has an mcp_servers.{name} entry that the tutorial didn't write; not touching it")
+    text = remove_block(text, name)
+    if text and not text.endswith("\n"):
+        text += "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text + ("\n" if text else "") + _block(cfg))
+    st.record("mcp", f"codex:{name}", existed=False, path=str(path), file_existed=existed)
+    st.save()
+    return f"Codex: added {name} to {path}"
+
+
+def remove_block(text: str, name: str) -> str:
+    begin, end = f"# f1-tutorial: begin {name}", f"# f1-tutorial: end {name}"
+    if begin not in text:
+        return text
+    head, rest = text.split(begin, 1)
+    tail = rest.split(end, 1)[1] if end in rest else ""
+    return head.rstrip("\n") + ("\n" if head.strip() else "") + tail.lstrip("\n")
+
+
+def remove_codex(item: dict) -> None:
+    path = Path(item.get("path", str(CODEX_CONFIG)))
+    if not path.exists():
+        return
+    name = item["id"].split(":", 1)[1]
+    new = remove_block(path.read_text(), name)
+    if not new.strip() and not item.get("file_existed", True):
+        path.unlink()
+    else:
+        path.write_text(new)
+
+
+# Lesson 4's experiment ----------------------------------------------------------------------------------------------
+
+def tool_calls(cfg: Config, since_hours: float = 12) -> list[dict]:
+    """One summary per MCP server process (one per chat), newest first: mode, and calls per tool."""
+    log = cfg.kit_dir / "logs" / "mcp-calls.jsonl"
+    if not log.exists():
+        return []
+    cutoff = time.time() - since_hours * 3600
+    by_pid: dict[int, dict] = {}
+    for line in log.read_text().splitlines():
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if e.get("t", 0) < cutoff:
+            continue
+        s = by_pid.setdefault(e["pid"], {"context": e["context"], "first": e["t"], "calls": defaultdict(int)})
+        s["calls"][e["tool"]] += 1
+    return sorted(by_pid.values(), key=lambda s: s["first"], reverse=True)

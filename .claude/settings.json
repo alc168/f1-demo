@@ -8,7 +8,18 @@
       "Bash(bin/f1 check:*)",
       "Bash(bin/f1 track:*)",
       "Bash(bin/f1 answer:*)",
-      "Bash(bin/f1 secret:*)"
+      "Bash(bin/f1 secret:*)",
+      "Bash(bin/f1 keys)",
+      "Bash(bin/f1 prefix:*)",
+      "Bash(bin/f1 snowflake:*)",
+      "Bash(bin/f1 fivetran:*)",
+      "Bash(bin/f1 dbt:*)",
+      "Bash(bin/f1 mcp:*)",
+      "Bash(bin/f1 experiment:*)",
+      "Bash(bin/f1 sql:*)",
+      "Bash(bin/f1 ollama:*)",
+      "Bash(bin/f1 embed:*)",
+      "Bash(bin/f1 search:*)"
     ],
     "ask": [
       "Bash(bin/f1 remove:*)"

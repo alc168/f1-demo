@@ -93,3 +93,15 @@ def load(kit_dir: Path = KIT_DIR) -> Config:
         snowflake_account=str(sf.get("account", "")),
         snowflake_region=str(sf.get("region", "")),
     )
+
+
+def set_prefix(kit_dir: Path, prefix: str) -> str:
+    """Change the prefix in tutorial.toml (only the prefix line; comments are kept)."""
+    prefix = check_prefix(prefix.upper())
+    path = kit_dir / "tutorial.toml"
+    text = path.read_text()
+    new, count = re.subn(r'(?m)^prefix\s*=\s*"[^"]*"', f'prefix = "{prefix}"', text, count=1)
+    if count != 1:
+        raise F1Error(f"couldn't find the prefix line in {path.name}")
+    path.write_text(new)
+    return prefix

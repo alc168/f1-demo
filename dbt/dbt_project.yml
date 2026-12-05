@@ -1,0 +1,25 @@
+# F1 analyst dbt project. Every name comes from the tutorial prefix (var f1_prefix, default F1T):
+# raw schemas <prefix>_OPENF1 and <prefix>_DOCUMENTS in, clean tables in F1 and context tables in AGENTS out.
+name: f1_analyst
+version: 1.0.0
+config-version: 2
+profile: f1_analyst
+model-paths:
+- models
+macro-paths:
+- macros
+vars:
+  f1_prefix: F1T
+models:
+  f1_analyst:
+    +grants:
+      select: ["{{ var('f1_prefix', 'F1T') | upper }}_ANALYST"]
+    documents:
+      +materialized: table
+      +tags: [document_search]
+    openf1:
+      +materialized: table
+      +tags:
+      - normalized_openf1
+on-run-end:
+- "{{ f1_analyst.publish_agents_schema() }}"

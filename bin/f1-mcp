@@ -1,0 +1,6 @@
+#!/bin/sh
+# Starts the F1 analyst MCP server (stdio) for Claude Code or Codex. Registered by: bin/f1 mcp add
+set -eu
+KIT=$(cd "$(dirname "$0")/.." && pwd -P)
+cd "$KIT"
+PYTHONPATH="$KIT" exec "$KIT/.venv/bin/python" -P -m f1.mcp_server

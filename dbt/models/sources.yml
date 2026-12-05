@@ -1,0 +1,37 @@
+# Maintain source tables alongside connector changes; add columns only for useful descriptions or tests.
+version: 2
+sources:
+- name: openf1
+  database: '{{ target.database }}'
+  schema: "{{ var('f1_prefix', 'F1T') | lower }}_openf1"
+  tables:
+  - name: car_data
+  - name: championship_drivers
+  - name: championship_teams
+  - name: drivers
+  - name: intervals
+  - name: laps
+  - name: location
+  - name: meetings
+  - name: overtakes
+  - name: pit
+  - name: position
+  - name: race_control
+  - name: sessions
+  - name: session_result
+  - name: starting_grid
+  - name: stints
+  - name: team_radio
+  - name: weather
+  - name: sync_status
+- name: documents
+  database: '{{ target.database }}'
+  schema: "{{ var('f1_prefix', 'F1T') | lower }}_documents"
+  tables:
+  - name: transcripts
+  - name: transcript_passages
+  - name: regulations
+  - name: regulation_sections
+  - name: glossary
+  - name: glossary_sections
+  - name: fetch_status

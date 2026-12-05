@@ -12,7 +12,7 @@ Claude is your tutor and does the technical work; you learn what each piece does
 use a command line. The whole tutorial takes anywhere from 20 minutes to a couple of hours, depending on your
 choices.
 
-> **Status: work in progress.** Lesson 0 is ready. Lessons 1 to 6 are being built and tested.
+> **Status: first full draft.** Every lesson is written; Lessons 1 to 6 are being tested end to end.
 
 ## The idea
 
@@ -46,7 +46,7 @@ flowchart LR
 | Lesson | What you do |
 |---|---|
 | 0 See where we're going | Ask a live F1 data service a question and see how raw the answer is |
-| 1 Snowflake | Start a free trial; set up a warehouse with a read-only user for the AI |
+| 1 Snowflake | Start a free trial (or use a trial you have); set up a warehouse with a read-only user for the AI |
 | 2 Fivetran | Start a free trial; load four races, then the whole season in the background |
 | 3 dbt | Start a free trial; turn raw data into trusted tables and the AI's context layer |
 | 4 The agent | Connect Claude Code; ask your own questions; compare answers with and without the context |
@@ -80,7 +80,8 @@ and gets started. To carry on another day, open that `f1-tutorial` folder in the
   admin password, no Homebrew, no developer tools. Lesson 5 asks before installing Ollama (to search documents by
   meaning on your Mac), which adds about 1 GB.
 - **Secrets:** API keys go into a Mac dialog and are stored in your Keychain. They never appear in the chat.
-- **In the cloud:** only in the new trial accounts you create. Everything it creates there is named `F1T_...`.
+- **In the cloud:** only in your own trial accounts: new ones, or for Snowflake a trial you already have.
+  Everything it creates there is named `F1T_...`, and removal touches nothing else.
   You make every sign-up, every "start" click and every deletion yourself; Claude points at the button.
 - **Cost:** the trials are free. Snowflake uses its smallest warehouse, which switches itself off after a minute.
 - **Removing it:** say **remove the F1 tutorial**. Claude shows what will be deleted, asks you, and then removes the

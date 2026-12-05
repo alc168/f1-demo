@@ -76,7 +76,291 @@ def cmd_answer(cfg, st, a) -> int:
 
 def cmd_remove(cfg, st, a) -> int:
     scope = "all" if a.all else "cloud" if a.cloud else "local"
-    return remove.run(cfg, st, scope, yes=a.yes, keep_cloud=a.keep_cloud)
+    return remove.run(cfg, st, scope, yes=a.yes, keep_cloud=a.keep_cloud, snowflake_done=a.snowflake_done)
+
+
+def cmd_prefix(cfg, st, a) -> int:
+    if a.name is None:
+        print(f"Prefix: {cfg.prefix} (cloud names like {cfg.names.database} and {cfg.names.warehouse})")
+        return 0
+    if any(i["kind"] in ("snowflake", "fivetran", "dbt") for i in st.installed):
+        raise F1Error(f"the tutorial has already created {cfg.prefix}_ objects; remove them first "
+                      "(bin/f1 remove --cloud) before changing the prefix")
+    prefix = config.set_prefix(cfg.kit_dir, a.name)
+    ui.ok(f"prefix set to {prefix}: everything this tutorial creates will be named {prefix}_..., "
+          f"for example {prefix}_DEMO")
+    return 0
+
+
+# Lesson 1: Snowflake ----------------------------------------------------------------------------------------------
+
+def cmd_keys(cfg, st, a) -> int:
+    from . import snowflake as sf
+    for line in sf.make_keys(cfg, st):
+        ui.ok(line)
+    st.save()
+    print("Private keys stay on this Mac (readable only by you). Only the public halves go into the setup SQL.")
+    return 0
+
+
+def cmd_sf_setup_sql(cfg, st, a) -> int:
+    from . import snowflake as sf
+    if not all(p.exists() for p in sf.key_paths(cfg).values()):
+        for line in sf.make_keys(cfg, st):
+            ui.ok(line)
+    path = sf.write_setup(cfg, st)
+    st.save()
+    ui.ok(f"setup SQL written: {path} (public keys only)")
+    if a.copy:
+        sf.copy_to_clipboard(path)
+        ui.ok("copied to the clipboard, ready to paste into a Snowsight worksheet")
+    return 0
+
+
+def cmd_sf_account(cfg, st, a) -> int:
+    from . import snowflake as sf
+    acct = sf.normalise_account(a.identifier)
+    st.set_fact("snowflake_account", acct)
+    st.save()
+    ui.ok(f"Snowflake account saved: {acct}")
+    return 0
+
+
+def cmd_sf_try_write(cfg, st, a) -> int:
+    from . import snowflake as sf
+    n = cfg.names
+    print(f"Signing in as {n.user_agent}, the AI agent's user (role {n.role_analyst})...")
+    con = sf.connect(cfg, st, "agent")
+    try:
+        row = sf.query(con, "select current_user() as u, current_role() as r")[0]
+        ui.ok(f"read:  select current_user(), current_role()  →  {row['U']}, {row['R']}  (allowed)")
+        refused, msg = sf.try_write(con, cfg)
+    finally:
+        con.close()
+    if refused:
+        ui.ok(f"write: create table {n.database}.PUBLIC.{sf.TEST_TABLE}  →  refused by Snowflake:")
+        ui.info(f'"{msg}"')
+        return 0
+    ui.bad(f"write: {msg}", "the agent must be read-only; run the setup SQL again")
+    return 1
+
+
+# Lesson 2: Fivetran ----------------------------------------------------------------------------------------------
+
+def cmd_ft_setup(cfg, st, a) -> int:
+    from . import fivetran
+    for line in fivetran.setup(cfg, st):
+        print(line)
+    return 0
+
+
+def cmd_ft_deploy(cfg, st, a) -> int:
+    from . import fivetran
+    size = "full" if a.full else "small"
+    print(f"Uploading the two connectors ({size} configuration); this takes a minute or two...")
+    for line in fivetran.deploy(cfg, st, size):
+        ui.ok(line)
+    return cmd_ft_status(cfg, st, a)
+
+
+def cmd_ft_widen(cfg, st, a) -> int:
+    from . import fivetran
+    print("Switching both connectors to the whole 2025 season (the next syncs take longer)...")
+    for line in fivetran.deploy(cfg, st, "full"):
+        ui.ok(line)
+    print("Data already loaded stays; the next sync adds the rest. Syncs run every 6 hours, or start one now in "
+          "Fivetran with Sync Now.")
+    return 0
+
+
+def cmd_ft_status(cfg, st, a) -> int:
+    from . import fivetran
+    for name, c in fivetran.status(cfg, st):
+        line = f"{name}: {fivetran.describe_status(c)}"
+        (ui.ok if c.get("succeeded_at") else ui.info)(line)
+        if c:
+            ui.info(f"  {fivetran.connection_url(c)}")
+    return 0
+
+
+def cmd_ft_raw_winner(cfg, st, a) -> int:
+    from . import fivetran
+    row = fivetran.raw_winner(cfg, st, a.country)
+    if not row:
+        ui.bad(f"no 2025 {a.country} race result in Snowflake yet", "wait for the first sync to finish")
+        return 1
+    print(f"Raw row in Snowflake ({cfg.names.database}.{fivetran.schema_name(cfg, 'openf1').upper()}):")
+    ui.info(", ".join(f"{k.lower()}={v}" for k, v in row.items()))
+    print(f"So the winner of the {row['MEETING_NAME']} was... car {row['DRIVER_NUMBER']}. Still a number, not a name.")
+    return 0
+
+
+# Lesson 3: dbt platform -------------------------------------------------------------------------------------------
+
+def cmd_dbt_host(cfg, st, a) -> int:
+    from . import dbt_platform
+    host = dbt_platform.normalise_host(a.url)
+    st.set_fact("dbt_host", host)
+    st.data["facts"].pop("dbt_account_id", None)
+    st.save()
+    ui.ok(f"dbt address saved: {host}")
+    if a.user:
+        st.set_fact("dbt_user_id", int(a.user))
+        st.save()
+    return 0
+
+
+def cmd_dbt_setup(cfg, st, a) -> int:
+    from . import dbt_platform
+    for line in dbt_platform.setup(cfg, st):
+        ui.ok(line)
+    for name, url in dbt_platform.urls(cfg, st).items():
+        ui.info(f"{name}: {url}")
+    return 0
+
+
+def cmd_dbt_files(cfg, st, a) -> int:
+    from . import dbt_platform, snowflake as sf
+    files = dbt_platform.files(cfg)
+    if a.copy:
+        sf.copy_to_clipboard(files[a.copy])
+        ui.ok(f"{a.copy} copied to the clipboard")
+        return 0
+    for name, text in files.items():
+        print(f"--- {name} ---\n{text}")
+    return 0
+
+
+def cmd_dbt_status(cfg, st, a) -> int:
+    from . import dbt_platform
+    run = dbt_platform.wait(cfg, st, a.wait) if a.wait else dbt_platform.last_run(cfg, st)
+    if not run:
+        ui.bad("the dbt job hasn't run yet", "click Run now on the job page")
+        return 1
+    line = f"dbt job: {run.get('status_humanized')} ({run.get('duration_humanized', '')})"
+    if run.get("is_success"):
+        ui.ok(line)
+        return 0
+    if run.get("is_complete"):
+        ui.bad(line, (run.get("status_message") or "open the run in dbt to see which step failed")[:300])
+        return 1
+    ui.info(line)
+    return 0
+
+
+def cmd_dbt_context(cfg, st, a) -> int:
+    from . import context
+    counts = context.context_counts(cfg, st)
+    print(f"The context layer dbt wrote to {cfg.names.database}.AGENTS (read as the agent):")
+    for t in context.AGENT_TABLES:
+        ui.info(f"{t:12} {counts.get(t, 0):>4} rows")
+    sample = context.context_sample(cfg, st, a.join)
+    j = sample["join"]
+    if j:
+        print(f"\nOne join, {j['JOIN_NAME']}: {j['FROM_TABLE']} → {j['TO_TABLE']} ({j['JOIN_TYPE']})")
+        ui.info(f"ON {j['SQL_EXPRESSION']}")
+        ui.info(j["DESCRIPTION"])
+    first = next((l for l in sample["root"].splitlines() if l.strip() and not l.startswith("#")), "")
+    if first:
+        print(f"\nROOT starts: {first[:300]}")
+    return 0
+
+
+def cmd_dbt_winner(cfg, st, a) -> int:
+    from . import context
+    row = context.named_winner(cfg, st, a.race)
+    if not row:
+        ui.bad(f"no 2025 {a.race} race result in the F1 tables yet", "run the dbt job first")
+        return 1
+    ui.ok(f"{row['MEETING_NAME']} 2025 winner: {row['FULL_NAME']} (car {row['DRIVER_NUMBER']}, "
+          f"driver_id {row['DRIVER_ID']})")
+    return 0
+
+
+# Lesson 4: the agent ---------------------------------------------------------------------------------------------
+
+def cmd_mcp_add(cfg, st, a) -> int:
+    from . import mcp_setup
+    if a.client == "claude":
+        for line in mcp_setup.add_claude(cfg, st):
+            ui.ok(line)
+        print("Open the analyst folder in a new Code session and allow the tools when Claude asks.")
+    else:
+        ui.ok(mcp_setup.add_codex(cfg, st))
+        print("Restart Codex (or open a new Codex session) to pick up the tools.")
+    return 0
+
+
+def cmd_experiment(cfg, st, a) -> int:
+    from . import mcp_setup
+    sessions = mcp_setup.tool_calls(cfg, a.hours)
+    if not sessions:
+        ui.info("no analyst tool calls recorded yet; ask a question in the analyst folders first")
+        return 1
+    print("Analyst chats, newest first (one line per chat):")
+    for s in sessions:
+        c = s["calls"]
+        mode = "WITH context   " if s["context"] else "WITHOUT context"
+        ui.info(f"{mode}  run_sql {c.get('run_sql', 0):>3}   get_context {c.get('get_context', 0)}   "
+                f"search_documents {c.get('search_documents', 0)}")
+    return 0
+
+
+def cmd_ask_sql(cfg, st, a) -> int:
+    """Run one read-only query as the agent user (the same tool the agent uses)."""
+    from . import analyst, snowflake as sf
+    con = sf.connect(cfg, st, "agent")
+    try:
+        print(analyst.run_sql(con, a.sql))
+    finally:
+        con.close()
+    return 0
+
+
+# Lesson 5: embeddings ---------------------------------------------------------------------------------------------
+
+def cmd_ollama(cfg, st, a) -> int:
+    from . import ollama
+    if a.action in ("install", "all"):
+        ui.ok(f"Ollama app: {ollama.install(st)}")
+    if a.action in ("start", "all"):
+        ui.ok(ollama.start(cfg, st))
+    if a.action in ("pull", "all"):
+        ui.ok(ollama.pull(st))
+    if a.action == "stop":
+        ollama.stop(cfg)
+        ui.ok("stopped the Ollama server the tutorial started (if any)")
+    st.save()
+    return 0
+
+
+def cmd_embed(cfg, st, a) -> int:
+    from . import embed, ollama, snowflake as sf
+    if not ollama.running():
+        ui.ok(ollama.start(cfg, st))
+    con = sf.connect(cfg, st, "svc")
+    try:
+        n = embed.run(con, cfg.names.database, cfg.names.role_analyst, a.limit, progress=ui.info)
+        counts = embed.counts(con, cfg.names.database)
+    finally:
+        con.close()
+    ui.ok(f"embedded {n} passages this time; the table now holds " +
+          ", ".join(f"{k} {v:,}" for k, v in sorted(counts.items())))
+    return 0
+
+
+def cmd_search(cfg, st, a) -> int:
+    from . import search, snowflake as sf
+    con = sf.connect(cfg, st, "agent")
+    try:
+        rows = search.search(con, a.query, cfg.names.database, a.mode)
+    finally:
+        con.close()
+    print(f"{a.mode} search: {a.query}")
+    for n, r in enumerate(rows, 1):
+        text = " ".join(str(r["text"]).split())[:160]
+        ui.info(f"{n}. [{r['source']}] {r['title']}: {text}")
+    return 0
 
 
 # internal commands used by the shell scripts in bin/ --------------------------------------------------------------
@@ -129,7 +413,72 @@ def parser() -> argparse.ArgumentParser:
     g.add_argument("--all", action="store_true", help="cloud, then local")
     r.add_argument("--yes", action="store_true", help="really do it")
     r.add_argument("--keep-cloud", action="store_true", help="remove local files even if cloud objects remain")
+    r.add_argument("--snowflake-done", action="store_true",
+                   help="the learner confirmed the teardown SQL ran (or the setup SQL never ran)")
     r.set_defaults(fn=cmd_remove)
+    px = sub.add_parser("prefix", help="show or change the name prefix (before any cloud objects exist)")
+    px.add_argument("name", nargs="?")
+    px.set_defaults(fn=cmd_prefix)
+    sub.add_parser("keys", help="Lesson 1: make the Snowflake key pairs").set_defaults(fn=cmd_keys)
+    sf = sub.add_parser("snowflake", help="Lesson 1: Snowflake helpers").add_subparsers(dest="sf", required=True)
+    ss = sf.add_parser("setup-sql", help="write the setup SQL (public keys only)")
+    ss.add_argument("--copy", action="store_true", help="also copy it to the clipboard")
+    ss.set_defaults(fn=cmd_sf_setup_sql)
+    sa = sf.add_parser("account", help="save the account identifier (not secret)")
+    sa.add_argument("identifier")
+    sa.set_defaults(fn=cmd_sf_account)
+    sf.add_parser("try-write", help="the agent tries to create a table").set_defaults(fn=cmd_sf_try_write)
+    ft = sub.add_parser("fivetran", help="Lesson 2: Fivetran helpers").add_subparsers(dest="ft", required=True)
+    ft.add_parser("setup", help="create the destination group and the Snowflake destination").set_defaults(
+        fn=cmd_ft_setup)
+    fd = ft.add_parser("deploy", help="upload both connectors (paused until the learner starts them)")
+    fd.add_argument("--full", action="store_true", help="whole season instead of the small configuration")
+    fd.set_defaults(fn=cmd_ft_deploy)
+    ft.add_parser("widen", help="switch both connectors to the whole season").set_defaults(fn=cmd_ft_widen)
+    ft.add_parser("status", help="sync status of both connections").set_defaults(fn=cmd_ft_status)
+    rw = ft.add_parser("raw-winner", help="the race winner, straight from the raw tables")
+    rw.add_argument("country", nargs="?", default="Singapore")
+    rw.set_defaults(fn=cmd_ft_raw_winner)
+    dbt = sub.add_parser("dbt", help="Lesson 3: dbt helpers").add_subparsers(dest="dbt", required=True)
+    dh = dbt.add_parser("host", help="save the dbt account address (Access URL)")
+    dh.add_argument("url")
+    dh.add_argument("--user", help="your dbt user id, only if the account has several users")
+    dh.set_defaults(fn=cmd_dbt_host)
+    dbt.add_parser("setup", help="create the dbt project, connection, environments and job").set_defaults(
+        fn=cmd_dbt_setup)
+    dfl = dbt.add_parser("files", help="the two files to type in Studio")
+    dfl.add_argument("--copy", choices=["dbt_project.yml", "packages.yml"])
+    dfl.set_defaults(fn=cmd_dbt_files)
+    ds = dbt.add_parser("status", help="the dbt job's latest run")
+    ds.add_argument("--wait", type=float, default=0, metavar="MINUTES", help="wait for the run to finish")
+    ds.set_defaults(fn=cmd_dbt_status)
+    dc = dbt.add_parser("context", help="what dbt wrote to the AGENTS context tables")
+    dc.add_argument("--join", default="qualifying_to_race")
+    dc.set_defaults(fn=cmd_dbt_context)
+    dw = dbt.add_parser("winner", help="the race winner from dbt's tables, with a name")
+    dw.add_argument("race", nargs="?", default="Singapore")
+    dw.set_defaults(fn=cmd_dbt_winner)
+    m = sub.add_parser("mcp", help="Lesson 4/6: give Claude Code or Codex the analyst's tools").add_subparsers(
+        dest="mcp", required=True)
+    ma = m.add_parser("add")
+    ma.add_argument("client", choices=["claude", "codex"])
+    ma.set_defaults(fn=cmd_mcp_add)
+    ex = sub.add_parser("experiment", help="Lesson 4: tool calls with and without the context")
+    ex.add_argument("--hours", type=float, default=12)
+    ex.set_defaults(fn=cmd_experiment)
+    q = sub.add_parser("sql", help="run one read-only query as the agent user")
+    q.add_argument("sql")
+    q.set_defaults(fn=cmd_ask_sql)
+    ol = sub.add_parser("ollama", help="Lesson 5: install, start or stop Ollama, or download the model")
+    ol.add_argument("action", choices=["install", "start", "pull", "all", "stop"])
+    ol.set_defaults(fn=cmd_ollama)
+    em = sub.add_parser("embed", help="Lesson 5: embed new or changed passages")
+    em.add_argument("--limit", type=int, default=None, help="at most this many per source (for a quick try)")
+    em.set_defaults(fn=cmd_embed)
+    se = sub.add_parser("search", help="Lesson 5: search the documents")
+    se.add_argument("query")
+    se.add_argument("--mode", choices=["hybrid", "keyword", "vector"], default="hybrid")
+    se.set_defaults(fn=cmd_search)
     rs = sub.add_parser("_record-setup")
     rs.add_argument("--tools-existed", default="0")
     rs.add_argument("--venv-existed", default="0")

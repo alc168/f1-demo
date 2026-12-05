@@ -1,0 +1,98 @@
+# Lesson 2: Fivetran loads the data
+
+The learner starts a Fivetran trial and makes an API key. Claude connects Fivetran to their Snowflake and uploads
+two connectors; the learner starts the first sync. A few minutes later the raw F1 data is in Snowflake.
+
+## Concept card
+
+- **Fivetran** copies data from where it lives (apps, databases, APIs, files) into the warehouse, and keeps the copy
+  up to date on a schedule. Nobody writes or babysits the pipeline.
+- A **connector** knows one source. Fivetran has hundreds ready-made; for anything else, the **Connector SDK** lets
+  you write a small Python connector and Fivetran runs it for you. Ours read the OpenF1 API and the FIA website.
+- The **destination** is where data lands: their Snowflake, signing in as the loader user with its key.
+- After the first sync, each sync only fetches what's **new or changed**, and picks up where it stopped if a source
+  refuses for a while (OpenF1 does, during live races).
+- Fivetran copies the data **as it is**: the race result still says car 4, not a name. Making it meaningful is
+  Lesson 3.
+
+## Steps
+
+| Who | What |
+|---|---|
+| Claude | Opens https://fivetran.com/signup in the browser. Says: "Use an email that doesn't already have a Fivetran login, so this trial stays separate from any company account." |
+| Learner | Signs up, confirms the email, and finishes the welcome screens. They don't need to add a connector or destination there: Claude does that by API. |
+| Learner | Makes an API key: their name (bottom left) → **API Key** → **Generate API key**. Fivetran shows a key and a secret once. |
+| Claude | `bin/f1 secret fivetran_api_key`, then `bin/f1 secret fivetran_api_secret`. Each opens a small Mac window; the learner copies the value from Fivetran and pastes it there. Say: "It goes straight into your Mac's Keychain. I never see it." |
+| Claude | `bin/f1 fivetran setup`: creates the destination `F1T_DEMO` pointing at their Snowflake, and Fivetran tests the connection. Show the setup test lines. |
+| Claude | `bin/f1 fivetran deploy`: uploads both connectors with the small configuration (four 2025 races and the 2023 Singapore press conferences). They start paused. |
+| Learner | Answers the predict question. |
+| Learner | Opens each connection (Claude gives the links from `bin/f1 fivetran status`) and clicks **Start initial sync**. That starts the trial's clock, which is why it's the learner's click. |
+| Claude | `bin/f1 fivetran status` every minute or so, until both show a last success (usually 2 to 5 minutes). Meanwhile, use "tell me more" material or the business leader question. |
+| Claude | `bin/f1 fivetran raw-winner`: the 2025 Singapore race winner, straight from the raw table. |
+| Claude | Asks: "Shall I switch both connectors to the whole 2025 season now? It loads in the background and can take a few hours; we need it from Lesson 4." On yes: `bin/f1 fivetran widen`, and the learner clicks **Sync Now** on each connection (or it starts within 6 hours by itself). |
+| Claude | `bin/f1 check 2` |
+
+## Predict
+
+Before the first sync: "Fivetran will copy the race results into Snowflake. When we ask Snowflake who won in
+Singapore, will we get a name?"
+
+(No: we get `driver_number`, exactly as the API sent it. Fivetran doesn't change the data; it copies it faithfully
+and keeps it fresh. Turning numbers into names, safely, is dbt's job in Lesson 3.)
+
+## Win
+
+Real F1 data in their own warehouse, loaded and kept fresh without code, and a row that shows each piece of data was
+stamped with when it arrived (`_fivetran_synced`).
+
+## Talking to a business leader
+
+"Fivetran keeps an up-to-date copy of every source in one place, automatically, so nobody spends their week writing
+and fixing pipelines."
+
+If they ask: "Couldn't our engineers just write scripts for this?"
+Answer: For one source, yes. But each script must handle changes in the source, retries, rate limits, outages (like
+OpenF1 refusing during live races), loading only what's new, and alerting, and then someone must keep it working.
+Fivetran does that for hundreds of sources, and the Connector SDK covers the rare ones, as we did here.
+
+## Check yourself
+
+1. "The race result in Snowflake still says car 81 or car 4, not a name. Did Fivetran do something wrong? Why or
+   why not?"
+   Good answers mention: no, it copies the source faithfully; the meaning is added later (modelling, Lesson 3).
+2. "Tomorrow Fivetran syncs again. Does it load the whole season from scratch? How can you tell when a row arrived?"
+   Good answers mention: no, only new or changed data, picking up where it stopped; the `_fivetran_synced` column.
+
+## Expected output
+
+`bin/f1 fivetran setup` ends with `destination status: CONNECTED` (or `connected`).
+
+`bin/f1 fivetran raw-winner` prints one raw row and then:
+
+    So the winner of the Singapore Grand Prix was... car <number>. Still a number, not a name.
+
+`bin/f1 check 2` shows green lines for the key, the destination, both first syncs, three tables with rows, and
+`_fivetran_synced`, then "Lesson 2 is complete."
+
+## Common errors
+
+- **"Fivetran didn't accept the API key".** The key or secret was pasted wrongly, or a new key was generated
+  afterwards (that cancels the old one). Generate a key and save both again.
+- **"this Fivetran account already has N connections".** The API key belongs to a company account, not a new trial.
+  Sign up again with a personal email.
+- **A setup test fails** in `bin/f1 fivetran setup`. Usually Lesson 1's script didn't finish. Run `bin/f1 check 1`
+  first; when it's green, run `bin/f1 fivetran setup` again.
+- **The openf1 sync fails with HTTP 401.** A live F1 session is on, and OpenF1 locks its free API until it ends. The
+  connector picks up where it stopped on the next sync; nothing to fix.
+- **A sync is still running after 15 minutes.** The first sync of the small configuration takes minutes, not hours.
+  Check the connection's log in Fivetran for an error and say what it shows.
+
+## Tell me more (Deep track)
+
+- The connectors live in `connectors/` in the tutorial folder: one Python file each. Fivetran runs them on its
+  servers on a schedule (every 6 hours here) and keeps their place (the *state*), so a failed sync resumes.
+- The connection name `f1t_openf1` becomes the schema `F1T_OPENF1` in Snowflake: one table per OpenF1 endpoint.
+- Fivetran adds `_fivetran_synced` (when the row arrived) and keeps deleted rows marked rather than losing them, so
+  you can always explain where a number came from.
+- The OpenF1 connector waits 2.1 seconds between calls and skips car telemetry; the documents connector obeys the FIA
+  site's robots.txt and waits 10 seconds between pages. Being a polite client is part of building connectors.
