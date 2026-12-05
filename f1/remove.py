@@ -6,6 +6,9 @@ Safety rules, enforced here and tested in tests/test_remove.py:
 - The tutorial folder itself is removed only if it has the `.f1-installed` marker (written by the installer, never
   present in the builder's repo) and is not inside a git checkout.
 - Without --yes nothing happens: the plan is printed so the tutor can confirm it with the learner.
+- This prefix's private keys in ~/.f1-tutorial go with a local removal even when the record says they already
+  existed (an earlier run made them): they only sign in the tutorial's own Snowflake users. They stay while
+  Snowflake objects are still recorded. ~/.f1-tutorial itself goes only if it is empty then.
 """
 from __future__ import annotations
 
@@ -94,6 +97,28 @@ def remove_item(item: dict, cfg: Config, keys_dir: Path = KEYS_DIR) -> None:
         raise F1Error(f"removing {kind} items is not built yet")
 
 
+def leftover_keys(cfg: Config, st: State, scope: str, keys_dir: Path = KEYS_DIR) -> list[Path]:
+    """This prefix's key files in ~/.f1-tutorial that the install record won't remove (it lists them as already
+    there, or not at all). Empty for a cloud-only removal, and for a local one that keeps Snowflake objects: they
+    still need these keys. (With scope "all", Snowflake is removed first in the same run, or the run stops.)"""
+    from .snowflake import key_paths
+    if scope == "cloud" or (scope == "local" and any(i["kind"] == "snowflake" for i in plan(st, "cloud"))):
+        return []
+    recorded = {i["id"] for i in plan(st, "local") if i["kind"] in ("file", "dir")}
+    return [p for p in key_paths(cfg, keys_dir).values()
+            if p.exists() and str(p) not in recorded and str(p.parent) not in recorded]
+
+
+def remove_keys(cfg: Config, paths: list[Path], keys_dir: Path = KEYS_DIR) -> None:
+    for p in paths:
+        safe_path(p, cfg, keys_dir).unlink(missing_ok=True)
+        ui.ok(f"removed private key: {p}")
+    d = keys_dir.expanduser()
+    if d.is_dir() and not any(d.iterdir()):
+        d.rmdir()
+        ui.ok(f"removed folder: {d}")
+
+
 def remove_snowflake(cfg: Config, st: State, items: list[dict], done: bool) -> bool:
     """Dropping Snowflake objects needs an admin, so the learner runs the teardown SQL in Snowsight. We only forget
     the records once the service user (dropped last) can no longer sign in, or the learner confirmed it ran."""
@@ -116,7 +141,7 @@ def remove_snowflake(cfg: Config, st: State, items: list[dict], done: bool) -> b
 
 
 def run(cfg: Config, st: State, scope: str, yes: bool, keep_cloud: bool = False,
-        snowflake_done: bool = False) -> int:
+        snowflake_done: bool = False, keys_dir: Path = KEYS_DIR) -> int:
     if scope == "local" and not keep_cloud:
         left = [i for i in plan(st, "cloud")]
         if left:
@@ -124,13 +149,19 @@ def run(cfg: Config, st: State, scope: str, yes: bool, keep_cloud: bool = False,
                    "or pass --keep-cloud to leave them")
             return 1
     items = plan(st, scope)
-    if not items:
+    keys = leftover_keys(cfg, st, scope, keys_dir)
+    if not items and not keys:
         ui.ok(f"nothing to remove ({scope})")
         return 0
     if not yes:
         print(f"This would remove, in this order ({scope}):")
-        for n, item in enumerate(items, 1):
-            ui.info(f"{n}. {describe(item)}")
+        lines = [describe(i) for i in items if i["kind"] != "kit_dir"]
+        lines += [f"private key: {p}" for p in keys]
+        if keys:
+            lines.append(f"folder: {keys_dir.expanduser()} (only if nothing else is left in it)")
+        lines += [describe(i) for i in items if i["kind"] == "kit_dir"]
+        for n, line in enumerate(lines, 1):
+            ui.info(f"{n}. {line}")
         if any(i["kind"] == "snowflake" for i in items):
             print("Snowflake objects are dropped by a teardown SQL that the learner runs in Snowsight (Run All).")
         print("Nothing removed yet. Run again with --yes after the learner agrees.")
@@ -141,9 +172,16 @@ def run(cfg: Config, st: State, scope: str, yes: bool, keep_cloud: bool = False,
             if item is sf_items[0] and not remove_snowflake(cfg, st, sf_items, snowflake_done):
                 return 1
             continue
-        remove_item(item, cfg)
+        if item["kind"] == "kit_dir":
+            continue
+        remove_item(item, cfg, keys_dir)
         ui.ok(f"removed {describe(item)}")
-        if item["kind"] != "kit_dir":
-            st.forget(item["kind"], item["id"])
-            st.save()
+        st.forget(item["kind"], item["id"])
+        st.save()
+    if keys:
+        remove_keys(cfg, keys, keys_dir)
+    for item in items:
+        if item["kind"] == "kit_dir":
+            remove_item(item, cfg, keys_dir)
+            ui.ok(f"removed {describe(item)}")
     return 0
