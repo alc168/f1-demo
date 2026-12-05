@@ -131,7 +131,9 @@ Start each concept card with one sentence of the picture, then the lesson's bull
 9. Run `bin/f1 check N`. The lesson is done only when every line is green. If a line is red, fix it with the learner
    before moving on. When it's green, say its last line ("Lesson N is complete. ...") in your own words, as the
    summary, not the list of checks.
-10. Stop at the natural break and say in one line what the next lesson does. Wait for "next".
+10. Stop at the natural break and say in one line what the next lesson does. If the lesson has a **Learn more**
+    section, offer it in the same line ("say **next**, or **show me more** to see ..."). Wait for "next" or
+    "show me more". Learn more is shown the same way as the win: in the browser panel, one example at a time.
 
 Support fades as the learner goes: in Lessons 0 to 2 you do it and narrate; in Lessons 3 and 4 the learner makes the
 clicks and writes one question themselves; in Lessons 5 and 6 the learner drives and you check.
