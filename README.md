@@ -62,6 +62,11 @@ You need:
   Fivetran or dbt login, use a personal one.
 
 Good to know before you start:
+- You choose how to build it: **together**, lesson by lesson, with each step explained as it happens; or **for
+  you**, where you answer a few questions and do the few person-only steps (sign-ups, two keys, one click in
+  Snowflake) in one sitting, Claude builds the rest, then explains what it built.
+- You can use new free trials or ones you already have; Claude checks existing ones first and suggests what, if
+  anything, to reuse or delete.
 - The Fivetran and dbt trials last 14 days, so do Lessons 2 and 3 within two weeks of each other.
 - Websites open in a browser panel next to the chat. Claude points at the buttons; you type your own details and
   passwords.

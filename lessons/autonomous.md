@@ -1,0 +1,84 @@
+# Build it for me, explain after
+
+The learner chose to let you build. Your job: ask everything up front, get the few person-only steps done in one
+sitting, build the rest on your own, then walk them through what was built. The lesson files still hold the detail
+(exact buttons, errors, what to say); this file only sets the order. Keep the safety rules in your instructions.
+
+## 1. Questions up front
+
+Ask one at a time, in plain words. Recommend an answer each time.
+
+1. **Trials.** For each of Snowflake, Fivetran and dbt: "A new free trial, or one you already have?" Say what that
+   means:
+
+   | | New trial | A trial they already have |
+   |---|---|---|
+   | Snowflake | 30 days, free credits | Must be their own trial, with the ACCOUNTADMIN role. The tutorial only adds things named `F1T_...` |
+   | Fivetran | 14 days | Uses its remaining days. Their other connections stay as they are. An account that looks like a company account is refused |
+   | dbt | 14 days, one project | A trial allows **one project**. If theirs has one, you check it and suggest reusing it or deleting it (step 2) |
+
+   A work email that already has a Fivetran or dbt login can't start a new trial: use a personal email, or `+f1`
+   before the `@`. Never use a company's account (theirs, a customer's, a shared team account).
+2. **How much data.** "The whole 2025 season (loads in the background over a few hours; best answers), or four races
+   (ready in minutes; enough to see it work)?" Recommend the whole season.
+3. **The local AI model.** Ask as Lesson 5 says (Ollama in their own Applications folder, the download sizes, removed
+   by "remove the F1 tutorial"). Without it, document search falls back to keywords and Lesson 5's check stays red.
+4. **The up-front OK.** "Two clicks normally wait for you: starting the two Fivetran syncs (that starts Fivetran's
+   trial clock) and saving the dbt files in dbt Studio (a commit). May I do those two for you?" On yes:
+   `bin/f1 consent`. On no: they make those two clicks during the sitting below.
+
+Then say the plan in at most five lines: what they'll do now, what you'll do after, and that they can leave once
+you say "that's everything I need from you".
+
+## 2. The sitting: only what a person must do
+
+Follow the order below. Name the website and tab first in every instruction, and give windows as numbered steps.
+For a trial they already have, they sign in instead of signing up.
+
+| Who | What |
+|---|---|
+| Claude | `bin/f1 peek` (Lesson 0's live look; no need to show it yet). |
+| Learner | **Snowflake:** signs up (or signs in), as in Lesson 1. Claude checks the trial banner and the ACCOUNTADMIN role, and looks for an earlier `F1T_DEMO`. |
+| Claude | `bin/f1 keys`, `bin/f1 snowflake setup-sql --copy`, pastes the script into a new SQL file in Snowsight. |
+| Learner | Clicks **▾** next to **Run**, then **Run All** (Lesson 1). |
+| Claude | `bin/f1 snowflake account <identifier>` from the result. |
+| Learner | **Fivetran:** signs up (or signs in) and makes an API key (Lesson 2). |
+| Learner + Claude | `bin/f1 secret fivetran_api_key` and `bin/f1 secret fivetran_api_secret`: the learner copies each value and pastes it into the small Mac window. |
+| Claude | `bin/f1 preflight fivetran`: say its lines in plain words. Then `bin/f1 fivetran setup` and `bin/f1 fivetran deploy` (four races first; it's quick and proves the path). |
+| Claude or learner | With the up-front OK: `bin/f1 fivetran start`. Without it: the learner clicks **Start initial sync** on both connections. |
+| Learner | **dbt:** signs up (or signs in), skips dbt's own setup screens. Claude runs `bin/f1 dbt host <address>`. The learner makes a personal access token (Lesson 3). |
+| Learner + Claude | `bin/f1 secret dbt_token`, as above. |
+| Claude | `bin/f1 preflight dbt`. If it lists a project already there, say its suggestion: **delete** a project that looks empty (the learner's click, in dbt) or **reuse** one in use (`--reuse-project`, Lesson 3's reuse steps). Or a new trial. Follow their choice. |
+| Claude | `bin/f1 dbt setup` (or `--reuse-project`). In Studio: puts in the two files (Lesson 3). With the up-front OK, Claude clicks **Initialize dbt project** if Studio shows it, and **Commit and sync** (message `F1 tutorial`). Without it, the learner does, with numbered steps. Look at the screen again before every click. |
+| Claude | If they said yes to the local model: `bin/f1 ollama all`. If the Mac asks to allow or open Ollama, the learner clicks **Allow** / **Open**. |
+| Claude | Say: "That's everything I need from you. I'll build the rest now. You can watch, or come back later and say **Start the F1 tutorial**." |
+
+## 3. Build on your own
+
+No questions to the learner here unless something fails. Report progress in one line per stage.
+
+1. `bin/f1 fivetran status` every minute or so until both connections show a last success.
+2. `bin/f1 check 0`, `bin/f1 check 1`, `bin/f1 check 2`. Fix any red line (the lesson's "Common errors").
+3. If they chose the whole season: `bin/f1 fivetran widen`, then `bin/f1 fivetran start` with the up-front OK
+   (otherwise ask them to click **Sync now** on both connections when they're back).
+4. `bin/f1 dbt run --wait 15`, then `bin/f1 check 3`.
+5. With the local model: `bin/f1 embed`, then `bin/f1 check 5`.
+6. `bin/f1 mcp add claude` (the folders for the explain-after tour).
+7. Whole season: it keeps loading. Say so, and when it's done (`bin/f1 status`, or when they come back): run
+   `bin/f1 dbt run --wait 15` and `bin/f1 embed` again, then start the tour.
+
+## 4. Explain after
+
+Walk through the six stages in order, one lesson at a time, on the Express track. For each lesson:
+
+1. `bin/f1 map N` and one line: what this stage does.
+2. The concept card, at most three bullets, starting with the library picture.
+3. **The win, already built:** show it (for example `bin/f1 fivetran raw-winner`, `bin/f1 dbt winner`,
+   `bin/f1 dbt context`, `bin/f1 search ...`), and say what you did to get there in two lines.
+4. The "talking to a business leader" line.
+5. The first check question; save the answer with `bin/f1 answer N q1 "..."`.
+6. Wait for "next".
+
+Lessons 4 and 6 need the learner: in Lesson 4 they write their own question here and ask it again in the
+`analyst-no-context` folder; in Lesson 6 they ask the second agent and do the teach-back. Run those steps as the
+lessons say, then `bin/f1 check 4` and `bin/f1 check 6`. Finish with Lesson 6's demo script.

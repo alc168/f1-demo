@@ -206,3 +206,29 @@ def test_macro_grants_the_analyst_the_f1_schema():
     from pathlib import Path
     sql = (Path(__file__).parents[1] / "dbt/macros/publish_agents_schema.sql").read_text()
     assert "grant usage on schema {{ target.database }}.{{ target.schema }} to role" in sql
+
+
+def test_preflight_dbt_suggests_delete_for_empty_and_reuse_for_used(cfg, tmp_path, dbt):
+    from f1 import preflight
+    st = State(tmp_path / "state.json")
+    dbt.answers[("GET", "/api/v3/accounts/7/projects/")] = [{"id": 1, "name": "Analytics"}]
+    lines = preflight.dbt_account(cfg, st)
+    assert "DELETE it" in lines[-2] and "Analytics" in lines[-2]
+    dbt.answers[("GET", "/api/v3/accounts/7/projects/1/environments/")] = [{"id": 3}]
+    lines = preflight.dbt_account(cfg, st)
+    assert "REUSE it" in lines[-2]
+    assert not [c for c in dbt.calls if c[0] != "GET"]                          # read-only
+    st.record("dbt", "project:1", existed=True, type="dbt_project", name="Analytics", reused=True)
+    assert "already reusing Analytics" in preflight.dbt_account(cfg, st)[-1]
+
+
+def test_consent_only_in_autonomous_mode(cfg, tmp_path):
+    from argparse import Namespace
+    from f1 import cli
+    st = State(tmp_path / "state.json")
+    with pytest.raises(F1Error, match="autonomous"):
+        cli.cmd_consent(cfg, st, Namespace())
+    cli.cmd_mode(cfg, st, Namespace(mode="autonomous"))
+    cli.cmd_consent(cfg, st, Namespace())
+    st = State(tmp_path / "state.json")
+    assert st.data["mode"] == "autonomous" and "Fivetran" in st.fact("autonomous_consent")["covers"]

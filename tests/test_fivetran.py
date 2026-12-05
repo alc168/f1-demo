@@ -95,3 +95,32 @@ def test_combined_deploy_key_is_split():
     assert fivetran.split_combined(combined) == ("abcDEF123", "secretXYZ789")
     assert fivetran.split_combined("abcDEF1234567890") is None          # a plain key
     assert fivetran.split_combined(None) is None
+
+
+def test_start_needs_the_learners_up_front_agreement(cfg, api, tmp_path):
+    st = State(tmp_path / "state.json")
+    st.record("fivetran", "connection:c1", existed=False, type="connection", name="f1t_openf1")
+    with pytest.raises(F1Error, match="learner's click"):
+        fivetran.start(cfg, st)
+    assert api.calls == []
+    st.set_fact("autonomous_consent", {"at": "now"})
+    api.answers[("GET", "/connections/c1")] = {"id": "c1", "paused": True, "status": {"sync_state": "paused"}}
+    assert fivetran.start(cfg, st) == ["f1t_openf1: started"]
+    assert ("PATCH", "/connections/c1") in api.calls and ("POST", "/connections/c1/sync") in api.calls
+
+
+def test_preflight_fivetran_says_nothing_to_delete(cfg, api, tmp_path):
+    from f1 import preflight
+    api.answers[("GET", "/account/info")] = {"account_name": "mine"}
+    api.item_lists["/connections"] = [{"schema": "salesforce"}]
+    lines = preflight.fivetran_account(cfg, State(tmp_path / "state.json"))
+    assert lines[0].startswith("Fivetran account: mine") and "nothing needs deleting" in lines[1]
+
+
+def test_start_skips_a_connection_already_syncing(cfg, api, tmp_path):
+    st = State(tmp_path / "state.json")
+    st.record("fivetran", "connection:c1", existed=False, type="connection", name="f1t_openf1")
+    st.set_fact("autonomous_consent", {"at": "now"})
+    api.answers[("GET", "/connections/c1")] = {"id": "c1", "paused": False, "status": {"sync_state": "syncing"}}
+    assert fivetran.start(cfg, st) == ["f1t_openf1: already syncing"]
+    assert ("POST", "/connections/c1/sync") not in api.calls

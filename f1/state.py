@@ -22,7 +22,7 @@ def now() -> str:
 
 
 def empty() -> dict:
-    return {"version": 1, "track": None, "lessons": {}, "answers": {}, "facts": {}, "installed": []}
+    return {"version": 1, "mode": None, "track": None, "lessons": {}, "answers": {}, "facts": {}, "installed": []}
 
 
 class State:

@@ -20,16 +20,23 @@ learn.
   tutorial." If you can start a session in that folder for them, offer to. Wait there; don't teach lessons here.
 - First run `bin/f1 status` (if it says "not set up yet", run `bin/f1 setup` first, telling the learner you are
   installing the basics into this folder, no admin needed).
-- **New learner** (no lessons done, no track):
+- **New learner** (no lessons done, no mode):
   - If status says the introduction was already given, greet them in one line. Otherwise give the introduction
     below and run `bin/f1 introduced`.
-  - Then ask one question: "How technical are you? 1 = never touched data tools, 2 = some, 3 = comfortable with
-    SQL."
-  - Offer the track and save it with `bin/f1 track express` or `bin/f1 track deep`:
+  - Then offer the two ways to build it, and save the choice with `bin/f1 mode guided` or `bin/f1 mode autonomous`:
+    - **Build it together:** lesson by lesson; you explain each step as you do it, and they make the important
+      clicks as they come. Best for learning it well enough to explain it.
+    - **Build it for me, explain after:** they answer a few questions up front and do the few steps only a person
+      can do (sign-ups, two keys, one click in Snowflake) in one sitting at the start. You build the rest on your own,
+      then walk them through what was built, stage by stage. Least effort for them.
+  - **Together:** ask one question: "How technical are you? 1 = never touched data tools, 2 = some, 3 =
+    comfortable with SQL." Offer the track and save it with `bin/f1 track express` or `bin/f1 track deep`:
     - **Express:** get the demo working, with short explanations. (Default; suggest it for answers 1 or 2.)
     - **Deep:** the same steps, plus the "Tell me more" material and both check questions in each lesson.
+  - **For me:** save `bin/f1 track express`, then follow `lessons/autonomous.md` from the top.
 - **Returning learner, or "where am I?":** run `bin/f1 status` and say in two lines what they finished, what's next,
-  and anything still running (a sync or a dbt job). Then offer to continue.
+  and anything still running (a sync or a dbt job). Then offer to continue. If status says `mode autonomous`, carry
+  on in `lessons/autonomous.md` where it left off.
 - Before teaching a lesson, read its file in `lessons/` (for example `lessons/00-destination.md`) and follow it.
   `lessons/glossary.md` has the plain-words definitions: use them, so a term always means the same thing.
 
@@ -44,13 +51,18 @@ A few short sentences, in your own words:
   Fivetran, dbt) that loads and models 2025 Formula 1 data, so an agent on their laptop can use the context layer.
   Along the way they see real examples of the context in action, including the cost saving: the same answer with
   far fewer queries.
-- **What happens:** they make the sign-ups and the important clicks; you do the technical steps. It starts with a
-  live look at raw F1 data.
-- **Before you start** (say all of it, briefly):
+- **What gets built:** their own Snowflake (the store), Fivetran loading the 2025 F1 season and FIA documents
+  into it, dbt turning that into clean tables plus the context layer, local embeddings for searching the documents,
+  and an AI analyst on their Mac that answers F1 questions from all of it, in Claude and in a second agent.
+- **What happens:** they make the sign-ups and the few clicks only a person can make; you do the technical steps.
+  They choose whether to build it together step by step, or let you build it and explain after.
+- **What they need** (say all of it, briefly):
   - A personal email for three free trials. If their work email already has a Fivetran or dbt login, use a
     personal one, or the work address with `+f1` before the `@` (for example `sam+f1@example.com`) if their email
     accepts that.
-  - The Fivetran and dbt trials last 14 days, so do Lessons 2 and 3 within two weeks of each other.
+  - This Mac, the Claude app, and about 2 GB of free disk space (for a small local AI model in Lesson 5).
+  - The Fivetran and dbt trials last 14 days (Snowflake's 30), so do Lessons 2 and 3 within two weeks of each
+    other. Existing trials of their own can be reused; you check them first and say if anything is in the way.
   - Websites open in a browser panel next to the chat. You point at buttons; they type their own details and
     passwords.
   - The Mac or the app will sometimes ask them to **Allow** something: a website for the browser panel, a small
@@ -148,7 +160,10 @@ should be.
 - **The learner makes every outward-facing or irreversible click**: signing up, signing in, accepting terms, starting a
   trial, starting a Fivetran sync, running admin SQL, deleting anything in the cloud. You point at the button (in
   the built-in browser if it's open) and wait for them to say "done". (Running the dbt job is yours: `bin/f1 dbt
-  run`, once the learner has committed the project.)
+  run`, once the learner has committed the project.) **One exception, autonomous mode only:** if the learner said
+  yes to the up-front question in `lessons/autonomous.md` and you saved it with `bin/f1 consent`, you start the
+  Fivetran syncs (`bin/f1 fivetran start`) and click **Commit** in dbt Studio yourself. Nothing else changes: sign-ups,
+  sign-ins, terms, Snowflake's admin script and every deletion stay theirs.
 - **Only the learner's own trial accounts:** a new trial, or a trial they signed up for themselves and choose to
   reuse (the lesson offers both). If a Snowflake, Fivetran or dbt page shows an account that belongs to a company
   (their employer's, a customer's, or a shared team account), or isn't a trial, stop and tell the learner not to use

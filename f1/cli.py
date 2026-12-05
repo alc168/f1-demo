@@ -8,7 +8,7 @@ import sys
 
 from . import config, doctor, openf1, remove, secrets, ui
 from .errors import F1Error
-from .state import State
+from .state import State, now
 
 
 def lesson_files(cfg: config.Config) -> list[str]:
@@ -21,7 +21,8 @@ def cmd_status(cfg, st, a) -> int:
     nxt = progress.next_lesson(st)
     if st.fact("introduced") and not done:
         print("The introduction was already given (in the install chat): don't repeat it.")
-    print(f"{len(done)} of {len(progress.TITLES)} lessons done · track {st.data['track'] or 'not chosen'} · "
+    print(f"{len(done)} of {len(progress.TITLES)} lessons done · mode {st.data.get('mode') or 'not chosen'} · "
+          f"track {st.data['track'] or 'not chosen'} · "
           f"prefix {cfg.prefix}")
     for n, title in progress.TITLES.items():
         (ui.ok if n in done else ui.info)(f"Lesson {n}: {title}")
@@ -83,6 +84,38 @@ def cmd_peek(cfg, st, a) -> int:
           f"weather readings.")
     st.set_fact("openf1_peek", {**s, "source": source})
     st.save()
+    return 0
+
+
+def cmd_mode(cfg, st, a) -> int:
+    st.data["mode"] = a.mode
+    st.save()
+    ui.ok(f"mode: {a.mode}" + (" (build first, explain after: lessons/autonomous.md)" if a.mode == "autonomous"
+                               else " (step by step: lessons 0 to 6)"))
+    return 0
+
+
+def cmd_consent(cfg, st, a) -> int:
+    if st.data.get("mode") != "autonomous":
+        raise F1Error("the up-front agreement is only for autonomous mode; run bin/f1 mode autonomous first")
+    st.set_fact("autonomous_consent", {"at": now(),
+                                       "covers": "start the Fivetran syncs; commit in dbt Studio"})
+    st.save()
+    ui.ok("saved: the learner agreed that Claude starts the Fivetran syncs and commits in dbt Studio")
+    return 0
+
+
+def cmd_preflight(cfg, st, a) -> int:
+    from . import preflight
+    for line in {"fivetran": preflight.fivetran_account, "dbt": preflight.dbt_account}[a.service](cfg, st):
+        print(line)
+    return 0
+
+
+def cmd_ft_start(cfg, st, a) -> int:
+    from . import fivetran
+    for line in fivetran.start(cfg, st):
+        ui.ok(line)
     return 0
 
 
@@ -197,7 +230,6 @@ def cmd_ft_widen(cfg, st, a) -> int:
     print("Switching both connectors to the whole 2025 season (the next syncs take longer)...")
     for line in fivetran.deploy(cfg, st, "full"):
         ui.ok(line)
-    from .state import now
     st.set_fact("fivetran_widened_at", now())
     st.save()
     print("Data already loaded stays; the next sync adds the rest. Syncs run every 6 hours, or start one now in "
@@ -456,6 +488,14 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("lesson", type=int)
     c.set_defaults(fn=cmd_check)
     sub.add_parser("peek", help="Lesson 0: ask OpenF1 a live question").set_defaults(fn=cmd_peek)
+    m = sub.add_parser("mode", help="guided (step by step) or autonomous (build first, explain after)")
+    m.add_argument("mode", choices=["guided", "autonomous"])
+    m.set_defaults(fn=cmd_mode)
+    sub.add_parser("consent", help="autonomous mode: the learner agreed Claude starts the syncs and commits in dbt "
+                   "Studio").set_defaults(fn=cmd_consent)
+    pf = sub.add_parser("preflight", help="look at an existing account and say what to reuse or delete")
+    pf.add_argument("service", choices=["fivetran", "dbt"])
+    pf.set_defaults(fn=cmd_preflight)
     t = sub.add_parser("track", help="express or deep")
     t.add_argument("track", choices=["express", "deep"])
     t.set_defaults(fn=cmd_track)
@@ -494,6 +534,7 @@ def parser() -> argparse.ArgumentParser:
     fd.set_defaults(fn=cmd_ft_deploy)
     ft.add_parser("widen", help="switch both connectors to the whole season").set_defaults(fn=cmd_ft_widen)
     ft.add_parser("status", help="sync status of both connections").set_defaults(fn=cmd_ft_status)
+    ft.add_parser("start", help="autonomous mode only: start a sync of both connections now").set_defaults(fn=cmd_ft_start)
     rw = ft.add_parser("raw-winner", help="the race winner, straight from the raw tables")
     rw.add_argument("country", nargs="?", default="Singapore")
     rw.set_defaults(fn=cmd_ft_raw_winner)

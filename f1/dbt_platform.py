@@ -192,7 +192,7 @@ def setup(cfg: Config, st: State, reuse: bool = False, progress=print) -> list[s
     reuse=False: a new project of our own (managed repo, Development and Production environments, job).
     reuse=True:  the account's existing project, left as it is. We only add a connection, one deployment
                  environment that reads the branch `f1-tutorial`, and a job. That branch holds only the tutorial's
-                 two files (the learner's own files are removed on that branch only), so nothing can collide.
+                 own dbt_project.yml, which skips the project's own models and macros, so nothing can collide.
     """
     api = Api(cfg, st)
     acct = api.account_id(st)

@@ -187,6 +187,30 @@ def deploy(cfg: Config, st: State, size: str = "small", which: tuple[str, ...] =
     return lines
 
 
+def start(cfg: Config, st: State) -> list[str]:
+    """Start a sync of each tutorial connection (the first one, or the next one after widen). Only in autonomous mode, after the learner agreed up
+    front (bin/f1 consent): otherwise starting a sync is the learner's click, because it starts the trial clock."""
+    if not st.fact("autonomous_consent"):
+        raise F1Error("starting the syncs is the learner's click: they open each connection and click Start "
+                      "initial sync (in autonomous mode, after they agree up front, Claude may: bin/f1 consent)")
+    api = Api(cfg)
+    lines = []
+    for item in recorded(st, "connection"):
+        cid = item["id"].split(":", 1)[1]
+        c = api.call("GET", f"/connections/{cid}", ok404=True)
+        if c is None:
+            lines.append(f"{item['name']}: not found")
+            continue
+        if c.get("paused"):
+            api.call("PATCH", f"/connections/{cid}", json={"paused": False})
+        if c.get("status", {}).get("sync_state") == "syncing":
+            lines.append(f"{item['name']}: already syncing")
+            continue
+        api.call("POST", f"/connections/{cid}/sync", json={})     # first sync, or the next one after widen
+        lines.append(f"{item['name']}: started")
+    return lines
+
+
 def status(cfg: Config, st: State) -> list[tuple[str, dict]]:
     api = Api(cfg)
     out = []
