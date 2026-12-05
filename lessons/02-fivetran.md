@@ -117,9 +117,10 @@ one: "another one, or **next**?"
 
        select full_name, count(*) as rows_in_raw from F1T_DEMO.F1T_OPENF1.DRIVERS group by full_name order by full_name limit 5;
 
-   Count drivers from this and you count every one several times. dbt's `F1.DRIVERS` has one row per driver:
+   Count drivers from this and you count every one several times. The same query on dbt's `F1.DRIVERS` gives one
+   row per driver:
 
-       select count(*) as drivers from F1T_DEMO.F1.DRIVERS;
+       select full_name, count(*) as rows_after_dbt from F1T_DEMO.F1.DRIVERS group by full_name order by full_name limit 5;
 
 2. **Numbers stored as text.** The gap to the race leader is usually seconds, but thousands of readings say
    `+1 LAP` instead, so the whole column arrives as text, which can't be added up or averaged:
