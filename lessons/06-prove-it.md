@@ -8,8 +8,8 @@ Support fades here: the learner drives, the tutor checks.
 
 ## Concept card
 
-Picture: a second researcher, trained somewhere else, walks into the same library with the same catalogue. If both
-come back with the same numbers, the catalogue is doing its job.
+Picture: a second analyst, trained somewhere else, sits down at the same pit wall with the same briefing notes. If
+both come back with the same numbers, the notes are doing their job.
 
 - The context layer belongs to **the data team, not to one AI vendor**. Any agent that speaks MCP can use it.
 - Same tools + same context = **the same numbers**, whichever model asks. That is what makes answers trustworthy
@@ -29,7 +29,7 @@ come back with the same numbers, the catalogue is doing its job.
 | Learner | Asks them in the second agent, allows the tools if asked, and comes back with what it said (a summary in their words is enough). |
 | Tutor | Compares with the card's expected numbers, line by line. If one differs, ask the learner to ask the second agent to show its SQL, and look for the reason together. |
 | Tutor | Saves the result: `bin/f1 answer 6 second "<agent>: <what matched, what didn't>"`. |
-| Learner | **Teach-back:** explains the six stages in their own words, one or two sentences each, using the library picture if it helps: Snowflake, Fivetran, dbt, the agent and MCP, embeddings, and why a second agent matters. Run `bin/f1 map 6` first as a prompt. The tutor points out gaps kindly, one at a time. |
+| Learner | **Teach-back:** explains the six stages in their own words, one or two sentences each, using the F1 team picture if it helps: Snowflake, Fivetran, dbt, the agent and MCP, embeddings, and why a second agent matters. Run `bin/f1 map 6` first as a prompt. The tutor points out gaps kindly, one at a time. |
 | Tutor | Saves it: `bin/f1 answer 6 teachback "<their summary>"`. |
 | Tutor | Shows the demo script below and offers to rehearse it once with the learner. |
 | Tutor | `bin/f1 check 6` |
@@ -48,7 +48,7 @@ Two vendors' agents, one context layer, the same numbers. And the learner can ex
 **Show it:** the two answers side by side, then the AI user's query history in the **Snowflake** tab (as in Lesson
 4): both agents' SQL ran on the same tables in the same warehouse, under the same read-only user.
 
-## Talking to a business leader
+## Talking to the team principal
 
 "Swap the AI model any time: the context is yours, so the answers stay consistent."
 
@@ -66,8 +66,8 @@ cheapest this year without changing your answers.
 
 ## The 5-minute demo script
 
-1. **(30 s) The question.** "Every business wants to ask its data questions in plain English. The hard part isn't the
-   AI, it's the context." Show one raw table (Lesson 2's raw winner: a car number, not a name).
+1. **(30 s) The question.** "Every team wants to ask its data questions in plain English. The hard part isn't the
+   AI, it's the context." Show one raw table (Lesson 2's raw winner: a car number, not a driver or a team).
 2. **(1 min) The pipeline.** Fivetran loads it into Snowflake, untouched and fresh. dbt makes it trustworthy and writes
    the context. Show `bin/f1 dbt context`: one join rule in plain words.
 3. **(1.5 min) The agent.** In a chat opened in the `f1-tutorial` folder, ask the gainers question. Point at the SQL it shows and the

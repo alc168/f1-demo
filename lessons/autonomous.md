@@ -72,12 +72,12 @@ No questions to the learner here unless something fails. Report progress in one 
 Walk through the six stages in order, one lesson at a time, on the Express track. For each lesson:
 
 1. `bin/f1 map N` and one line: what this stage does.
-2. The concept card, at most three bullets, starting with the library picture.
+2. The concept card, at most three bullets, starting with the F1 team picture.
 3. **The win, already built: show it, then ask about it.** Show it where it lives, in the browser panel, as the
    lesson's **Show it** line says (`AGENTS.md`, step 6), and point at the value that matters. Say what you did to
    get there in two lines. The `bin/f1` win commands (`bin/f1 fivetran raw-winner`, `bin/f1 dbt winner`,
    `bin/f1 dbt context`, `bin/f1 search ...`) tell you which value to look for.
-4. The "talking to a business leader" line.
+4. The "talking to the team principal" line.
 5. The first check question, about what is on screen; save the answer with `bin/f1 answer N q1 "..."`.
 6. Offer the lesson's **Learn more** section, if it has one (`AGENTS.md`, step 10). Wait for "next" or
    "show me more".

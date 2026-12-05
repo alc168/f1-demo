@@ -5,8 +5,8 @@ learner writes their own question, then asks it again with the context hidden an
 
 ## Concept card
 
-Picture: the AI agent is a researcher with a read-only library card. With the catalogue, it goes straight to the
-right shelves; without it, it wanders the aisles opening books.
+Picture: the AI agent is the analyst on the pit wall, with a read-only pass. With the briefing notes, it goes
+straight to the right screens; without them, it opens every screen and works out what each one means.
 
 - An **AI agent** answers by using tools, step by step, not from memory. Ours has three: read the context, run a
   read-only SQL query, and search documents.
@@ -57,12 +57,12 @@ with and without context, side by side.
 after the account part (for example `https://app.snowflake.com/<org>/<account>/`). Point at the queries each chat
 ran: fewer, and simpler, with the context. Every query the AI runs is on record there.
 
-## Talking to a business leader
+## Talking to the team principal
 
 "Context doesn't just make AI correct, it makes it efficient and repeatable: fewer queries, lower cost, and the same
 answer every time."
 
-If they ask: "Is it safe to let an AI query our warehouse?"
+If they ask: "Is it safe to let an AI query our data?"
 Answer: It signs in as its own user with a read-only role, so the warehouse itself refuses anything else, and every
 query is logged. It sees only what that role is granted. And because it reads the warehouse directly, there's no
 extra copy of the data to secure.
