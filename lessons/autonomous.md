@@ -62,8 +62,8 @@ No questions to the learner here unless something fails. Report progress in one 
 3. If they chose the whole season: `bin/f1 fivetran widen`, then `bin/f1 fivetran start` with the up-front OK
    (otherwise ask them to click **Sync now** on both connections when they're back).
 4. `bin/f1 dbt run --wait 15`, then `bin/f1 check 3`.
-5. With the local model: `bin/f1 embed`, then `bin/f1 check 5`.
-6. `bin/f1 mcp add claude` (the folders for the explain-after tour).
+5. With the local model: `bin/f1 embed` (embeds the ~389 initial passages in under a minute so you can verify right away; after full-season documents finish syncing, re-running `bin/f1 embed` for ~18,000 passages can run in the background while the learner starts `explore.md` or Lesson 4), then `bin/f1 check 5`.
+6. `bin/f1 mcp add analysts` (the folders for the explain-after tour).
 7. Whole season: it keeps loading. Say so, and when it's done (`bin/f1 status`, or when they come back): run
    `bin/f1 dbt run --wait 15` and `bin/f1 embed` again, then start the tour. While it loads, offer
    `lessons/explore.md`: a look around what was built in each account.

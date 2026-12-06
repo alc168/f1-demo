@@ -320,6 +320,10 @@ def cmd_dbt_status(cfg, st, a) -> int:
         return 1
     line = f"dbt job: {run.get('status_humanized')} ({run.get('duration_humanized', '')})"
     if run.get("is_success"):
+        empty = dbt_platform.empty_run_reason(cfg, st, run.get("id"))
+        if empty:
+            ui.bad(line, empty)
+            return 1
         ui.ok(line)
         return 0
     if run.get("is_complete"):
@@ -362,11 +366,11 @@ def cmd_dbt_winner(cfg, st, a) -> int:
 
 def cmd_mcp_add(cfg, st, a) -> int:
     from . import mcp_setup
-    if a.client == "claude":
+    if a.client in ("claude", "analysts"):
         for line in mcp_setup.add_claude(cfg, st):
             ui.ok(line)
-        print("This chat already has the tools. For the experiment, open a new Code session in the "
-              "analyst-no-context folder; for Lesson 6, the analyst folder is a second agent.")
+        print("This chat already has the tools. For the experiment, open a new Claude Code session or Antigravity "
+              "workspace in the analyst-no-context folder; for Lesson 6, the analyst folder is a second agent.")
     else:
         ui.ok(mcp_setup.add_codex(cfg, st))
         print("Restart Codex (or open a new Codex session) to pick up the tools.")
@@ -565,10 +569,10 @@ def parser() -> argparse.ArgumentParser:
     dw = dbt.add_parser("winner", help="the race winner from dbt's tables, with a name")
     dw.add_argument("race", nargs="?", default="Singapore")
     dw.set_defaults(fn=cmd_dbt_winner)
-    m = sub.add_parser("mcp", help="Lesson 4/6: give Claude Code or Codex the analyst's tools").add_subparsers(
+    m = sub.add_parser("mcp", help="Lesson 4/6: give Claude Code, Antigravity, or Codex the analyst's tools").add_subparsers(
         dest="mcp", required=True)
     ma = m.add_parser("add")
-    ma.add_argument("client", choices=["claude", "codex"])
+    ma.add_argument("client", choices=["analysts", "claude", "codex"])
     ma.set_defaults(fn=cmd_mcp_add)
     ex = sub.add_parser("experiment", help="Lesson 4: tool calls with and without the context")
     ex.add_argument("--hours", type=float, default=12)

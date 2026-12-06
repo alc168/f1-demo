@@ -177,7 +177,8 @@ because lessons run without a permission prompt for each step only in that folde
   install folder>`. Choose **Opus 5.5** with effort **High** (or Sonnet 5.5 at High to use less of your plan). Then
   type: **Start the F1 tutorial**."
 - **Codex or Antigravity:** "Open the folder `<full path of the install folder>` as a new project (in Antigravity, a
-  new workspace), and trust it if the app asks. Start a new chat there and type: **Start the F1 tutorial**."
+  new workspace), and trust it if the app asks. In Antigravity, add `bin/f1` to your command allow list in settings to
+  avoid an approval prompt on each step. Start a new chat there and type: **Start the F1 tutorial**."
 
 If you can start a session in that folder for them, offer to, and in the Claude app start it on that model and
 effort where the app lets you. If they'd rather stay here, read `AGENTS.md` in the install folder and act as the

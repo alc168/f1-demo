@@ -30,7 +30,7 @@ and how the data fits together.
 | Learner | Signs up and confirms the email. If dbt offers to set up a project or connect a warehouse, they click **Skip** (or close it): the tutor creates the project. |
 | Tutor | Reads the address in the browser's address bar (for example `https://ab123.us1.dbt.com/...`; it isn't secret) and runs `bin/f1 dbt host <that address>`. |
 | Learner | Makes a token. Say: "Click the **gear** or **your name** (top or bottom left), then **Account settings**, then **API tokens** → **Personal tokens**, then **Create personal access token**. Any name is fine." dbt shows the token once. |
-| Tutor | `bin/f1 secret dbt_token`. Say: "Click the **copy** icon next to the token. In the small Mac window, click in the box, press **Cmd+V**, then **Save**. I never see it." |
+| Tutor | `bin/f1 secret dbt_token`. Say: "Click the **copy** icon next to the token. In the small Mac window (check behind your browser if you don't see it), click in the box, press **Cmd+V**, then **Save**. I never see it." |
 | Tutor | `bin/f1 dbt setup`: creates the project `F1T F1 analyst`, the Snowflake connection (as the service user, with its key read from your Mac and never shown), a dbt-managed git repository, two environments and a job. It first checks the trial has no other project; if it has one, see Common errors. Say one line per object, in plain words. |
 | Tutor | **If setup says the account already has a project** (a trial allows one), stop and offer the three options below in plain words, then follow the learner's choice. |
 | Learner | Opens the **studio** link that setup printed (the tutor clicks it in the browser if it can). If Studio shows **Initialize dbt project**, the learner clicks it. |

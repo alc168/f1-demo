@@ -399,6 +399,24 @@ def trigger(cfg: Config, st: State) -> str:
     return f"started the dbt job (run {run.get('id')})"
 
 
+def empty_run_reason(cfg: Config, st: State, run_id: int | None) -> str | None:
+    """Return a clear message if a 'successful' dbt run actually built 0 models (unmerged Studio branch)."""
+    if not run_id:
+        return None
+    try:
+        api = Api(cfg, st)
+        acct = api.account_id(st)
+        detail = api.call("GET", f"/api/v2/accounts/{acct}/runs/{run_id}/",
+                          params={"include_related": '["run_steps"]'}) or {}
+    except F1Error:
+        return None
+    logs = "\n".join((s.get("logs") or "") for s in detail.get("run_steps") or [])
+    if "No packages were found in packages.yml" in logs or "Nothing to do." in logs:
+        return ("dbt ran 0 models (packages.yml wasn't on the branch the job reads). "
+                "In Studio, commit on branch f1 and click Merge this branch to main, then run again.")
+    return None
+
+
 def wait(cfg: Config, st: State, minutes: float = 15, progress=print) -> dict | None:
     """Wait for the latest run of the job to finish (the learner starts it)."""
     end, last = time.time() + minutes * 60, None

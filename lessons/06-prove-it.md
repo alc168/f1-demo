@@ -24,7 +24,7 @@ both come back with the same numbers, the notes are doing their job.
 |---|---|
 | Tutor | Asks: "Do you have Codex (from OpenAI) on this Mac and signed in? If not, we'll use a fresh Claude chat on a different model as the second agent: same point, nothing to install." |
 | Tutor | **With Codex:** `bin/f1 mcp add codex` (adds the analyst's tools to Codex's settings in one marked block, removed later). Say: "Quit and reopen Codex, then start a new chat." |
-| Tutor | **Without Codex:** `bin/f1 mcp add claude` if the `analyst` folder isn't there yet. Say: "In the Claude app, start a new session in the Code tab, choose the folder `<full path>/analyst`, and pick a **different model** from the model menu (for example a smaller, faster one)." |
+| Tutor | **Without Codex:** `bin/f1 mcp add analysts` (or `claude`) if the `analyst` folder isn't there yet. Say: "In Claude Code, start a new session in the Code tab and choose `<full path>/analyst` (or in Antigravity, open `<full path>/analyst` as a new workspace), and pick a **different model** from the model menu (for example a smaller, faster one)." |
 | Tutor | Shows the questions from `lessons/answer-card.md` one at a time, each as one line the learner can copy. |
 | Learner | Asks them in the second agent, allows the tools if asked, and comes back with what it said (a summary in their words is enough). |
 | Tutor | Compares with the card's expected numbers, line by line. If one differs, ask the learner to ask the second agent to show its SQL, and look for the reason together. |
