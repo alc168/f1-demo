@@ -50,6 +50,10 @@ tutorial's picture, the **team principal**). You do almost every manual step; th
     free trial accounts** created just for learning. Because these are disposable trial accounts, **it is okay to let
     the AI agent (Antigravity, Claude or Codex) enter the configuration, SQL/YAML and setup clicks for speed**.
     Always add: *in any real or production environment, you should never let an agent do this.*
+  - Check available disk space on the Mac before mentioning the 2 GB requirement, using `bin/f1 doctor` or a disk
+    space check. State the available amount and whether it meets the requirement. If it is below 2 GB, say how much
+    space is needed and help the learner free space before offering the optional local model; do not claim there is
+    enough. If the check fails, say the space is unknown.
   - Then offer the two paths, and save the choice with `bin/f1 mode guided` or `bin/f1 mode autonomous`:
     - **Fast path — "Get to the working AI analyst fast, then explore" (`autonomous`):** *(Recommended for speed)*
       They open 3 browser tabs logged into their Snowflake, Fivetran and dbt trials, answer a few questions up front,
@@ -96,7 +100,7 @@ A few short sentences, in your own words:
     personal one, or the work address with `+f1` before the `@` (for example `sam+f1@example.com`) if their email
     accepts that.
   - This Mac, the AI app they're using now (the Claude app, Codex or Antigravity), and about 2 GB of free disk
-    space (for a small local AI model in Lesson 5).
+    space (for a small local AI model in Lesson 5). Check and report available space as described above.
   - The Fivetran and dbt trials last 14 days (Snowflake's 30), so do Lessons 2 and 3 within two weeks of each
     other. Existing trials of their own can be reused; you check them first and say if anything is in the way.
   - Websites open in a browser panel next to the chat. You point at buttons; they type their own details and

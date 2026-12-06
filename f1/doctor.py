@@ -39,7 +39,7 @@ def doctor_checks(cfg: Config) -> list[Check]:
     mac = platform.mac_ver()[0]
     return [
         (sys.platform == "darwin", f"macOS {mac or '?'} on {platform.machine()}", "this tutorial needs a Mac"),
-        (free_gb >= 5, f"free disk space {free_gb:.0f} GB", "free up at least 5 GB"),
+        (free_gb >= 2, f"free disk space {free_gb:.2f} GB", "free up enough space to have at least 2 GB available"),
         (_in_kit(Path(sys.prefix), cfg), "Python runs from the tutorial folder (not the system one)",
          "ask your AI tutor to run: bin/f1 setup"),
         (Path("/usr/bin/security").exists(), "Keychain tool present", "unusual Mac setup; ask for help"),

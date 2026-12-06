@@ -154,6 +154,10 @@ the step 3 commands with network access.
 - **how long:** anywhere from 20 minutes to a couple of hours, depending on their choices. Don't give any other
   durations.
 
+Check available disk space before discussing it. Say how much is available and whether it meets the approximately
+2 GB needed for the full tutorial. If it does not, say so and explain that space must be freed before the optional
+local model; if the check fails, say the space is unknown.
+
 Then ask one question, for example: "Shall I install it in `<full path>`?" **Wait for a clear yes.** If they'd
 rather use another folder, use that one. If they say no, stop there, and tell them they can ask again any time.
 
