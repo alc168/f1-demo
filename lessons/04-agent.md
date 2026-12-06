@@ -2,6 +2,7 @@
 
 The learner asks a real question, sees the SQL, and compares what happens with and without the data team's briefing
 notes. Follow `lessons/ui-learning.md` for the live product tour and each lesson's recap and choices.
+For a learner who wants the comparison without following every lesson, use `lessons/context-experiment.md` directly.
 
 ## Concept card
 

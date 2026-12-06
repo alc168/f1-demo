@@ -6,9 +6,15 @@ away able to explain what Fivetran, Snowflake and dbt each do for the F1 feed, a
 an agent. Interleave lessons with the build rather than collecting all answers or waiting for the analyst to be
 finished first. Use the lesson files for the details and keep the safety rules in `AGENTS.md`.
 
-After saving the learner's mode and chosen track, read `lessons/00-destination.md`, show its concept card and ask its predict
-question immediately. Wait for the learner's guess before `bin/f1 peek`, then show the actual result and continue
-Lesson 0. Do not make trial sign-ups or background work a prerequisite for this first interaction.
+If the learner says **install everything and ask me later**, honor that pace. Give the same project overview and a
+brief concept explanation when each component appears, then build and verify the pipeline. Save the predictions,
+check questions and agent comparison for when they want to explore. Tell them what is ready, what is still loading,
+and offer `lessons/context-experiment.md` or `lessons/explore.md` as soon as the build is usable. Lesson checks are
+historical technical evidence; do not present them as proof that the learner answered a question.
+
+After saving the learner's mode and chosen track, read `lessons/00-destination.md` and show its concept card. Unless
+the learner deferred questions, ask its predict question before `bin/f1 peek`, then show the actual result and
+continue Lesson 0. Do not make trial sign-ups or background work a prerequisite for this first interaction.
 
 As the build proceeds, introduce each stage when it is relevant, and ask for trial choices, sign-ins, credentials,
 consent and other required input when needed. Start independent long-running syncs and builds in the background
@@ -69,16 +75,16 @@ For a trial they already have, they sign in instead of signing up.
 
 | Who | What |
 |---|---|
-| Tutor | Teach Lesson 0 from the start, including its prediction before `bin/f1 peek` and its live result. |
+| Tutor | Introduce Lesson 0 and the raw timing feed. Ask its prediction unless the learner deferred questions. |
 | Learner | **Snowflake:** signs up (or signs in), as in Lesson 1. The tutor checks the trial banner and the ACCOUNTADMIN role, and looks for an earlier `F1T_DEMO`. |
 | Tutor | `bin/f1 keys`, `bin/f1 snowflake setup-sql --copy`, pastes the script into a new SQL file in Snowsight. With `bin/f1 consent`, clicks **▾** next to **Run**, then **Run All** (otherwise the learner clicks **Run All**). |
 | Tutor | `bin/f1 snowflake account <identifier>` from the result. |
 | Learner | **Fivetran:** signs up (or signs in) and makes an API key (Lesson 2). |
-| Learner + tutor | `bin/f1 secret fivetran_api_key` and `bin/f1 secret fivetran_api_secret`: the learner copies each value and pastes it into the small Mac window. |
+| Learner + tutor | From a safe page, hand browser control to the learner before they navigate to API Key. They copy the key and secret privately, close the secret page, then paste each into the small Mac windows from `bin/f1 secret fivetran_api_key` and `bin/f1 secret fivetran_api_secret`. Never inspect the credential page. |
 | Tutor | `bin/f1 preflight fivetran`: say its lines in plain words. Ask separately before sending the Snowflake service private key to Fivetran. Only on approval, run `bin/f1 fivetran setup --share-service-key` and `bin/f1 fivetran deploy` (four races first; it's quick and proves the path). If it says OpenF1 is locked (a live F1 session), nothing was uploaded: ask the learner once, in plain words, whether to **load the sample now** (`bin/f1 fivetran deploy --sample`: the same four races from the saved copy that ships with the tutorial; the rest of the season later) or wait for the session to end (`lessons/02-fivetran.md`, "OpenF1 is locked: the sample data"). |
 | Tutor or learner | With the up-front OK: `bin/f1 fivetran start`. Without it: the learner clicks **Start initial sync** on both connections. |
 | Learner | **dbt:** signs up (or signs in), skips dbt's own setup screens. The tutor runs `bin/f1 dbt host <address>`. The learner makes a personal access token (Lesson 3). |
-| Learner + tutor | `bin/f1 secret dbt_token`, as above. |
+| Learner + tutor | Hand browser control over before navigating to the token page. The learner creates and copies the token, closes its drawer, then uses `bin/f1 secret dbt_token` as above. |
 | Tutor | `bin/f1 preflight dbt`. If it lists a project already there, say its suggestion: **delete** a project that looks empty (the learner's click, in dbt) or **reuse** one in use (`--reuse-project`, Lesson 3's reuse steps). Or a new trial. Follow their choice. |
 | Tutor | Ask separately before sending the Snowflake service private key to dbt. Only on approval, run `bin/f1 dbt setup --share-service-key` (add `--reuse-project` if chosen). In Studio: puts in the two files (Lesson 3). With the up-front OK, the tutor clicks **Initialize dbt project** if Studio shows it, and **Commit and sync** (message `F1 tutorial`). Without it, the learner does, with numbered steps. If Studio protects `main` and shows **Create branch** instead, create `f1`, **Commit and sync**, then **Merge this branch to main**. Look at the screen again before every click. |
 | Tutor | If they said yes to the local model: `bin/f1 ollama all`. If the Mac asks to allow or open Ollama, the learner clicks **Allow** / **Open**. |
@@ -90,6 +96,8 @@ Continue the lesson loop below while these tasks run. Report meaningful changes,
 without waiting for unrelated background work. If a task needs a finished sync, wait for that prerequisite.
 
 1. `bin/f1 fivetran status` every minute or so until both connections show a last success.
+   If one is still syncing, the status link's **Active sync** drawer shows the extraction stage and row counts;
+   report meaningful changes, not the same "syncing" line repeatedly.
 2. `bin/f1 check 0`, `bin/f1 check 1`, `bin/f1 check 2`. Fix any red line (the lesson's "Common errors").
 3. If they chose the whole season: `bin/f1 fivetran widen`, then `bin/f1 fivetran start` with the up-front OK
    (otherwise ask them to click **Sync now** on both connections when they're back). If `widen` says OpenF1 is locked,
@@ -103,12 +111,14 @@ without waiting for unrelated background work. If a task needs a finished sync, 
    model, run `bin/f1 embed` (~389 initial passages in under a minute; ~18,000 passages after full-season documents
    sync) and `bin/f1 check 5`.
 7. Whole season: it keeps loading. Say so, and when it's done (`bin/f1 status`, or when they come back): run
-   `bin/f1 dbt run --wait 15` (and `bin/f1 embed` if they opted into Step 2), then continue. While it loads, offer
+   `bin/f1 refresh` to wait for both syncs, rebuild dbt and update document search, then continue. While it loads, offer
    `lessons/explore.md`: a look around what was built in each account.
 
 ## 4. Teach alongside the build
 
-Walk through the six stages in order, one lesson at a time, on the learner's chosen track. For each lesson:
+Unless the learner deferred questions, walk through the six stages in order, one lesson at a time, on their chosen
+track. If they deferred them, offer their own F1 question or a context comparison when the build is ready. For each
+lesson they choose to visit:
 
 1. `bin/f1 map N` and one line: what this stage does.
 2. The concept card, starting with the F1 team picture. Use at most three bullets on Express and offer more detail.

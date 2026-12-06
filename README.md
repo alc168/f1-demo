@@ -61,6 +61,21 @@ Fivetran loads the data with two small custom connectors built with the Connecto
 (`connectors/openf1` and `connectors/documents`). OpenF1 is a free public API, so the source needs no login; the only
 credentials in the pipeline are the keys of the Snowflake users that Fivetran, dbt and the AI sign in as.
 
+### Build first, explore when you are ready
+
+You can ask the tutor to **install everything and leave questions for later**. It will still explain the project
+and each component during setup, then show installation readiness separately from unfinished lesson checks with
+`bin/f1 status`. You can explore the context layer or ask an F1 question without completing every lesson.
+For a direct, controlled comparison of the same question with and without context, say **"Compare with and without
+context"**; the tutor follows [`lessons/context-experiment.md`](lessons/context-experiment.md).
+
+Fivetran syncs on its own schedule. The tutorial's dbt job and local document embeddings do not: after a new raw
+sync, the tutor can run `bin/f1 refresh` to wait for both feeds, rebuild dbt, update the document search index and
+verify the result. `bin/f1 status` points out when a newer raw sync has not reached the models yet. Before using
+an existing Fivetran or dbt trial, `bin/f1 preflight all` inventories those accounts without changing them.
+`bin/f1 remove --all` prints an ordered cleanup preview; it only removes resources this tutorial created when
+the learner later approves `--yes`. Reused resources, logins and Snowflake defaults stay in place.
+
 ## What a real run showed
 
 In one real run (four-race sample, one question: which drivers gained the most places from qualifying to the race?):

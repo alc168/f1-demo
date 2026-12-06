@@ -3,6 +3,8 @@
 A self-guided tour of the learner's own Snowflake, Fivetran and dbt accounts: what the tutorial configured in each,
 and where to see it. Offer it when the learner says **explore** or asks "what was built?", while a sync is loading
 (for example the full season), and at the end of Lesson 6.
+If they want to test whether the context layer changes an agent's answer, follow `lessons/context-experiment.md`
+directly; they need not finish the lesson sequence first.
 
 How to run it:
 - **Be a teacher and coach, from first principles:** explain foundational concepts (what a database, schema, table, row, or column is) before pointing at UI elements, and walk through actual data rather than just listing names. Adapt your pace and depth — go deeper when the learner is curious, lighter when they want the big picture, and match their speed.

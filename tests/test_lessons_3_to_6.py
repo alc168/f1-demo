@@ -291,9 +291,25 @@ def test_readiness_does_not_treat_historical_completion_as_current(cfg, tmp_path
     from f1 import progress
     st = State(tmp_path / 'state.json')
     st.mark_done(5)
-    assert any('not automatically verified' in line for line in progress.readiness(cfg, st))
+    assert any('coverage is unverified' in line for line in progress.readiness(cfg, st))
     progress.embedding_update(cfg, 'finished', 'Update finished; run check 5 to verify coverage')
     assert any('run check 5' in line for line in progress.readiness(cfg, st))
+    progress.embedding_update(cfg, 'verified', 'Search coverage verified')
+    assert any('coverage verified' in line for line in progress.readiness(cfg, st))
+    assert not any('run check 5' in line for line in progress.readiness(cfg, st))
+
+
+def test_freshness_reports_new_raw_sync_and_new_model_separately():
+    from f1.progress import freshness_lines
+    raw = [{'succeeded_at': '2026-12-06T18:29:00Z'}]
+    old_model = {'status_humanized': 'Success', 'finished_at': '2026-12-06 16:44:44+00:00'}
+    marker = {'status': 'verified', 'completed_at': '2026-12-06T16:55:00+00:00',
+              'verified_at': '2026-12-06T16:56:00+00:00'}
+    assert any('Models are older' in line for line in freshness_lines(raw, old_model, marker))
+    new_model = {'status_humanized': 'Success', 'finished_at': '2026-12-06 18:35:00+00:00'}
+    assert any('Document search is older' in line for line in freshness_lines(raw, new_model, marker))
+    marker.update(completed_at='2026-12-06T18:40:00+00:00', verified_at='2026-12-06T18:41:00+00:00')
+    assert any('coverage verified' in line for line in freshness_lines(raw, new_model, marker))
 
 
 def test_existing_same_name_project_requires_explicit_reuse(cfg, tmp_path, dbt):

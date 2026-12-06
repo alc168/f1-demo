@@ -25,7 +25,9 @@ def cmd_status(cfg, st, a) -> int:
               "AI analyst answer reliably. Offer Fast (learn while I build) or Step by step (build together); "
               "wait for the learner's choice. An 'introduced' flag alone does not prove this chat showed "
               "the overview. Record the choice with bin/f1 mode, then start Lesson 0.")
-    print(f"{len(done)} of {len(progress.TITLES)} lessons done · mode {st.data.get('mode') or 'not chosen'} · "
+    print(progress.build_summary(st))
+    print(f"Learning: {len(done)} of {len(progress.TITLES)} lesson checks passed · "
+          f"mode {st.data.get('mode') or 'not chosen'} · "
           f"track {st.data['track'] or 'not chosen'} · "
           f"prefix {cfg.prefix}")
     for n, title in progress.TITLES.items():
@@ -34,8 +36,12 @@ def cmd_status(cfg, st, a) -> int:
         print("All lesson checks have passed at least once." +
               (" Run status without --quick to inspect current readiness." if a.quick else
                " Current data and search readiness are shown below."))
+    elif any(st.is_done(n) for n in range(nxt + 1, len(progress.TITLES))):
+        print(f"Learning is flexible: Lesson {nxt} is unfinished, while later build checks have passed. "
+              "Explore the context layer now, or resume the remaining lessons when you want.")
     else:
-        print(f"Next: Lesson {nxt}, {progress.TITLES[nxt]} (lessons/{lesson_file(cfg, nxt)}.md)")
+        print(f"Next learning step: Lesson {nxt}, {progress.TITLES[nxt]} "
+              f"(lessons/{lesson_file(cfg, nxt)}.md)")
     if st.is_done(max(progress.TITLES)):
         print("The lessons are finished" + ("" if nxt is None else f" (Lesson {nxt}'s check has not passed yet: say so)") +
               ". Follow lessons/finish.md: what was learned, the hypothesis and conclusion, what to explore next, and "
@@ -97,6 +103,8 @@ def cmd_check(cfg, st, a) -> int:
         from . import progress
         st.mark_done(a.lesson)
         st.save()
+        if a.lesson == 5:
+            progress.embedding_update(cfg, "verified", "Search coverage verified")
         print(f"Lesson {a.lesson} is complete. {progress.DONE.get(a.lesson, '')}".rstrip())
         return 0
     print(f"Lesson {a.lesson} is not complete yet.")
@@ -139,11 +147,22 @@ def cmd_consent(cfg, st, a) -> int:
 
 def cmd_preflight(cfg, st, a) -> int:
     from . import preflight
+    checks = {"fivetran": preflight.fivetran_account, "dbt": preflight.dbt_account,
+              "openf1": preflight.openf1_status}
+    if a.service == "all":
+        for name, check in checks.items():
+            print(f"{name.upper()}:")
+            try:
+                lines = check(cfg, st)
+            except F1Error as e:
+                lines = [f"Unavailable: {e}"]
+            for line in lines:
+                print(f"  {line}")
+        return 0
     if a.service == "chat":
         lines = preflight.chat_folder(cfg, st, a.dir or os.getcwd())
     else:
-        lines = {"fivetran": preflight.fivetran_account, "dbt": preflight.dbt_account,
-                 "openf1": preflight.openf1_status}[a.service](cfg, st)
+        lines = checks[a.service](cfg, st)
     for line in lines:
         print(line)
     return 0
@@ -328,11 +347,15 @@ def cmd_ft_widen(cfg, st, a) -> int:
 
 def cmd_ft_status(cfg, st, a) -> int:
     from . import fivetran
-    for name, c in fivetran.status(cfg, st):
+    statuses = fivetran.status(cfg, st)
+    for name, c in statuses:
         line = f"{name}: {fivetran.describe_status(c)}"
         (ui.ok if c.get("succeeded_at") else ui.info)(line)
         if c:
             ui.info(f"  {fivetran.connection_url(c)}")
+    if any((c.get("status") or {}).get("sync_state") == "syncing" for _, c in statuses):
+        print("For row counts and the current stage, open a connection's status link and select Active sync. "
+              "The CLI status shows completion, not per-table extraction progress.")
     return 0
 
 
@@ -555,6 +578,23 @@ def cmd_embed(cfg, st, a) -> int:
     return 0
 
 
+def cmd_refresh(cfg, st, a) -> int:
+    """Wait for raw loads, build the models, then refresh and verify document search."""
+    from . import embed, progress, refresh
+    refresh.build(cfg, st, a.wait_sync, a.wait_dbt, progress=ui.info)
+    if not doctor.show(doctor.check_3(cfg, st)):
+        raise F1Error("the dbt build finished, but its modeled tables or context checks failed")
+    if st.find("ollama_model", embed.MODEL) or (cfg.kit_dir / "logs" / "embed-progress.json").exists():
+        cmd_embed(cfg, st, argparse.Namespace(limit=None))
+        if not doctor.show(doctor.check_5(cfg, st)):
+            raise F1Error("document search needs attention after embedding; run bin/f1 check 5")
+        progress.embedding_update(cfg, "verified", "Search coverage verified")
+        ui.ok("raw data, dbt models, context and document search refreshed and verified")
+    else:
+        ui.ok("raw data, dbt models and context refreshed; document search still uses keywords")
+    return 0
+
+
 def cmd_search(cfg, st, a) -> int:
     from . import search, snowflake as sf
     con = sf.connect(cfg, st, "agent")
@@ -629,7 +669,7 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser("consent", help="autonomous mode: the learner agreed the tutor starts the syncs and commits in dbt "
                    "Studio").set_defaults(fn=cmd_consent)
     pf = sub.add_parser("preflight", help="look at an existing account, whether OpenF1 is open, or which folder this chat is in")
-    pf.add_argument("service", choices=["fivetran", "dbt", "openf1", "chat"])
+    pf.add_argument("service", choices=["all", "fivetran", "dbt", "openf1", "chat"])
     pf.add_argument("--dir", help="chat: the folder this chat was opened in (your working directory)")
     pf.set_defaults(fn=cmd_preflight)
     t = sub.add_parser("track", help="express or deep")
@@ -736,6 +776,12 @@ def parser() -> argparse.ArgumentParser:
     em = sub.add_parser("embed", help="Lesson 5: embed new or changed passages")
     em.add_argument("--limit", type=int, default=None, help="at most this many per source (for a quick try)")
     em.set_defaults(fn=cmd_embed)
+    rr = sub.add_parser("refresh", help="after Fivetran sync: rebuild dbt and update document search")
+    rr.add_argument("--wait-sync", type=float, default=90, metavar="MINUTES",
+                    help="wait for both raw feeds to finish (default: 90 minutes)")
+    rr.add_argument("--wait-dbt", type=float, default=15, metavar="MINUTES",
+                    help="wait for the dbt job (default: 15 minutes)")
+    rr.set_defaults(fn=cmd_refresh)
     se = sub.add_parser("search", help="Lesson 5: search the documents")
     se.add_argument("query")
     se.add_argument("--mode", choices=["hybrid", "keyword", "vector"], default="hybrid")

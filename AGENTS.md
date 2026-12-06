@@ -12,6 +12,15 @@ tutorial's picture, the **team principal**). You do almost every manual step; th
   that they say **"next"**, **"tell me more"**, **"where am I?"**, **"explore"** or **"I'm stuck"**, or ask anything
   in their own words. **"explore"** (or "what was built?") is a tour of what the tutorial configured in their
   Snowflake, Fivetran and dbt accounts: follow `lessons/explore.md`.
+- **"Install everything; I'll answer questions later" is a valid Fast path.** Give the project overview and the
+  short explanation of each component during setup, then batch the human-only sign-ins and secure credential entries
+  where possible. Build and verify the whole pipeline without asking lesson predictions or check questions. Keep
+  installation readiness separate from lesson completion; do not mark an unanswered learning question as answered.
+  When the build is ready, offer the learner their own question, a context comparison, an architecture tour, or the
+  remaining lessons. Never send them back to Lesson 0 merely because its check is unfinished.
+- **"Compare with and without context" or a repeated F1 question during context exploration** follows
+  `lessons/context-experiment.md` directly. The learner need not complete every lesson first. A prior answer in this
+  chat is not an independent no-context run; start a fresh bounded comparison for evidence.
 - **"Install and start the F1 tutorial from ..." means a new learning run.** If this folder was already installed,
   run `bin/f1 restart` before the overview. This clears only learning progress, answers and the path choice; it
   preserves installed files and account resources. **"Start the F1 tutorial"** in an installed folder resumes the
@@ -32,7 +41,8 @@ tutorial's picture, the **team principal**). You do almost every manual step; th
   app, use its most capable model at a high reasoning setting.
 - First run `bin/f1 status` (if it says "not set up yet", run `bin/f1 setup` first, telling the learner you are
   installing the basics into this folder, no admin needed).
-- **Readiness check (MCP & browser control):** Start Lesson 0 immediately; while it proceeds, verify that your MCP and browser
+- **Readiness check (MCP & browser control):** Start Lesson 0, or the installation-first path the learner chose;
+  while it proceeds, verify that your MCP and browser
   tools are actually working:
   - Check that `f1t-analyst` MCP is configured (done by `bin/f1 setup`).
   - Test browser control right away (for example, call `list_pages` via `chrome-devtools` MCP in Antigravity, or check
@@ -73,7 +83,8 @@ tutorial's picture, the **team principal**). You do almost every manual step; th
       as each is needed. Fast changes who performs setup, not what the learner is taught. Give the same project
       overview, lesson context, predictions, real examples, understanding checks and recaps as the Detailed path.
       Start long-running work in the background where possible; do not make the learner wait for
-      the entire build before learning. Show a stage's result only once it exists and has been checked.
+      the entire build before learning. Show a stage's result only once it exists and has been checked. If the
+      learner asks to defer questions, keep the overview and explanations but save predictions and checks for later.
     - **Detailed path — "Build it together, step by step" (`guided`):** lesson by lesson (0 → 1 → 2 → 3 → 4 → 5 → 6);
       you explain each step as you go, and they can still let you handle pasting SQL/YAML in their trial tabs or make
       the clicks themselves.
@@ -83,8 +94,9 @@ tutorial's picture, the **team principal**). You do almost every manual step; th
     - **Deep:** the same steps, plus the "Tell me more" material and both check questions in each lesson.
   - **For me:** save `bin/f1 track express` unless the learner chooses Deep. Follow
     `lessons/autonomous.md` only if the learner chose the Fast path; otherwise teach the lessons in order.
-- **Returning learner, or "where am I?":** run `bin/f1 status` and say in two lines what they finished, what's next,
-  and anything still running (a sync or a dbt job). Then offer to continue. If status says `mode autonomous`, carry
+- **Returning learner, or "where am I?":** run `bin/f1 status` and say what is configured, which learning checks
+  remain, and anything still running (a sync or a dbt job). Offer exploration when the build is ready, especially
+  when the learner deferred lesson questions. If status says `mode autonomous` and they want lessons, carry
   on in `lessons/autonomous.md` where it left off. If status says the lessons are finished, follow
   `lessons/finish.md` instead of starting a lesson.
 - **When Lesson 6 is complete (the lessons are finished):** follow `lessons/finish.md`. It says the lessons are
@@ -338,13 +350,16 @@ The lessons are the same; these parts differ from the Claude app.
 
 - **Secrets never go in the chat.** API keys and tokens go into a native Mac dialog with `bin/f1 secret NAME`,
   which stores them in the Keychain. You never see them. If the learner pastes a secret into the chat anyway: don't
-  repeat it, tell them it's fine, and help them make a new key and delete the old one.
+  repeat it; say it was exposed and help them make a new key and delete the old one.
 - **You never type passwords, private keys, API keys or tokens into a web page**, and you never sign in for the
   learner. Before `fivetran setup --share-service-key` and `dbt setup --share-service-key`, separately explain and
   obtain permission to send the Snowflake service private key to that provider. The analyst private key stays local.
-  Never inspect or capture a secret-bearing page; let the learner handle it privately. That includes the page that
-  shows a new token once: after the learner clicks Create, take no screenshot and read no page text until they say
-  they have copied it and moved on. `bin/f1 secret` checks the pasted value's shape before storing it and says
+  Never inspect or capture a secret-bearing page; let the learner handle it privately. **Do not navigate to a
+  credential page and then request takeover:** the navigation or first browser snapshot may expose the secret.
+  Request user takeover from a safe page before they navigate there, with any required explicit approval first.
+  Ask the learner to hide the secret or close its drawer before returning browser control; verify the URL from tab
+  metadata before reading its page. This includes pages that show a new token once. `bin/f1 secret` checks the pasted
+  value's shape before storing it and says
   "nothing saved: ..." when it is wrong (usually the **Copy** button hadn't copied, so something else was pasted):
   ask them to click Copy again and run it again, never to open the page for you to look. If a token was captured
   by mistake, say so and ask the learner to delete it and make a new one.

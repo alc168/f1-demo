@@ -38,19 +38,85 @@ DONE = {
 def embedding_update(cfg: Config, status: str, message: str) -> None:
     path = cfg.kit_dir / "logs" / "embed-progress.json"
     path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        previous = json.loads(path.read_text())
+    except (OSError, ValueError):
+        previous = {}
+    stamp = datetime.now(timezone.utc).isoformat()
+    marker = {"status": status, "message": message, "pid": os.getpid(), "updated_at": stamp,
+              "completed_at": previous.get("completed_at"), "verified_at": previous.get("verified_at")}
+    if status == "finished":
+        marker.update(completed_at=stamp, verified_at=None)
+    elif status == "verified":
+        marker.update(completed_at=previous.get("completed_at") or previous.get("updated_at") or stamp,
+                      verified_at=stamp)
+    elif status == "running":
+        marker["verified_at"] = None
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-    tmp.write_text(json.dumps({"status": status, "message": message, "pid": os.getpid(),
-                               "updated_at": datetime.now(timezone.utc).isoformat()}))
+    tmp.write_text(json.dumps(marker))
     os.replace(tmp, path)
+
+
+def _time(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed
+    except ValueError:
+        return None
+
+
+def build_summary(st: State) -> str:
+    """Configured components, separate from lesson checks and live health."""
+    items = st.installed
+    parts = []
+    if any(i["kind"] == "snowflake" and i.get("type") == "database" for i in items):
+        parts.append("Snowflake")
+    if sum(i["kind"] == "fivetran" and i.get("type") == "connection" for i in items) >= 2:
+        parts.append("Fivetran")
+    if any(i["kind"] == "dbt" and i.get("type") == "dbt_job" for i in items):
+        parts.append("dbt")
+    if any(i["kind"] == "mcp" for i in items):
+        parts.append("analyst tools")
+    return "Build configured: " + (", ".join(parts) if parts else "not yet") + "."
+
+
+def freshness_lines(connections: list[dict], run: dict | None, marker: dict) -> list[str]:
+    """Compare completed stages; a successful historical check is not proof of current freshness."""
+    raw = max((_time(c.get("succeeded_at")) for c in connections if _time(c.get("succeeded_at"))), default=None)
+    model = _time((run or {}).get("finished_at")) if (run or {}).get("status_humanized") == "Success" else None
+    embedded = _time(marker.get("completed_at") or
+                     (marker.get("updated_at") if marker.get("status") in ("finished", "verified") else None))
+    verified = _time(marker.get("verified_at")) if marker.get("status") == "verified" else None
+    lines = []
+    if raw and model:
+        lines.append("The latest dbt run followed the latest completed Fivetran sync." if model >= raw else
+                     "Models are older than the latest Fivetran sync; run bin/f1 refresh.")
+    elif raw:
+        lines.append("Model freshness is unverified; check the latest dbt run.")
+    if model and embedded and embedded < model:
+        lines.append("Document search is older than the latest dbt build; run bin/f1 embed, then bin/f1 check 5.")
+    elif raw and model and raw > model and verified:
+        lines.append("Document search reflects older modeled data until bin/f1 refresh completes.")
+    elif verified and embedded and verified >= embedded and (not raw or (model and model >= raw)):
+        lines.append(f"Document search coverage verified at {verified.strftime('%Y-%m-%d %H:%M UTC')}.")
+    elif marker.get("status") == "finished":
+        lines.append("Document search update finished; run bin/f1 check 5 to verify coverage.")
+    elif not verified:
+        lines.append("Document search coverage is unverified; run bin/f1 check 5.")
+    return lines
 
 
 def readiness(cfg: Config, st: State) -> list[str]:
     """Report observations separately from historical lesson completion."""
-    out = []
+    out, connections, run = [], [], None
     if any(i['kind'] == 'fivetran' and i.get('type') == 'connection' for i in st.installed):
         try:
             from . import fivetran
-            out.extend(f"Fivetran {name}: {fivetran.describe_status(c)}" for name, c in fivetran.status(cfg, st))
+            statuses = fivetran.status(cfg, st)
+            connections = [c for _, c in statuses]
+            out.extend(f"Fivetran {name}: {fivetran.describe_status(c)}" for name, c in statuses)
         except Exception:
             out.append("Fivetran sync status: unavailable; check the Fivetran UI.")
     if any(i['kind'] == 'dbt' and i.get('type') == 'dbt_job' for i in st.installed):
@@ -61,6 +127,7 @@ def readiness(cfg: Config, st: State) -> list[str]:
         except Exception:
             out.append("Latest dbt run: unavailable; check the dbt UI.")
     path = cfg.kit_dir / 'logs' / 'embed-progress.json'
+    marker = {}
     try:
         marker = json.loads(path.read_text())
         if marker.get('status') == 'running':
@@ -75,7 +142,7 @@ def readiness(cfg: Config, st: State) -> list[str]:
             out.append(f"Document search update: {marker.get('message', 'status unknown')}")
     except (OSError, ValueError, TypeError):
         out.append("Document search update status is unknown.")
-    out.append("Search coverage and freshness after a data refresh are not automatically verified; run bin/f1 check 5.")
+    out.extend(freshness_lines(connections, run, marker))
     return out
 
 
