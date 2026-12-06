@@ -26,9 +26,9 @@ quote by what it's about, even when the words are different.
 | Tutor | `bin/f1 ollama all`: downloads and checks the app, starts it in the background, downloads the model. |
 | Tutor | `bin/f1 embed`: embeds every passage that is new or changed (thousands for the full documents; a few minutes on a recent Mac). Show the progress lines every so often, not all of them. |
 | Learner | Answers the predict question. |
-| Tutor | `bin/f1 search "limit on how much rubber a team can use" --mode keyword`, then the same with `--mode vector`. Compare the top results. |
-| Learner | Writes their own search in plain words, about anything in the documents (rules, what a driver said). The tutor runs it both ways. |
-| Learner | Asks here in this chat: "How does bad weather affect Ferrari?" and reads the citations. The tutor answers with the tools only. |
+| Tutor | `bin/f1 search "limit on how much rubber a team can use" --mode keyword`, then the same with `--mode vector`. Compare the top results. Explain **what kinds of questions benefit from embeddings**: (1) **everyday words vs official jargon** (*rubber* vs *tyres*, *petrol* vs *fuel*), (2) **"why" or "is that allowed" rules questions** where you describe a situation rather than knowing the rule's exact title, and (3) **mixed questions** that combine race numbers with driver quotes or regulations. |
+| Learner | Writes their own search in plain words, about anything in the documents (or picks a real example to test, like *"how much petrol a car is allowed to use"*). The tutor runs it both ways (`--mode keyword` and `--mode vector`) so they see the difference firsthand. |
+| Learner | Asks here in this chat: `"How does bad weather affect Ferrari?"` (or their own mixed question combining race data + documents) and reads the citations. The tutor answers with the tools only, then suggests one follow-up example tailored to their question (for example, checking the related FIA rule or comparing another team/metric) so they can see how embeddings bridge everyday phrasing to rules and quotes. |
 | Tutor | `bin/f1 check 5` |
 
 ## Predict
@@ -44,6 +44,11 @@ matches. Keyword search looks for "rubber" and "limit" and finds passages that h
 A cited answer that mixes race results, weather data and what drivers said, each quote with its source link: numbers
 and text, answered together from one governed place.
 
+**Why this matters:** Because Fivetran loads the documents into Snowflake and embeddings are stored right alongside the
+structured tables and the context layer, any AI agent or human analyst immediately gets a richer, complete picture —
+the *what* (numbers) and the *why* (rules and quotes) together, under one set of permissions, with no separate vector
+database to build or keep in sync.
+
 **Show it:** in the **Snowflake** tab, a new SQL file (see `AGENTS.md`, "Showing something in Snowflake"):
 
     select source, position, model, embedded_at, embedding from F1T_DEMO.F1.PASSAGE_EMBEDDINGS limit 3;
@@ -58,7 +63,10 @@ source."
 
 If they ask: "Don't we need a separate vector database for this?"
 Answer: Not here. The vectors are just another column in the warehouse, under the same access rules, backups and
-audit as everything else. One less system to buy, secure and keep in sync.
+audit as everything else. One less system to buy, secure and keep in sync. And in a real production setup, you would
+use the cloud data warehouse's own built-in AI capabilities (such as Snowflake Cortex) to generate and search
+embeddings at scale inside the warehouse — we used local Ollama here as a free workaround for this trial demo (ask if
+you'd like to hear more about how that workaround works).
 
 ## Check yourself
 

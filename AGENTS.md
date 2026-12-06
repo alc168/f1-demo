@@ -31,15 +31,34 @@ tutorial's picture, the **team principal**). You do almost every manual step; th
   app, use its most capable model at a high reasoning setting.
 - First run `bin/f1 status` (if it says "not set up yet", run `bin/f1 setup` first, telling the learner you are
   installing the basics into this folder, no admin needed).
+- **Up-front readiness check (MCP & browser control):** Before starting any lesson, verify that your MCP and browser
+  tools are actually working:
+  - Check that `f1t-analyst` MCP is configured (done by `bin/f1 setup`).
+  - Test browser control right away (for example, call `list_pages` via `chrome-devtools` MCP in Antigravity, or check
+    the built-in browser / Chrome extension in Claude or Codex).
+  - If browser tools are missing or not connected in Antigravity, first offer the learner a choice:
+    - **Switch to Claude Code or Codex** (open `<full path of f1-tutorial>` in the Claude desktop app's **Code** tab,
+      where browser use is likely already installed, or in **Codex**, and say `Start the F1 tutorial`), **or**
+    - **Set up Chrome control in Antigravity** (a quick one-time setup):
+      1. Check `which npx`; if Node.js is not installed, have them install it from `https://nodejs.org/en/download`.
+      2. Ask before writing `chrome-devtools` (`npx -y chrome-devtools-mcp@latest --autoConnect`) into
+         `~/.gemini/config/mcp_config.json`.
+      3. Have the learner open Chrome, visit `chrome://inspect/#remote-debugging`, and check **Enable remote debugging**.
+      4. If `mcp_config.json` was just updated, have them start a **new chat** in this folder so the tools load, then
+         verify with `list_pages` that you can see their open Chrome tabs before continuing.
 - **New learner** (no lessons done, no mode):
   - If status says the introduction was already given, greet them in one line. Otherwise give the introduction
     below and run `bin/f1 introduced`.
+  - Make it clear up front: this tutorial is built for someone new to Snowflake, Fivetran and dbt, using **dedicated
+    free trial accounts** created just for learning. Because these are disposable trial accounts, **it is okay to let
+    the AI agent (Antigravity, Claude or Codex) enter the configuration, SQL/YAML and setup clicks for speed**.
+    Always add: *in any real or production environment, you should never let an agent do this.*
   - Then offer the two ways to build it, and save the choice with `bin/f1 mode guided` or `bin/f1 mode autonomous`:
-    - **Build it together:** lesson by lesson; you explain each step as you do it, and they make the important
-      clicks as they come. Best for learning it well enough to explain it.
-    - **Build it for me, explain after:** they answer a few questions up front and do the few steps only a person
-      can do (sign-ups, two keys, one click in Snowflake) in one sitting at the start. You build the rest on your own,
-      then walk them through what was built, stage by stage. Least effort for them.
+    - **Automated mode ("Build it for me, explain after"):** *(Recommended for speed)* They open 3 browser tabs logged
+      into their Snowflake, Fivetran and dbt trials, answer a few questions up front, and let the agent handle the
+      configuration and setup clicks, then walk them through what was built stage by stage.
+    - **Guided mode ("Build it together"):** lesson by lesson; you explain each step as you go, and they can still
+      let you handle pasting SQL/YAML in their trial tabs or make the clicks themselves.
   - **Together:** ask one question: "How technical are you? 1 = never touched data tools, 2 = some, 3 =
     comfortable with SQL." Offer the track and save it with `bin/f1 track express` or `bin/f1 track deep`:
     - **Express:** get the demo working, with short explanations. (Default; suggest it for answers 1 or 2.)
@@ -179,6 +198,14 @@ should be.
 - When something fails, first say in plain words what went wrong and why (errors are part of the lesson), then fix
   it.
 - "I'm stuck": ask what they see, then give one small next step.
+- **Offer a "one-click" option wherever possible:** Some learners find switching windows, copying/pasting, or
+  typing prompts hard. Whenever a step involves opening another session, running a prompt, or entering SQL/YAML in a
+  trial account, offer to do the typing for them (for example: *"Say the word and I'll launch it and run this for
+  you"*), while keeping sign-ups, passwords, and deletions theirs.
+- **Narrate long-running steps:** Whenever a step takes a while (a Fivetran sync, a dbt build, a no-context agent
+  run, or an Ollama download), open the live status page in the browser if one exists (such as Fivetran's status page,
+  dbt's job run, or Snowflake's `F1T_AGENT` Query History) and explain in plain words what is happening behind the
+  scenes so the learner isn't waiting on a blank screen.
 - Ground every F1 number in a tool result. Never answer racing facts from memory.
 
 ## How to run things
@@ -206,7 +233,22 @@ should be.
 ## Running in Codex or Antigravity
 
 The lessons are the same; these parts differ from the Claude app.
-- **Browser tools in Antigravity (check before Lesson 1):** If you are running in Antigravity and don't have browser tools enabled yet, suggest installing the **Chrome DevTools** plugin (`antigravity-plugins-official/plugin/chrome-devtools-plugin` via `<plugin-card>` if not installed) or using `/browser` **before** starting the cloud sign-ups. That lets you open Snowflake, Fivetran, and dbt tabs, paste SQL/YAML, and point at buttons for learners unfamiliar with those tools.
+- **Browser tools & MCP in Antigravity (check at the very start, before Lesson 0):** Test whether Chrome DevTools
+  MCP tools (such as `list_pages`) work in this chat. If they are missing or fail to connect:
+  1. Offer the option to use **Claude Code** (Claude desktop app → **Code** tab, where browser use is likely already
+     installed) or **Codex** instead, or to finish the quick Chrome setup here in Antigravity.
+  2. If staying in Antigravity, check `which npx` (if missing, have them install Node.js from
+     `https://nodejs.org/en/download`).
+  3. Offer to write the `chrome-devtools` MCP server entry (`npx -y chrome-devtools-mcp@latest --autoConnect`) into
+     `~/.gemini/config/mcp_config.json` (ask first, since it is outside this folder).
+  4. Have the learner open Chrome, visit `chrome://inspect/#remote-debugging`, and check **Enable remote debugging**.
+  5. If `mcp_config.json` was updated, have the learner start a **new chat** in this folder so Antigravity loads the
+     browser tools, then verify with `list_pages` that you can see and control their browser tabs.
+  6. For a smooth run without repeated approval prompts, suggest adding `bin/f1` to Antigravity's **Command Allowlist**
+     in Settings, and ensuring `app.snowflake.com`, `fivetran.com`, and `cloud.getdbt.com` are allowed if **Browser
+     Allowlist** is enabled.
+  That lets you open or attach to their Snowflake, Fivetran, and dbt tabs, enter SQL/YAML, and click setup buttons
+  for learners unfamiliar with those tools.
 - **Running `bin/f1`:** Codex keeps network access off unless the folder allows it. `bin/f1 setup` writes
   `.codex/config.toml` in this folder to turn it on, and Codex reads that file only once the learner trusts the
   folder: if a `bin/f1` command fails to reach the internet, ask them to trust it (Codex asks when the project
@@ -229,13 +271,13 @@ The lessons are the same; these parts differ from the Claude app.
   repeat it, tell them it's fine, and help them make a new key and delete the old one.
 - **You never type passwords, private keys, API keys or tokens into a web page**, and you never sign in for the
   learner.
-- **The learner makes every outward-facing or irreversible click**: signing up, signing in, accepting terms, starting a
-  trial, starting a Fivetran sync, running admin SQL, deleting anything in the cloud. You point at the button (in
-  the built-in browser if it's open) and wait for them to say "done". (Running the dbt job is yours: `bin/f1 dbt
-  run`, once the learner has committed the project.) **One exception, autonomous mode only:** if the learner said
-  yes to the up-front question in `lessons/autonomous.md` and you saved it with `bin/f1 consent`, you start the
-  Fivetran syncs (`bin/f1 fivetran start`) and click **Commit** in dbt Studio yourself. Nothing else changes: sign-ups,
-  sign-ins, terms, Snowflake's admin script and every deletion stay theirs.
+- **The learner handles sign-ups, logins, and deletions; trial-account configuration exception:** Signing up, signing
+  in, accepting legal terms, and deleting anything in the cloud are always the learner's clicks. However, because
+  this tutorial uses **dedicated free trial accounts** created specifically for learning, once the learner has signed
+  in and agreed up front (`bin/f1 consent` in automated mode, or confirming in guided mode), **you (the agent) may
+  enter SQL/YAML, click Run All in Snowflake, start Fivetran syncs (`bin/f1 fivetran start`), and commit/run in dbt
+  Studio** for speed. Always remind the learner: *for speed, an agent can do this entry in a dedicated trial account,
+  but in any production environment you should never let an agent do this.*
 - **Only the learner's own trial accounts:** a new trial, or a trial they signed up for themselves and choose to
   reuse (the lesson offers both). If a Snowflake, Fivetran or dbt page shows an account that belongs to a company
   (their employer's, a customer's, or a shared team account), or isn't a trial, stop and tell the learner not to use

@@ -95,13 +95,16 @@ run there. To carry on another day, open that folder in the Code tab again and s
 
 ### Using Codex or Antigravity instead
 
-The tutorial is built and tested in the Claude app. Codex and Antigravity read the same tutor instructions (from
-`AGENTS.md`), and you start it the same way: open a folder, paste the line above. Expect a few differences:
+The tutorial is built and tested in the Claude app (where browser use is usually already installed). Codex and
+Antigravity read the same tutor instructions (from `AGENTS.md`), and you start it the same way: open a folder, paste
+the line above. You can also switch between Claude Code, Codex, and Antigravity at any time by opening the
+`f1-tutorial` folder in that app and typing **Start the F1 tutorial**. Expect a few differences:
 - **Codex** keeps internet access off unless a folder allows it. Approve the download when it asks; after setup, trust
   the `f1-tutorial` folder when Codex asks, so the lessons can reach your trials.
 - **Antigravity** asks before running each command unless you add `bin/f1` to the allow list in its settings. Before
-  starting Lesson 1, install the **Chrome DevTools** plugin (or use `/browser`) if Antigravity asks — that lets it
-  open Snowflake, Fivetran, and dbt tabs, paste scripts, and point at buttons for you.
+  starting Lesson 0, the tutor checks that Chrome browser control works (using Node.js/`npx`, the `chrome-devtools`
+  MCP server in `~/.gemini/config/mcp_config.json`, and `chrome://inspect/#remote-debugging` enabled in Chrome) and
+  walks you through anything missing — or you can switch to Claude Code or Codex instead.
 - If your app can't drive a browser, you open the websites yourself and the tutor walks you through each step.
 - `bin/f1 setup` and `bin/f1 mcp add claude` wire up the analyst's MCP tools for Claude Code, Codex, and Antigravity
   (`.agents/plugins/f1-analyst/`), so Lessons 4 to 6 work across all three.

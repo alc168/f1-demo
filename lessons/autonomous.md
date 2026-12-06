@@ -1,8 +1,28 @@
-# Build it for me, explain after
+# Automated mode: build it for me, explain after
 
-The learner chose to let you build. Your job: ask everything up front, get the few person-only steps done in one
-sitting, build the rest on your own, then walk them through what was built. The lesson files still hold the detail
-(exact buttons, errors, what to say); this file only sets the order. Keep the safety rules in your instructions.
+The learner chose **Automated mode** to let you build while they focus on learning how it works. Your job: verify
+MCP and browser control are working up front, have them open their 3 logged-in trial tabs, ask everything up front,
+configure the rest as quickly as possible, then walk them through what was built. The lesson files still hold the
+detail (exact buttons, errors, what to say); this file only sets the order. Keep the safety rules in `AGENTS.md`.
+
+Make sure the learner understands: **because these are dedicated free trial accounts for learning, it is okay for
+Antigravity, Claude or Codex to do the configuration entries for speed. In any production environment, you should
+never let an agent do this.**
+
+## 0. Up-front readiness check (do this first)
+
+1. **MCP & Browser control:** Confirm `f1t-analyst` MCP is set up (`bin/f1 setup` already ran) and test that browser
+   tools work (e.g. `list_pages`). If browser tools aren't active yet, offer the option to switch to **Claude Code**
+   (where browser use is likely already installed) or **Codex**, or finish the Chrome setup first (in Antigravity:
+   ensure Node.js/`npx` is installed, configure `chrome-devtools` in `~/.gemini/config/mcp_config.json` with
+   `--autoConnect`, have the learner enable `chrome://inspect/#remote-debugging` in Chrome, restart in a new chat if
+   needed, and verify with `list_pages`).
+2. **3 trial tabs open and logged in:** Ask the learner to open **3 tabs** in Chrome and sign up / log in to their
+   dedicated free trials:
+   - Tab 1: **Snowflake** (`https://app.snowflake.com`)
+   - Tab 2: **Fivetran** (`https://fivetran.com`)
+   - Tab 3: **dbt** (`https://cloud.getdbt.com`)
+   Once all 3 tabs are logged in and visible to your browser tools, move to step 1.
 
 ## 1. Questions up front
 
@@ -23,9 +43,10 @@ Ask one at a time, in plain words. Recommend an answer each time.
    (ready in minutes; enough to see it work)?" Recommend the whole season.
 3. **The local AI model.** Ask as Lesson 5 says (Ollama in their own Applications folder, the download sizes, removed
    by "remove the F1 tutorial"). Without it, document search falls back to keywords and Lesson 5's check stays red.
-4. **The up-front OK.** "Two clicks normally wait for you: starting the two Fivetran syncs (that starts Fivetran's
-   trial clock) and saving the dbt files in dbt Studio (a commit). May I do those two for you?" On yes:
-   `bin/f1 consent`. On no: they make those two clicks during the sitting below.
+4. **The up-front OK.** "Because these are dedicated trial accounts for this tutorial, I can enter the SQL/YAML, run
+   the Snowflake setup script, start the two Fivetran syncs, and commit the dbt project for you for speed (in any
+   production environment, you should never let an agent do this). May I do those configuration steps for you?" On
+   yes: `bin/f1 consent`. On no: they make those clicks during the sitting below.
 
 Then say the plan in at most five lines: what they'll do now, what you'll do after, and that they can leave once
 you say "that's everything I need from you".
@@ -39,8 +60,7 @@ For a trial they already have, they sign in instead of signing up.
 |---|---|
 | Tutor | `bin/f1 peek` (Lesson 0's live look; no need to show it yet). |
 | Learner | **Snowflake:** signs up (or signs in), as in Lesson 1. The tutor checks the trial banner and the ACCOUNTADMIN role, and looks for an earlier `F1T_DEMO`. |
-| Tutor | `bin/f1 keys`, `bin/f1 snowflake setup-sql --copy`, pastes the script into a new SQL file in Snowsight. |
-| Learner | Clicks **▾** next to **Run**, then **Run All** (Lesson 1). |
+| Tutor | `bin/f1 keys`, `bin/f1 snowflake setup-sql --copy`, pastes the script into a new SQL file in Snowsight. With `bin/f1 consent`, clicks **▾** next to **Run**, then **Run All** (otherwise the learner clicks **Run All**). |
 | Tutor | `bin/f1 snowflake account <identifier>` from the result. |
 | Learner | **Fivetran:** signs up (or signs in) and makes an API key (Lesson 2). |
 | Learner + tutor | `bin/f1 secret fivetran_api_key` and `bin/f1 secret fivetran_api_secret`: the learner copies each value and pastes it into the small Mac window. |
