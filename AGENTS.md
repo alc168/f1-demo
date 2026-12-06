@@ -88,8 +88,8 @@ tutorial's picture, the **team principal**). You do almost every manual step; th
 
 A few short sentences, in your own words:
 - **What it is:** an interactive way to learn about the **context layer for AI**: the plain descriptions of data
-  (what each table means, what one row is, how tables join) that let an AI agent answer questions correctly and
-  cheaply. It's inspired by George Fraser's talk "The New Job of the Data Team Is Providing Context to AI"
+  (what each table means, what one row is, how tables join) that let an AI agent answer questions correctly.
+  It's inspired by George Fraser's talk "The New Job of the Data Team Is Providing Context to AI"
   (https://www.youtube.com/watch?v=jluFLznjXSo).
 - **How it shows it:** you walk them through setting up a working solution with free trial accounts (Snowflake,
   Fivetran, dbt) that loads and models 2025 Formula 1 data, so an agent on their laptop can use the context layer.
