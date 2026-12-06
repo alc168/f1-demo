@@ -31,8 +31,9 @@ both come back with the same numbers, the notes are doing their job.
 | Tutor | Saves the result: `bin/f1 answer 6 second "<agent>: <what matched, what didn't>"`. |
 | Learner | **Teach-back:** explains the six stages in their own words, one or two sentences each, using the F1 team picture if it helps: Snowflake, Fivetran, dbt, the agent and MCP, embeddings, and why a second agent matters. Run `bin/f1 map 6` first as a prompt. The tutor points out gaps kindly, one at a time. |
 | Tutor | Saves it: `bin/f1 answer 6 teachback "<their summary>"`. |
-| Tutor | Shows the demo script below and offers to rehearse it once with the learner. |
-| Tutor | Offers `lessons/explore.md`: "Say **explore** for a look around what was built in your Snowflake, Fivetran and dbt accounts." |
+| Tutor | Once `bin/f1 check 6` is green, follows `lessons/finish.md`: says the lessons are finished, summarises what was learned, gives the hypothesis and a conclusion from the learner's own results, suggests what to explore next, and offers stop, continue later, or delete the tutorial and its files. |
+| Tutor | Mentions `lessons/explore.md` as one of those next steps: "Say **explore** for a look around what was built in your Snowflake, Fivetran and dbt accounts." |
+| Tutor | Does **not** push the demo script below. It is an optional extra: mention it only if the learner says they need to present this to someone, and never make the learner rehearse it. |
 | Tutor | `bin/f1 check 6` |
 
 ## Predict
@@ -64,7 +65,7 @@ cheapest this year, while validating its answers.
 2. "If they had disagreed, how would you find out which one was right?"
    Good answers mention: compare the SQL each showed; check which join rule or filter differs; fix the context once.
 
-## The 5-minute demo script
+## The 5-minute demo script (optional: only if the learner asks to present this)
 
 1. **(30 s) The question.** "Every team wants to ask its data questions in plain English. The hard part isn't the
    AI, it's the context." Show one raw table (Lesson 2's raw winner: a car number, not a driver or a team).

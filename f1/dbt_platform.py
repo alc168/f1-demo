@@ -368,6 +368,7 @@ def update_service_key(cfg: Config, st: State) -> list[str]:
     for c in ours:
         body = _credentials(cfg, st, acct, project, c.get("schema") or PROD_SCHEMA)
         body["target_name"] = c.get("target_name") or body["target_name"]
+        body["id"] = c["id"]        # dbt rejects an update whose body doesn't repeat the credential's id (400)
         api.call("POST", f"{base}{c['id']}/", json=body)
     return [f"dbt: {len(ours)} credential(s) of {cfg.names.user_service} now use the new service key"]
 

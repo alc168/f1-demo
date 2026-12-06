@@ -32,6 +32,10 @@ def cmd_status(cfg, st, a) -> int:
                " Current data and search readiness are shown below."))
     else:
         print(f"Next: Lesson {nxt}, {progress.TITLES[nxt]} (lessons/{lesson_file(cfg, nxt)}.md)")
+    if st.is_done(max(progress.TITLES)):
+        print("The lessons are finished" + ("" if nxt is None else f" (Lesson {nxt}'s check has not passed yet: say so)") +
+              ". Follow lessons/finish.md: what was learned, the hypothesis and conclusion, what to explore next, and "
+              "the choice to stop, continue later, or delete the tutorial and its files.")
     if done and not a.quick:
         for line in progress.running(cfg, st):
             ui.info(f"Still running: {line}")
