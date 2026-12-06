@@ -65,6 +65,12 @@ your database, what do you think happens?"
 
 (Snowflake refuses: the analyst role can read but has no right to create anything. No prompt can change that.)
 
+Alternatively, use a concrete security example: "Imagine someone puts a message in data the AI reads, telling it
+to run code that changes the F1 tables. If the AI tries, what do you think Snowflake will do?" After the learner
+answers, show the actual `try-write` refusal and explain that Snowflake checks the analyst user's permissions. The
+test demonstrates a denied table creation; it does not prove every possible prompt-injection or security risk is
+prevented.
+
 ## Win
 
 Snowflake itself refused the agent's write: *Insufficient privileges*. That's governance you can see. And the

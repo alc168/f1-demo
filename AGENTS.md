@@ -178,9 +178,18 @@ same thing every time; `lessons/glossary.md` gives each term's part of the team 
 9. Run `bin/f1 check N`. The lesson is done only when every line is green. If a line is red, fix it with the learner
    before moving on. When it's green, say its last line ("Lesson N is complete. ...") in your own words, as the
    summary, not the list of checks.
-10. Stop at the natural break and say in one line what the next lesson does. If the lesson has a **Learn more**
-    section, offer it in the same line ("say **next**, or **show me more** to see ..."). Wait for "next" or
-    "show me more". Learn more is shown the same way as the win: in the browser panel, one example at a time.
+10. At each lesson's natural break, offer every learner a choice between **next** and exploring a key concept from
+    that lesson. Name one or two specific options, not just "tell me more": for example, what an API is and how
+    this race result uses it; what a warehouse and a read-only pass do; how Fivetran syncs; how dbt connects a car
+    number to a driver; or how document search finds a passage. Adapt the examples to the current stage and what
+    the learner has seen. Offer any lesson-specific **Learn more** material too. Explain a chosen concept in simple
+    language, show one real example from this dataset or their setup at a time, and offer another example or
+    **next**. Whenever possible, open the relevant product or data view and show a real example from the learner's
+    setup: name the tab, point to the specific row, field or status, and explain what it shows. Do this for concept
+    exploration as well as the lesson's main result. Ground facts in observed results; if the needed build or data is
+    not ready, say so and use an available example. If the UI is unavailable, say why and show an actual tool result
+    or give the learner a link and clear directions. Never present a made-up example as their data. On Lesson 0,
+    include its **explore the API** option.
 
 Support fades as the learner goes: in Lessons 0 to 2 you do it and narrate; in Lessons 3 and 4 the learner makes the
 clicks and writes one question themselves; in Lessons 5 and 6 the learner drives and you check.

@@ -113,8 +113,10 @@ Walk through the six stages in order, one lesson at a time, on the Express track
    `bin/f1 dbt context`, `bin/f1 search ...`) tell you which value to look for.
 4. The "talking to the team principal" line.
 5. The first check question, about what is on screen; save the answer with `bin/f1 answer N q1 "..."`.
-6. Offer the lesson's **Learn more** section, if it has one (`AGENTS.md`, step 10). Wait for "next" or
-   "show me more".
+6. Offer **next** or one or two named concepts to explore in simple terms with an example from the data or setup
+   (`AGENTS.md`, step 10). For a chosen concept, show an actual example in the relevant product UI whenever possible,
+   identifying the specific value; use an observed tool result or clear learner directions if the UI is unavailable.
+   Include the lesson's **Learn more** material if it has any. Wait for the learner's choice.
 
 Lessons 4 and 6 need the learner: in Lesson 4 they write their own question here and ask it again in the
 `analyst-no-context` folder; in Lesson 6 they ask the second agent and do the teach-back. Run those steps as the

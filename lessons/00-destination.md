@@ -105,6 +105,20 @@ work. A pipeline plus context makes answers consistent, fast and governed.
 - **A window asks to install "command line developer tools".** Something called the Mac's built-in `python3` or
   `git`. Ask the learner to click **Not Now**; the tutorial doesn't need them.
 
+## Explore the API (optional, all tracks)
+
+After Lesson 0 passes its checks, offer a choice: **what is an API?**, **explore this API** to see how the result
+becomes a name, or **next** to continue to Snowflake. Explain an API in plain language as a way for programs to
+request information or actions from another service, and use this race result as the concrete example. If the
+learner chooses to explore the API, show one example at a time in the browser:
+
+1. Return to the race result at `https://api.openf1.org/v1/session_result?session_key=9947&position=1` and point
+   out `driver_number` and `session_key`. The address asks for first place in one session.
+2. Open `https://api.openf1.org/v1/drivers?session_key=9947&driver_number=4` and show how the same session and
+   car number return a driver's name and team. Explain that the parameters after `?` narrow the request.
+3. Ask whether they want another API example, an explanation of the addresses, or **next**. Use live results or
+   clearly label the saved fallback if the API is unavailable; do not promise an exhaustive result from one call.
+
 ## Tell me more (Deep track)
 
 - An API answers one question at a time. A warehouse holds the whole history, so you can ask questions nobody
