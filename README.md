@@ -99,7 +99,9 @@ The tutorial is built and tested in the Claude app. Codex and Antigravity read t
 `AGENTS.md`), and you start it the same way: open a folder, paste the line above. Expect a few differences:
 - **Codex** keeps internet access off unless a folder allows it. Approve the download when it asks; after setup, trust
   the `f1-tutorial` folder when Codex asks, so the lessons can reach your trials.
-- **Antigravity** asks before running each command unless you add it to the allow list in its settings.
+- **Antigravity** asks before running each command unless you add `bin/f1` to the allow list in its settings. Before
+  starting Lesson 1, install the **Chrome DevTools** plugin (or use `/browser`) if Antigravity asks — that lets it
+  open Snowflake, Fivetran, and dbt tabs, paste scripts, and point at buttons for you.
 - If your app can't drive a browser, you open the websites yourself and the tutor walks you through each step.
 - `bin/f1 setup` and `bin/f1 mcp add claude` wire up the analyst's MCP tools for Claude Code, Codex, and Antigravity
   (`.agents/plugins/f1-analyst/`), so Lessons 4 to 6 work across all three.
