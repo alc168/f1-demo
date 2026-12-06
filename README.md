@@ -164,8 +164,9 @@ the step 3 commands with network access.
   `~/f1-tutorial` instead: the tutorial's remove command won't delete folders inside a git repository.
 
 **2. Explain, then ask.** In a few short sentences of your own, tell the user:
-- **what it is:** an interactive way to learn about the context layer for AI (the plain descriptions of data that let
-  an AI agent answer questions correctly), inspired by George Fraser's talk linked above;
+- **what it is:** an interactive way to learn about the context layer for AI (the plain descriptions of data that help
+  an AI agent answer questions correctly and cheaply, with fewer queries and lower token spend; an idea the tutorial
+  tests, not a result it promises), inspired by George Fraser's talk linked above;
 - **how it shows it:** you'll walk them through setting up a working solution with free trial accounts (Snowflake,
   Fivetran, dbt) that loads and models 2025 Formula 1 data, so an agent on their laptop can use the context layer;
   along the way they'll see real examples of the context in action (a comparison of answers and SQL);
