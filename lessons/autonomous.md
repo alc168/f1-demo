@@ -49,7 +49,7 @@ For a trial they already have, they sign in instead of signing up.
 | Learner | **dbt:** signs up (or signs in), skips dbt's own setup screens. The tutor runs `bin/f1 dbt host <address>`. The learner makes a personal access token (Lesson 3). |
 | Learner + tutor | `bin/f1 secret dbt_token`, as above. |
 | Tutor | `bin/f1 preflight dbt`. If it lists a project already there, say its suggestion: **delete** a project that looks empty (the learner's click, in dbt) or **reuse** one in use (`--reuse-project`, Lesson 3's reuse steps). Or a new trial. Follow their choice. |
-| Tutor | `bin/f1 dbt setup` (or `--reuse-project`). In Studio: puts in the two files (Lesson 3). With the up-front OK, the tutor clicks **Initialize dbt project** if Studio shows it, and **Commit and sync** (message `F1 tutorial`). Without it, the learner does, with numbered steps. Look at the screen again before every click. |
+| Tutor | `bin/f1 dbt setup` (or `--reuse-project`). In Studio: puts in the two files (Lesson 3). With the up-front OK, the tutor clicks **Initialize dbt project** if Studio shows it, and **Commit and sync** (message `F1 tutorial`). Without it, the learner does, with numbered steps. If Studio protects `main` and shows **Create branch** instead, create `f1`, **Commit and sync**, then **Merge this branch to main**. Look at the screen again before every click. |
 | Tutor | If they said yes to the local model: `bin/f1 ollama all`. If the Mac asks to allow or open Ollama, the learner clicks **Allow** / **Open**. |
 | Tutor | Say: "That's everything I need from you. I'll build the rest now. You can watch, or come back later and say **Start the F1 tutorial**." |
 
