@@ -9,6 +9,7 @@ import base64
 import os
 import re
 import subprocess
+import time
 from pathlib import Path
 
 from cryptography.hazmat.primitives import serialization
@@ -72,7 +73,10 @@ def _load_private(path: Path):
     try:
         return serialization.load_pem_private_key(path.read_bytes(), password=None)
     except FileNotFoundError:
-        raise F1Error(f"missing key file {path}; ask your AI tutor to run: bin/f1 keys") from None
+        raise F1Error(f"missing key file {path}. If Snowflake setup was already done, these keys can't be "
+                      "recovered: restore the folder from a backup, or make new ones with bin/f1 snowflake "
+                      "rotate-keys (running bin/f1 keys alone would break the Snowflake logins). On a fresh "
+                      "start, run bin/f1 keys") from None
 
 
 def public_key_body(path: Path) -> str:
@@ -80,6 +84,38 @@ def public_key_body(path: Path) -> str:
     der = _load_private(path).public_key().public_bytes(serialization.Encoding.DER,
                                                          serialization.PublicFormat.SubjectPublicKeyInfo)
     return base64.b64encode(der).decode()
+
+
+def keys_lost(cfg: Config, st: State, keys_dir: Path = KEYS_DIR) -> list[Path]:
+    """Key files this tutorial made earlier (it recorded them) that are no longer on this Mac."""
+    wanted = {str(p) for p in key_paths(cfg, keys_dir).values()}
+    made = [Path(i["id"]) for i in st.installed
+            if i["kind"] == "file" and i["id"] in wanted and not i.get("existed")]
+    return [p for p in made if not p.exists()]
+
+
+def rotate_keys(cfg: Config, st: State, replace: bool = False, keys_dir: Path = KEYS_DIR) -> list[str]:
+    """Make new key pairs after the old private keys were lost (or on request). Existing key files are only
+    touched with replace=True, and are kept next to the new ones as *.replaced-<time>, never deleted.
+    The new public keys reach Snowflake only when the learner runs the new setup SQL."""
+    paths = key_paths(cfg, keys_dir)
+    present = [p for p in paths.values() if p.exists()]
+    lines = []
+    if present:
+        if not replace:
+            raise F1Error("key files already exist (" + ", ".join(p.name for p in present) + "). If they are "
+                          "the lost-keys case you are not in, leave them; to replace them on purpose, run "
+                          "bin/f1 snowflake rotate-keys --replace (the old ones are kept as *.replaced-<time>)")
+        stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+        for p in present:
+            kept = p.with_name(f"{p.name}.replaced-{stamp}")
+            p.rename(kept)
+            os.chmod(kept, 0o600)
+            st.record("file", str(kept), existed=False)
+            lines.append(f"kept the old key as {kept}")
+        for p in paths.values():          # forget the moved originals; make_keys records the new files
+            st.forget("file", str(p))
+    return lines + make_keys(cfg, st, keys_dir)
 
 
 # SQL -------------------------------------------------------------------------------------------------------------

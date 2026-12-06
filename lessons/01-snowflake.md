@@ -121,6 +121,10 @@ Answer: It can't. The AI signs in as a user whose role can only read. Even if it
   setup script is written. Remove what was made first (`bin/f1 remove --cloud`), or keep the current name.
 - **"Snowflake couldn't find that account".** The identifier was read wrongly. Run the last statement again and save
   the identifier it shows.
+- **The key folder `~/.f1-tutorial` disappears later** (`bin/f1 status` shows a red line; Lesson 1's check says the keys are
+  missing). The private keys can't be recovered. Run `bin/f1 snowflake rotate-keys`, have the learner run the new setup
+  SQL (Run All), then ask permission to send the new service key on and run `bin/f1 snowflake push-keys
+  --share-service-key`. Don't run `bin/f1 keys` alone: it would leave Snowflake with the old public keys.
 - **Pasting into the worksheet does nothing.** Click inside the editor first. If it still doesn't work, the learner
   presses Cmd+V there.
 - **The sign-up page asks to verify the email, or shows a CAPTCHA.** That's the learner's step; wait for "done".

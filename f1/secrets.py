@@ -22,6 +22,28 @@ SECRETS = {
 }
 
 
+# The shortest value that can be this secret. A pasted verification code or a stray word is far shorter, and
+# storing it only fails later, with an error that doesn't say the paste was wrong.
+MIN_LENGTH = {"fivetran_api_key": 8, "fivetran_api_secret": 8, "dbt_token": 20}
+
+
+def problem(name: str, value: str) -> str | None:
+    """Why this value can't be the secret `name`, or None if it looks right. Never repeats the value."""
+    check_name(name)
+    if name == "selftest":
+        return None
+    if any(c.isspace() for c in value):
+        return "it contains a space or line break; copy the value again, only the value itself"
+    if len(value) < MIN_LENGTH[name]:
+        hint = (" A dbt personal access token starts with dbtu_ and is about 55 characters." if name == "dbt_token"
+                else "")
+        return f"it is only {len(value)} characters, too short to be this secret (the Copy button may not have " \
+               f"copied it, so something else was pasted).{hint}"
+    if name == "dbt_token" and value.startswith(("dbtc_", "dbts_")):
+        return "that looks like a dbt service token; the tutorial needs a personal access token (starts with dbtu_)"
+    return None
+
+
 def check_name(name: str) -> str:
     if name not in SECRETS:
         raise F1Error(f"unknown secret '{name}' (known: {', '.join(n for n in SECRETS if n != 'selftest')})")

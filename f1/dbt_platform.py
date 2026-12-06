@@ -352,6 +352,26 @@ def setup(cfg: Config, st: State, reuse: bool = False, progress=print) -> list[s
     return lines
 
 
+def update_service_key(cfg: Config, st: State) -> list[str]:
+    """After the Snowflake keys were rotated: send the service user's current private key to every dbt credential
+    of this project that signs in as that user (Production, and the learner's Studio credentials). Other
+    credentials in a reused project are not touched."""
+    api = Api(cfg, st)
+    acct = api.account_id(st)
+    project = rec_id(st, "dbt_project")
+    if not project:
+        return ["dbt: no project recorded by this tutorial, nothing to update"]
+    base = f"/api/v3/accounts/{acct}/projects/{project}/credentials/"
+    ours = [c for c in api.call("GET", base, params={"limit": 100}) or []
+            if c.get("type") == "snowflake" and c.get("auth_type") == "keypair"
+            and str(c.get("user", "")).upper() == cfg.names.user_service.upper()]
+    for c in ours:
+        body = _credentials(cfg, st, acct, project, c.get("schema") or PROD_SCHEMA)
+        body["target_name"] = c.get("target_name") or body["target_name"]
+        api.call("POST", f"{base}{c['id']}/", json=body)
+    return [f"dbt: {len(ours)} credential(s) of {cfg.names.user_service} now use the new service key"]
+
+
 def set_branch(cfg: Config, st: State, branch: str) -> str:
     """Point the tutorial's own environment (reuse mode) at the branch Studio actually created."""
     branch = branch.strip()

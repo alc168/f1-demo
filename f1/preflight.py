@@ -1,10 +1,13 @@
-"""Look at an existing Fivetran or dbt account before building in it, and say what to reuse or delete.
+"""Look at an existing Fivetran or dbt account before building in it, and say what to reuse or delete; say at
+the start whether OpenF1 is open and whether this chat was opened in the tutorial folder.
 
 Read-only: it never changes anything. Deleting is always the learner's click in the product itself.
 """
 from __future__ import annotations
 
-from . import dbt_platform, fivetran
+from pathlib import Path
+
+from . import dbt_platform, fivetran, openf1
 from .config import Config
 from .state import State
 
@@ -65,3 +68,30 @@ def dbt_account(cfg: Config, st: State) -> list[str]:
                          "bin/f1 dbt setup")
     lines.append("  or start a new dbt trial with another email")
     return lines
+
+
+def openf1_status(cfg: Config, st: State) -> list[str]:
+    """Is OpenF1's free API open right now? It locks during live F1 sessions, which would hit the learner in
+    Lesson 2, so say so at the start and let them choose then."""
+    why = openf1.probe()
+    if not why:
+        return ["OpenF1 is open: the live race data can be loaded in Lesson 2."]
+    return [why,
+            "Lessons 0 and 1 are not affected (Lesson 0 uses a saved copy). In Lesson 2 the learner can load four "
+            "sample races from a saved copy now and the rest of the season later, or wait until the live session "
+            "ends. Mention this now so it is no surprise."]
+
+
+def chat_folder(cfg: Config, st: State, chat_dir: str) -> list[str]:
+    """Was this chat opened in the tutorial folder? The analyst's tools (Lesson 4) load only there: the app reads a
+    project's .mcp.json from the folder a chat starts in, and the installer makes the tutorial folder inside
+    whichever folder the learner chose."""
+    here = Path(chat_dir).expanduser().resolve()
+    kit = cfg.kit_dir.resolve()
+    if here == kit:
+        return [f"This chat was opened in the tutorial folder ({kit}): the analyst's tools will load for Lesson 4."]
+    return [f"This chat was opened in {here}, not in the tutorial folder ({kit}).",
+            "Lessons 0 to 3 work from here, but Lesson 4 needs the analyst's tools, and they load only in a chat "
+            "opened in the tutorial folder. Offer the learner the easy way now: open the tutorial folder itself as "
+            "a project in a new chat (trust it if asked) and say Start the F1 tutorial; it resumes where they are. "
+            "If they would rather carry on here, remind them before Lesson 4."]
