@@ -146,11 +146,15 @@ def test_tutor_folder_gets_tools_and_follows_the_prefix(cfg):
     assert codex["sandbox_workspace_write"]["network_access"] is True
     assert codex["mcp_servers"]["f1t-analyst"]["command"] == mcp_setup.launcher(cfg)
     assert codex["mcp_servers"]["f1t-analyst"]["env"]["F1_CONTEXT"] == "on"
+    agy_cfg = json.loads((cfg.kit_dir / ".agents" / "plugins" / "f1-analyst" / "mcp_config.json").read_text())
+    assert list(agy_cfg["mcpServers"]) == ["f1t-analyst"] and agy_cfg["mcpServers"]["f1t-analyst"]["env"]["F1_CONTEXT"] == "on"
     config.set_prefix(cfg.kit_dir, "F1T2")
     mcp_setup.add_tutor(config.load(cfg.kit_dir))
     assert list(json.loads((cfg.kit_dir / ".mcp.json").read_text())["mcpServers"]) == ["f1t2-analyst"]
     codex = tomllib.loads((cfg.kit_dir / ".codex" / "config.toml").read_text())
     assert list(codex["mcp_servers"]) == ["f1t2-analyst"]
+    agy_cfg = json.loads((cfg.kit_dir / ".agents" / "plugins" / "f1-analyst" / "mcp_config.json").read_text())
+    assert list(agy_cfg["mcpServers"]) == ["f1t2-analyst"]
 
 
 def test_reuse_adds_branch_environment_and_job_only(cfg, tmp_path, dbt, monkeypatch):
