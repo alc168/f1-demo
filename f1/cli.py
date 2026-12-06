@@ -90,7 +90,7 @@ def cmd_peek(cfg, st, a) -> int:
 def cmd_mode(cfg, st, a) -> int:
     st.data["mode"] = a.mode
     st.save()
-    ui.ok(f"mode: {a.mode}" + (" (build first, explain after: lessons/autonomous.md)" if a.mode == "autonomous"
+    ui.ok(f"mode: {a.mode}" + (" (learn while the tutor builds: lessons/autonomous.md)" if a.mode == "autonomous"
                                else " (step by step: lessons 0 to 6)"))
     return 0
 
@@ -492,7 +492,7 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("lesson", type=int)
     c.set_defaults(fn=cmd_check)
     sub.add_parser("peek", help="Lesson 0: ask OpenF1 a live question").set_defaults(fn=cmd_peek)
-    m = sub.add_parser("mode", help="guided (step by step) or autonomous (build first, explain after)")
+    m = sub.add_parser("mode", help="guided (step by step) or autonomous (learn while the tutor builds)")
     m.add_argument("mode", choices=["guided", "autonomous"])
     m.set_defaults(fn=cmd_mode)
     sub.add_parser("consent", help="autonomous mode: the learner agreed the tutor starts the syncs and commits in dbt "

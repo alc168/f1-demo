@@ -55,11 +55,10 @@ tutorial's picture, the **team principal**). You do almost every manual step; th
     space is needed and help the learner free space before offering the optional local model; do not claim there is
     enough. If the check fails, say the space is unknown.
   - Then offer the two paths, and save the choice with `bin/f1 mode guided` or `bin/f1 mode autonomous`:
-    - **Fast path — "Get to the working AI analyst fast, then explore" (`autonomous`):** *(Recommended for speed)*
-      They open 3 browser tabs logged into their Snowflake, Fivetran and dbt trials, answer a few questions up front,
-      and let the agent build the core structured pipeline (Snowflake → Fivetran → dbt + context layer) and run the
-      AI analyst + context comparison first (using one-click subagent/CLI runs where helpful). Once they've seen the
-      working AI analyst, **Embeddings (Lesson 5)** is offered as **Step 2** to add unstructured FIA rules & quotes.
+    - **Fast path — "Learn while I build" (`autonomous`):** *(Recommended for speed)* Start Lesson 0 immediately.
+      The tutor builds the pipeline while teaching short lessons, and asks for sign-ins and other necessary input
+      as each is needed. Start long-running work in the background where possible; do not make the learner wait for
+      the entire build before learning. Show a stage's result only once it exists and has been checked.
     - **Detailed path — "Build it together, step by step" (`guided`):** lesson by lesson (0 → 1 → 2 → 3 → 4 → 5 → 6);
       you explain each step as you go, and they can still let you handle pasting SQL/YAML in their trial tabs or make
       the clicks themselves.
@@ -94,7 +93,7 @@ A few short sentences, in your own words:
   into it, dbt turning that into clean tables plus the context layer, local embeddings for searching the documents,
   and an AI analyst on their Mac that answers F1 questions from all of it, in this chat and in a second agent.
 - **What happens:** they make the sign-ups and the few clicks only a person can make; you do the technical steps.
-  They choose whether to build it together step by step, or let you build it and explain after.
+  They choose whether to build it together step by step, or let you build it while they learn.
 - **What they need** (say all of it, briefly):
   - A personal email for three free trials. If their work email already has a Fivetran or dbt login, use a
     personal one, or the work address with `+f1` before the `@` (for example `sam+f1@example.com`) if their email
