@@ -25,7 +25,7 @@ itself, exactly as recorded, and next time only what's new. Nobody types anythin
 | Tutor | Opens https://fivetran.com/signup in the browser. Says: "Use an email that doesn't already have a Fivetran login, so this trial stays separate from any company account." |
 | Learner | Signs up, confirms the email, and finishes the welcome screens. They don't need to add a connector or destination there: the tutor does that by API. |
 | Learner | Makes an API key. Say: "Bottom left, click **your name**, then **API Key**, then **Generate API key**." Fivetran shows a key and a secret, once; keep that page open. |
-| Tutor | `bin/f1 secret fivetran_api_key`. Say: "In Fivetran, click the **copy** icon next to the **key**. A small Mac window has opened: click in its box, press **Cmd+V**, then **Save**. It goes straight into your Mac's Keychain; I never see it." Wait for "done". |
+| Tutor | `bin/f1 secret fivetran_api_key`. Say: "In Fivetran, click the **copy** icon next to the **key**. A small Mac window has opened (if you don't see it, it may be behind your browser): click in its box, press **Cmd+V**, then **Save**. It goes straight into your Mac's Keychain; I never see it." Wait for "done". |
 | Tutor | `bin/f1 secret fivetran_api_secret`, with the same words for the **secret**. If the Mac asks whether `security` may use the Keychain, the learner clicks **Allow**. |
 | Tutor | `bin/f1 fivetran setup`: creates the destination `F1T_DEMO` pointing at their Snowflake, and Fivetran tests the connection. Show the setup test lines. |
 | Tutor | `bin/f1 fivetran deploy`: uploads both connectors with the small configuration (four 2025 races and the 2023 Singapore press conferences). They start paused. |
