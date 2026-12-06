@@ -11,10 +11,8 @@ Claude is your tutor and does the technical work; you learn what each piece does
 use a command line. The whole tutorial takes anywhere from 20 minutes to a couple of hours, depending on your
 choices.
 
-> **Status: complete draft, run end to end once.** Lessons 0 to 6 and the closing page have been run start to finish
-> in a real set of trial accounts (Claude app on a Mac, Codex as the second agent). That run used the saved
-> four-race sample because OpenF1 was locked by a live F1 session, so the whole-season load and the FIA regulations
-> and glossary have not yet been exercised end to end.
+> **Status: still in development.** The tutorial has been run several times, start to finish, in real trial accounts,
+> and it keeps changing as those runs show what to fix. Expect rough edges.
 
 ## The idea
 
