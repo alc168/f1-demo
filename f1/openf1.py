@@ -40,6 +40,24 @@ def _get(path: str) -> list:
     return data
 
 
+def probe() -> str | None:
+    """Is OpenF1 serving requests right now? None if it is, otherwise one plain sentence saying why not.
+
+    One small request, no pause: Lesson 2 asks this before it uploads the race connector, so a locked API
+    (live F1 session) becomes a choice for the learner, not a failed sync.
+    """
+    req = urllib.request.Request(BASE + "meetings?year=2025&meeting_key=1277", headers={"User-Agent": "f1-tutorial"})
+    try:
+        with urllib.request.urlopen(req, timeout=30):
+            return None
+    except urllib.error.HTTPError as e:
+        if e.code == 401:
+            return "OpenF1 is refusing requests: a live F1 session is on (HTTP 401)"
+        return f"OpenF1 answered HTTP {e.code}"
+    except (urllib.error.URLError, TimeoutError) as e:
+        return f"could not reach OpenF1 ({getattr(e, 'reason', e)})"
+
+
 def fetch_live() -> dict:
     meetings = _get("meetings?year=2025&country_name=United%20Kingdom")
     if not meetings:

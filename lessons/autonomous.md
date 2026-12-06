@@ -69,7 +69,7 @@ For a trial they already have, they sign in instead of signing up.
 | Tutor | `bin/f1 snowflake account <identifier>` from the result. |
 | Learner | **Fivetran:** signs up (or signs in) and makes an API key (Lesson 2). |
 | Learner + tutor | `bin/f1 secret fivetran_api_key` and `bin/f1 secret fivetran_api_secret`: the learner copies each value and pastes it into the small Mac window. |
-| Tutor | `bin/f1 preflight fivetran`: say its lines in plain words. Ask separately before sending the Snowflake service private key to Fivetran. Only on approval, run `bin/f1 fivetran setup --share-service-key` and `bin/f1 fivetran deploy` (four races first; it's quick and proves the path). |
+| Tutor | `bin/f1 preflight fivetran`: say its lines in plain words. Ask separately before sending the Snowflake service private key to Fivetran. Only on approval, run `bin/f1 fivetran setup --share-service-key` and `bin/f1 fivetran deploy` (four races first; it's quick and proves the path). If it says OpenF1 is locked (a live F1 session), nothing was uploaded: ask the learner once, in plain words, whether to **load the sample now** (`bin/f1 fivetran deploy --sample`: the same four races from the saved copy that ships with the tutorial; the rest of the season later) or wait for the session to end (`lessons/02-fivetran.md`, "OpenF1 is locked: the sample data"). |
 | Tutor or learner | With the up-front OK: `bin/f1 fivetran start`. Without it: the learner clicks **Start initial sync** on both connections. |
 | Learner | **dbt:** signs up (or signs in), skips dbt's own setup screens. The tutor runs `bin/f1 dbt host <address>`. The learner makes a personal access token (Lesson 3). |
 | Learner + tutor | `bin/f1 secret dbt_token`, as above. |
@@ -86,7 +86,9 @@ without waiting for unrelated background work. If a task needs a finished sync, 
 1. `bin/f1 fivetran status` every minute or so until both connections show a last success.
 2. `bin/f1 check 0`, `bin/f1 check 1`, `bin/f1 check 2`. Fix any red line (the lesson's "Common errors").
 3. If they chose the whole season: `bin/f1 fivetran widen`, then `bin/f1 fivetran start` with the up-front OK
-   (otherwise ask them to click **Sync now** on both connections when they're back).
+   (otherwise ask them to click **Sync now** on both connections when they're back). If `widen` says OpenF1 is locked,
+   it changed nothing: carry on with the sample (Lessons 3 and 4 work with the four races), and try `widen` again
+   later. `bin/f1 status` reminds you while only the sample is loaded.
 4. `bin/f1 dbt run --wait 15`, then `bin/f1 check 3`.
 5. `bin/f1 mcp add analysts` (sets up `analyst/` and `analyst-no-context/` so the learner can jump straight into
    testing the working AI analyst and the with/without-context comparison right away).

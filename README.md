@@ -67,6 +67,9 @@ Good to know before you start:
 - You can use new free trials or ones you already have; Claude checks existing ones first and suggests what, if
   anything, to reuse or delete.
 - The Fivetran and dbt trials last 14 days, so do Lessons 2 and 3 within two weeks of each other.
+- OpenF1, the free source of the race data, locks its API during live F1 sessions (race weekends). If that happens
+  in Lesson 2, you're offered a **sample**: the same four 2025 races, from a saved copy that ships with the tutorial,
+  so you can carry on now and load the rest of the season later, once OpenF1 is open again.
 - Websites open in a browser panel next to the chat. Claude points at the buttons; you type your own details and
   passwords.
 - Now and then the app or your Mac asks you to **Allow** something (a website, a small Keychain window, the
@@ -184,12 +187,23 @@ F1 tutorial**. Offer to open it for them if the app permits.
 
 ## Credits
 
-- Race data from [OpenF1](https://openf1.org), a free, unofficial API. Documents from the
-  [FIA](https://www.fia.com/regulations) (regulations and press-conference transcripts).
+- Race data from [OpenF1](https://openf1.org) ([github.com/br-g/openf1](https://github.com/br-g/openf1)), a free,
+  unofficial, community-run API, licensed under
+  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Thank you to the OpenF1 project. The saved
+  copies in this package ([`connectors/openf1/snapshot/`](connectors/openf1/snapshot/README.md) and
+  `lessons/data/british-gp-2025.json`) are OpenF1 data under that same licence.
+- Documents from the [FIA](https://www.fia.com/regulations) (regulations and press-conference transcripts).
 - Original demo: [fivetran/f1-demo](https://github.com/fivetran/f1-demo).
-- This is an unofficial learning project. It is not associated with Formula 1 or the FIA.
+- This is an unofficial learning project. Neither it nor OpenF1 is associated with, affiliated with, endorsed or
+  sponsored by Formula One World Championship Limited, Formula One Management, Formula One Licensing B.V. or the FIA.
+  F1, FORMULA ONE and FORMULA 1 are trademarks of Formula One Licensing B.V.
 
 ## Licence
 
-[MIT](LICENSE): free to use, change and share, including commercially; keep the copyright notice. Parts adapted from
-[fivetran/f1-demo](https://github.com/fivetran/f1-demo) keep Fivetran's MIT notice as well.
+**This is a non-commercial software package for educational purposes only.**
+
+- **Code:** [MIT](LICENSE); keep the copyright notice. Parts adapted from
+  [fivetran/f1-demo](https://github.com/fivetran/f1-demo) keep Fivetran's MIT notice as well.
+- **OpenF1 data** (the saved copies listed under [Credits](#credits)):
+  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): credit OpenF1, no commercial use, and share
+  any changed version under the same licence. See [`connectors/openf1/snapshot/LICENSE`](connectors/openf1/snapshot/LICENSE).

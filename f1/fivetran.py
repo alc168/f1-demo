@@ -174,9 +174,40 @@ def connections(api: Api, gid: str) -> dict[str, dict]:
     return {c.get("schema"): c for c in api.items(f"/groups/{gid}/connections")}
 
 
-def deploy(cfg: Config, st: State, size: str = "small", which: tuple[str, ...] = CONNECTORS) -> list[str]:
+def configuration_name(which: str, size: str) -> str:
+    """The configuration file to deploy. "sample" is the race connector reading its bundled saved copy of four
+    races (no OpenF1 needed); the documents connector has no such thing, so it takes its small configuration."""
+    return "small" if size == "sample" and which != "openf1" else size
+
+
+def require_openf1_open(size: str) -> None:
+    """OpenF1 locks its free API during live F1 sessions (HTTP 401). Say so now, and give the learner the choice,
+    instead of uploading a connector whose first sync is certain to fail."""
+    from . import openf1
+    why = openf1.probe()
+    if not why:
+        return
+    if size == "full":
+        raise F1Error(
+            f"{why}. The rest of the season can only be loaded while OpenF1 is open: the saved copy covers the "
+            "four sample races only. Nothing was changed, and what is already loaded stays. Try again after the "
+            "live session ends.")
+    raise F1Error(
+        f"{why}. Ask the learner which they prefer: (1) load the SAMPLE data now: the four 2025 races, from a saved "
+        "copy that ships with the tutorial; the rest of the season follows later, once OpenF1 is open "
+        "(bin/f1 fivetran deploy --sample, then later bin/f1 fivetran widen); or (2) wait until the live session "
+        "ends, then run this again. Nothing was uploaded.")
+
+
+def deploy(cfg: Config, st: State, size: str = "small", which: tuple[str, ...] = CONNECTORS,
+           preflight: bool = True) -> list[str]:
     """Upload the connector code with `fivetran deploy`. New connections start paused: the learner starts the
-    first sync in Fivetran (that starts the trial clock)."""
+    first sync in Fivetran (that starts the trial clock).
+
+    size is "small" (four races), "sample" (the same four races from the saved copy, for when OpenF1 is locked) or
+    "full" (the whole season). Small and full need OpenF1 to be open, and say so before uploading if it isn't."""
+    if preflight and "openf1" in which and size != "sample":
+        require_openf1_open(size)
     api = Api(cfg)
     gid = group_id(st)
     fivetran_cli = cfg.kit_dir / ".venv" / "bin" / "fivetran"
@@ -188,7 +219,8 @@ def deploy(cfg: Config, st: State, size: str = "small", which: tuple[str, ...] =
         env = {**os.environ, "PATH": f"{fivetran_cli.parent}{os.pathsep}{os.environ.get('PATH', '')}",
                "FIVETRAN_API_KEY": api.deploy_key, "FIVETRAN_DESTINATION_NAME": cfg.names.fivetran_group,
                "FIVETRAN_CONNECTION_NAME": name}
-        r = subprocess.run([str(fivetran_cli), "deploy", "--configuration", f"configuration.{size}.json",
+        r = subprocess.run([str(fivetran_cli), "deploy", "--configuration",
+                            f"configuration.{configuration_name(w, size)}.json",
                             "--python-version", "3.12", "--yes"], cwd=folder, env=env, capture_output=True, text=True)
         out = (r.stdout + r.stderr).replace(api.deploy_key[:8], "********")
         if r.returncode != 0:
@@ -199,9 +231,11 @@ def deploy(cfg: Config, st: State, size: str = "small", which: tuple[str, ...] =
             raise F1Error(f"deployed {name}, but Fivetran doesn't list it; run bin/f1 fivetran status")
         st.record("fivetran", f"connection:{conn['id']}", existed=before is not None and not
                   any(i["id"] == f"connection:{conn['id']}" for i in st.installed), type="connection", name=name)
-        st.set_fact(f"fivetran_{w}_size", size)
+        st.set_fact(f"fivetran_{w}_size", configuration_name(w, size))
         st.save()
-        lines.append(f"{'updated' if before else 'created'} connection {name} ({size} configuration), "
+        what = "sample configuration: saved copy of four races" if configuration_name(w, size) == "sample" \
+            else f"{configuration_name(w, size)} configuration"
+        lines.append(f"{'updated' if before else 'created'} connection {name} ({what}), "
                      f"{'paused' if conn.get('paused') else 'running'}")
     return lines
 

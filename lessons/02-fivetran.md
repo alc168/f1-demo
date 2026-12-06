@@ -28,12 +28,12 @@ itself, exactly as recorded, and next time only what's new. Nobody types anythin
 | Tutor | `bin/f1 secret fivetran_api_key`. Say: "In Fivetran, click the **copy** icon next to the **key**. A small Mac window has opened (if you don't see it, it may be behind your browser): click in its box, press **Cmd+V**, then **Save**. It goes straight into your Mac's Keychain; I never see it." Wait for "done". |
 | Tutor | `bin/f1 secret fivetran_api_secret`, with the same words for the **secret**. If the Mac asks whether `security` may use the Keychain, the learner clicks **Allow**. |
 | Tutor | Ask separately: "May I send the Snowflake service user’s private key to Fivetran so it can connect?" Only on yes, run `bin/f1 fivetran setup --share-service-key`: creates the destination `F1T_DEMO` pointing at their Snowflake, and Fivetran tests the connection. Show the setup test lines. |
-| Tutor | `bin/f1 fivetran deploy`: uploads both connectors with the small configuration (four 2025 races and the 2023 Singapore press conferences). They start paused. |
+| Tutor | `bin/f1 fivetran deploy`: first asks OpenF1 whether it is open, then uploads both connectors with the small configuration (four 2025 races and the 2023 Singapore press conferences). They start paused. **If OpenF1 is locked** (a live F1 session; HTTP 401), deploy uploads nothing and says so: see "OpenF1 is locked: the sample data" below, and ask the learner that one question before going on. |
 | Learner | Answers the predict question. |
 | Learner | Opens each connection (the tutor gives the links from `bin/f1 fivetran status`) and clicks **Start initial sync**. That starts the trial's clock, which is why it's the learner's click. |
 | Tutor | `bin/f1 fivetran status` every minute or so, until both show a last success (usually 2 to 5 minutes). Meanwhile, use "tell me more" material or the team principal question. |
 | Tutor | `bin/f1 fivetran raw-winner`: the 2025 Singapore race winner, straight from the raw table. |
-| Tutor | Recommends the full season now: "Shall I switch both connectors to the whole 2025 season? It loads in the background over a few hours, so it's ready by Lesson 4. I recommend yes." On yes: `bin/f1 fivetran widen`, then the learner opens each connection and clicks **Sync Now** (top right). On no: Lesson 4 works with the four races, and you can widen later. |
+| Tutor | Recommends the full season now: "Shall I switch both connectors to the whole 2025 season? It loads in the background over a few hours, so it's ready by Lesson 4. I recommend yes." On yes: `bin/f1 fivetran widen`, then the learner opens each connection and clicks **Sync Now** (top right). On no: Lesson 4 works with the four races, and you can widen later. If OpenF1 is locked, `widen` refuses and changes nothing: say so, and offer it again once the live session is over (`bin/f1 status` reminds you while only the sample is loaded). |
 | Tutor | `bin/f1 check 2` |
 | Tutor | If the full season is loading, suggest a natural stopping point: "Lesson 3 is next. After it, a good place to pause is before Lesson 4, so the season can finish loading." |
 
@@ -84,7 +84,36 @@ Fivetran does that for hundreds of sources, and the Connector SDK covers the rar
     So the winner of the Singapore Grand Prix was... car <number>. Still a number, not a name.
 
 `bin/f1 check 2` shows green lines for the key, the destination, both first syncs, three tables with rows, and
-`_fivetran_synced`, then "Lesson 2 is complete."
+`_fivetran_synced`, then "Lesson 2 is complete." After a sample load it also shows a line saying the race data is the
+sample (four races, from the saved copy).
+
+## OpenF1 is locked: the sample data
+
+OpenF1 locks its free API while a live F1 session is on (race weekends), so the race data can't be fetched. That is
+a real-world limit, and the reason pipelines load on a schedule. The tutorial ships a **saved copy** of the four
+races it loads first (OpenF1 data, saved from an earlier load), so a lock never has to stop a learner. In plain words,
+ask one question, with both choices:
+
+- **Load the sample now (recommended if they're keen to continue):** the same four 2025 races, from the saved copy
+  that ships with the tutorial. Everything after works as normal, because the tables are the same ones. The rest of
+  the season comes later, once OpenF1 is open: nothing is thrown away.
+- **Wait** until the live session is over, then run `bin/f1 fivetran deploy` again. Meanwhile, the documents
+  connection can still load, and Lesson 3's dbt sign-up can wait.
+
+On the sample: `bin/f1 fivetran deploy --sample` (it updates the connection if it exists; documents load their usual
+small configuration). The learner starts both first syncs as usual. Be honest in the lesson: this data is a saved
+copy, not a live pull. Rows from the copy are marked `available_saved_copy` in `F1T_OPENF1.SYNC_STATUS`: **Show it**
+with `select endpoint, status, row_count from F1T_DEMO.F1T_OPENF1.SYNC_STATUS limit 5;`, and point at the `status`
+column. Then carry on with the lesson (the Singapore result, `bin/f1 fivetran raw-winner`, is in the copy).
+
+**The rest later.** While only the sample is loaded, `bin/f1 status` says so. When OpenF1 is open again (a quick
+`bin/f1 fivetran widen`; it refuses while OpenF1 is still locked and changes nothing), offer the whole season as in
+the steps above: deploy the full configuration, then the learner clicks **Sync Now**. The four sample races are already
+loaded and are not fetched again. The saved copy covers those four races only: it never stands in for the full
+season, so the full configuration always needs OpenF1.
+
+Credit and licence: the saved copy is OpenF1's data under CC BY-NC-SA 4.0, for non-commercial, educational use (see
+`connectors/openf1/snapshot/README.md`). This tutorial is an educational project, so it fits; mention it if asked.
 
 ## Common errors
 
@@ -100,8 +129,13 @@ Fivetran does that for hundreds of sources, and the Connector SDK covers the rar
   Sign up again with a personal email.
 - **A setup test fails** in `bin/f1 fivetran setup --share-service-key`. Usually Lesson 1's script didn't finish. Run `bin/f1 check 1`
   first; when it's green, run `bin/f1 fivetran setup --share-service-key` again.
-- **The openf1 sync fails with HTTP 401.** A live F1 session is on, and OpenF1 locks its free API until it ends. The
-  connector picks up where it stopped on the next sync; nothing to fix.
+- **`bin/f1 fivetran deploy` says OpenF1 is locked.** A live F1 session is on (HTTP 401), and OpenF1 locks its free
+  API until it ends. Nothing was uploaded. Give the learner the choice in "OpenF1 is locked: the sample data" below.
+- **The openf1 sync fails with HTTP 401 (the lock started after the deploy).** The connection's error reads
+  `401 Client Error: Unauthorized for url: https://api.openf1.org/...`; no rows were loaded and nothing is wrong in
+  Snowflake. Give the learner the same choice: wait (the connection retries by itself every 6 hours, or **Sync Now**
+  after the session ends), or `bin/f1 fivetran deploy --sample`, which updates the same connection to read the saved
+  copy; then the learner clicks **Sync Now** (or **Start initial sync**, if it never ran).
 - **A sync is still running after 15 minutes.** The first sync of the small configuration takes minutes, not hours.
   Check the connection's log in Fivetran for an error and say what it shows.
 
@@ -155,6 +189,9 @@ configuration, pick a race from `F1T_OPENF1.SESSIONS`.
 
 ## Tell me more (Deep track)
 
+- *(Deep)* The race connector's configuration has a `data_source` key: `api` (the default for the small and full
+  configurations: never the saved copy), `saved_copy` (the sample configuration) or `api_then_saved_copy` (use the API,
+  and the copy if OpenF1 answers 401). The copy is uploaded with the connector, so it works on Fivetran's servers.
 - *(Deep)* The connectors live in `connectors/` in the tutorial folder: one Python file each. Fivetran runs them on its
   servers on a schedule (every 6 hours here) and keeps their place (the *state*), so a failed sync resumes.
 - The connection name `f1t_openf1` becomes the schema `F1T_OPENF1` in Snowflake: one table per OpenF1 endpoint.
