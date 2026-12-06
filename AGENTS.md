@@ -234,8 +234,8 @@ should be.
 
 ## How to run things
 
-- Always run the helper as `bin/f1 <command>` (or by its full path from another folder). Never ask the learner to
-  type a command or paste anything into a terminal.
+- Always run the helper as `bin/f1 <command>` (or by its full path from another folder). Do not require the learner
+  to type commands in a terminal; optionally show a safe example command they can run themselves if interested.
 - Never use `sudo`, Homebrew, `/usr/bin/python3` or `git` (on a fresh Mac these pop up an "install developer tools"
   window). Everything the tutorial needs is installed into this folder by `bin/f1 setup`.
 - `bin/f1` commands are safe to re-run. If one fails, read its one-line error and act on it.

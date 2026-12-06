@@ -21,3 +21,29 @@ Use only values observed in the learner's account or live source; never present 
 current. Use the configured prefix rather than assuming `F1T`. If a product UI is inaccessible, say so, give the
 learner a link and clear directions, and show a verified tool result as a fallback. Do not capture screens containing
 passwords, API keys, tokens or private keys; let the learner handle those screens privately.
+
+## Make the API tangible
+
+Offer an optional command the learner can copy into their own Terminal and run. Explain each part in plain words and
+show the observed response; they never need to use Terminal to complete the tutorial. For example, after checking
+the live result for this session, show:
+
+```bash
+curl -sS 'https://api.openf1.org/v1/drivers?session_key=9947&driver_number=4'
+```
+
+Explain that `curl` requests data, the address selects the drivers endpoint, and the values after `?` filter the
+session and car number. Compare its `full_name` and `team_name` with the result row. The learner can change the car
+number to explore. If the tutor can run it, show the actual output. If Terminal control or network access is
+unavailable, say so and use the live browser result or label a saved copy as such; don't claim to have opened or
+run something you couldn't access.
+
+## Think about scale
+
+When exploring Snowflake, open the actual database explorer and warehouse list. Point to a few observed raw tables,
+the modelled and context schemas, and the tutorial warehouse's current size and status. Explain storage versus
+computing, and connect suspension and workload size to costs without promising a particular saving. Ask what would
+change with hundreds of sources, many teams and many AI agents: how would they find the right table, know what it
+means, tell whether it is fresh, control access and provide enough computing capacity? Use one question at a time.
+For Fivetran, show the observed last sync and row counts and ask what happens if two sources refresh at different
+times. Follow the learner's interest, and offer **next** whenever they are ready.
