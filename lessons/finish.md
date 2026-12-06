@@ -28,9 +28,11 @@ Use the F1 team picture, one line per stage, and say what the learner actually s
 ## 3. The hypothesis and the conclusion
 
 **The hypothesis the tutorial set out to test** (from George Fraser's talk): *an AI agent answers questions from data
-more reliably when the data team gives it context (plain descriptions of tables, rows and joins) as well as access.*
-Three parts: (1) context reduces guessing about joins and meaning; (2) any agent that gets the same tools, data and
-context starts from the same place; (3) documents add the "why" that numbers alone can't.
+more reliably, and with less work, when the data team gives it context (plain descriptions of tables, rows and joins)
+as well as access.*
+Four parts: (1) context reduces guessing about joins and meaning; (2) that means fewer queries and lower token spend
+for the same question; (3) any agent that gets the same tools, data and
+context starts from the same place; (4) documents add the "why" that numbers alone can't.
 
 **The conclusion: write it from the learner's own results, never from this file.** Read what was recorded
 (`bin/f1 experiment --id <id from Lesson 4>`, and `bin/f1 status`), then say, in plain words:
@@ -43,7 +45,8 @@ context starts from the same place; (3) documents add the "why" that numbers alo
 Then state honestly what that evidence supports and what it can't. Typically: it supports "context made the analyst's
 path more direct and its assumptions explicit, and different agents reached the same numbers once the question was
 read the same way". It cannot show that context is *necessary* (an agent without it can reach the same answer on a
-small, clear case), that it is *cheaper* (call counts are not cost), or that answers are *guaranteed correct*. Name the
+small, clear case), that it is *cheaper*: the run counted tool calls, not tokens or query cost, so a difference in calls is an
+observation, not a measured saving (Snowflake Query History and the agent's token usage are the real measures), or that answers are *guaranteed correct*. Name the
 limits of this run: a four-race sample if that is what is loaded, one question, a handful of agents, and how much the
 wording of a question changes the answer. Say the data team's job in one line: write the definitions and joins once,
 test them, and check what each agent shows.
