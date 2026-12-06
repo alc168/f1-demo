@@ -1,0 +1,565 @@
+{
+  "source": "OpenF1 API (https://openf1.org), as loaded into Snowflake by this connector through Fivetran",
+  "how": "rebuilt from an export of the raw F1_OPENF1 tables, not fetched directly; values and field names follow tables.json",
+  "loaded_by_fivetran_on": [
+    "2026-12-04"
+  ],
+  "race_control_fingerprint_check": {
+    "rows": 382,
+    "matching_original_message_id": 382
+  },
+  "licence": "CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/); see README.md",
+  "use": "Non-commercial, educational use only.",
+  "built_at": "2026-12-05T15:11:26+00:00",
+  "configuration": "connectors/openf1/configuration.small.json",
+  "races": [
+    {
+      "meeting_key": 1254,
+      "session_key": 9693,
+      "location": "Melbourne",
+      "date_start": "2025-03-16T04:00:00+00:00"
+    },
+    {
+      "meeting_key": 1268,
+      "session_key": 9912,
+      "location": "Monza",
+      "date_start": "2025-09-07T13:00:00+00:00"
+    },
+    {
+      "meeting_key": 1269,
+      "session_key": 9904,
+      "location": "Baku",
+      "date_start": "2025-09-21T11:00:00+00:00"
+    },
+    {
+      "meeting_key": 1270,
+      "session_key": 9896,
+      "location": "Marina Bay",
+      "date_start": "2025-10-05T12:00:00+00:00"
+    }
+  ],
+  "requests": [
+    {
+      "endpoint": "meetings",
+      "params": {
+        "year": 2025
+      },
+      "file": "meetings-2025.json.gz",
+      "rows": 25,
+      "sha256": "e7511957e9348f872a8b8c3a0e29362c5dd55ba0a4a0ec39992a60ccb2b173ce"
+    },
+    {
+      "endpoint": "sessions",
+      "params": {
+        "year": 2025
+      },
+      "file": "sessions-2025.json.gz",
+      "rows": 123,
+      "sha256": "f3359e28eead2d09f6e6df68c8600bb6a5b937440bb7fe44f347bdf2e8a7443a"
+    },
+    {
+      "endpoint": "championship_drivers",
+      "params": {
+        "session_key": 9693
+      },
+      "file": "championship_drivers-9693.json.gz",
+      "rows": 20,
+      "sha256": "3bcf73b6558d3c6692c36e893e62f744f2bfcd16409c236f253be1697a394b39"
+    },
+    {
+      "endpoint": "championship_drivers",
+      "params": {
+        "session_key": 9912
+      },
+      "file": "championship_drivers-9912.json.gz",
+      "rows": 21,
+      "sha256": "7329f84402b2d3020b7eeaf837f0cdcb02f8adb48491c72c914279474f6f5537"
+    },
+    {
+      "endpoint": "championship_drivers",
+      "params": {
+        "session_key": 9904
+      },
+      "file": "championship_drivers-9904.json.gz",
+      "rows": 21,
+      "sha256": "a5529213ecac32def57967ad4c8a0c0fa9caa8e6e5524bc3b14526fa72d49f1b"
+    },
+    {
+      "endpoint": "championship_drivers",
+      "params": {
+        "session_key": 9896
+      },
+      "file": "championship_drivers-9896.json.gz",
+      "rows": 21,
+      "sha256": "e13e1b00bc8e523feb9c2fcda0fcc1a97ef51c1c202ee9f596a8037103e1548f"
+    },
+    {
+      "endpoint": "championship_teams",
+      "params": {
+        "session_key": 9693
+      },
+      "file": "championship_teams-9693.json.gz",
+      "rows": 10,
+      "sha256": "997552f4e44b962dc4776f564fbc68d6d1a23e6bb15d6d59dbdfccfae8000985"
+    },
+    {
+      "endpoint": "championship_teams",
+      "params": {
+        "session_key": 9912
+      },
+      "file": "championship_teams-9912.json.gz",
+      "rows": 10,
+      "sha256": "35c66dd3361ce274e37bd89cfda68f98e30b1f263d02d1116e02a6b42a06e97b"
+    },
+    {
+      "endpoint": "championship_teams",
+      "params": {
+        "session_key": 9904
+      },
+      "file": "championship_teams-9904.json.gz",
+      "rows": 10,
+      "sha256": "8ffe39c192395171b24955e5c947cac3037dfc8ab2dd79b5f18252cf64e827d6"
+    },
+    {
+      "endpoint": "championship_teams",
+      "params": {
+        "session_key": 9896
+      },
+      "file": "championship_teams-9896.json.gz",
+      "rows": 10,
+      "sha256": "051f53d183f4cdf549c1ae73c7ce5c9d71ffd9fdfc81195e7653b1d5dbdc94af"
+    },
+    {
+      "endpoint": "drivers",
+      "params": {
+        "session_key": 9693
+      },
+      "file": "drivers-9693.json.gz",
+      "rows": 20,
+      "sha256": "b7af09573c442e3c2e7e1bf313ce8b72a9bc2abdf032166fc78cc5d517a7fd10"
+    },
+    {
+      "endpoint": "drivers",
+      "params": {
+        "session_key": 9912
+      },
+      "file": "drivers-9912.json.gz",
+      "rows": 20,
+      "sha256": "02ee13332845fa5c881d1b124f8cbd01195d3f83dcddcacc7b210c3d7d1f756e"
+    },
+    {
+      "endpoint": "drivers",
+      "params": {
+        "session_key": 9904
+      },
+      "file": "drivers-9904.json.gz",
+      "rows": 20,
+      "sha256": "c880d2b7015fc66e28cfea5d342fb0244e2972dcd148ff2194133fb5d7543dfa"
+    },
+    {
+      "endpoint": "drivers",
+      "params": {
+        "session_key": 9896
+      },
+      "file": "drivers-9896.json.gz",
+      "rows": 20,
+      "sha256": "781686893854b910d7071b1f4d75413243f37187b2400c6da1d2cf6f52c0aa6f"
+    },
+    {
+      "endpoint": "intervals",
+      "params": {
+        "session_key": 9693
+      },
+      "file": "intervals-9693.json.gz",
+      "rows": 18965,
+      "sha256": "0e096d16d321277e02d990399c0eec5f0ec5c3df75e90337176756819678185b"
+    },
+    {
+      "endpoint": "intervals",
+      "params": {
+        "session_key": 9912
+      },
+      "file": "intervals-9912.json.gz",
+      "rows": 20226,
+      "sha256": "c9ec4e2ef70c23930370b6b0f5c3fd6970b99eae6f85111b877e50c3bc20490f"
+    },
+    {
+      "endpoint": "intervals",
+      "params": {
+        "session_key": 9904
+      },
+      "file": "intervals-9904.json.gz",
+      "rows": 23768,
+      "sha256": "372f73277d6602b42e041a85b8fc5deaf04f25d9e31baffd09d114476932eeba"
+    },
+    {
+      "endpoint": "intervals",
+      "params": {
+        "session_key": 9896
+      },
+      "file": "intervals-9896.json.gz",
+      "rows": 27882,
+      "sha256": "cad88be730482420e1cf19b58a3020475bfae33ad4d32e62e966b2f3864a6193"
+    },
+    {
+      "endpoint": "laps",
+      "params": {
+        "session_key": 9693
+      },
+      "file": "laps-9693.json.gz",
+      "rows": 928,
+      "sha256": "6003ebee9ac9667587eea2eb4a014773823f4c98b65607d9ea31adefb6f1aae1"
+    },
+    {
+      "endpoint": "laps",
+      "params": {
+        "session_key": 9912
+      },
+      "file": "laps-9912.json.gz",
+      "rows": 976,
+      "sha256": "4f7b81c898e84889c6af7776104c23443bc297b0f9300a9a13048b9fa5a98f02"
+    },
+    {
+      "endpoint": "laps",
+      "params": {
+        "session_key": 9904
+      },
+      "file": "laps-9904.json.gz",
+      "rows": 968,
+      "sha256": "f0b2693799fc8f9922f38329a83f0edbba24af9be1d1ee32ed65d5b3ab8ce088"
+    },
+    {
+      "endpoint": "laps",
+      "params": {
+        "session_key": 9896
+      },
+      "file": "laps-9896.json.gz",
+      "rows": 1229,
+      "sha256": "717c337649c1e171ae3d359c4aa15bce6673070fd9a4365efcb638671eb47378"
+    },
+    {
+      "endpoint": "overtakes",
+      "params": {
+        "session_key": 9693
+      },
+      "file": "overtakes-9693.json.gz",
+      "rows": 172,
+      "sha256": "81170575a78a89e81340494c291b3f878cb63aae173e1f6356e9f44e3d649152"
+    },
+    {
+      "endpoint": "overtakes",
+      "params": {
+        "session_key": 9912
+      },
+      "file": "overtakes-9912.json.gz",
+      "rows": 202,
+      "sha256": "1d0966c8b37d97be8ed74c91de94acaa6964c4fe5d659f77c749c2709eaf30ce"
+    },
+    {
+      "endpoint": "overtakes",
+      "params": {
+        "session_key": 9904
+      },
+      "file": "overtakes-9904.json.gz",
+      "rows": 158,
+      "sha256": "676375c1137ddd02189ba7219db1aaf6f70b48659a07fff42f0b17303a2cab47"
+    },
+    {
+      "endpoint": "overtakes",
+      "params": {
+        "session_key": 9896
+      },
+      "file": "overtakes-9896.json.gz",
+      "rows": 225,
+      "sha256": "541544622ba8caf05f2e5055144f9707816b743099eea2955caee5f9484e6f19"
+    },
+    {
+      "endpoint": "pit",
+      "params": {
+        "session_key": 9693
+      },
+      "file": "pit-9693.json.gz",
+      "rows": 82,
+      "sha256": "2162463e929f2829f0d32a5f1ba13bac1ef3f3deb655b4e215b46e8e12f4a213"
+    },
+    {
+      "endpoint": "pit",
+      "params": {
+        "session_key": 9912
+      },
+      "file": "pit-9912.json.gz",
+      "rows": 19,
+      "sha256": "cbcb279d8a2235eb3fab279b478f648c3e80c0ad31d886ba53f496c6ba1f512a"
+    },
+    {
+      "endpoint": "pit",
+      "params": {
+        "session_key": 9904
+      },
+      "file": "pit-9904.json.gz",
+      "rows": 21,
+      "sha256": "24d0813c08286bad0c06b262dc225d07a3220ae3a755a3283f91787bc46aec1b"
+    },
+    {
+      "endpoint": "pit",
+      "params": {
+        "session_key": 9896
+      },
+      "file": "pit-9896.json.gz",
+      "rows": 23,
+      "sha256": "eb6be56a0ed54def50e2505d38f4c2469f04fde6b6408c9722e3bd96d45a3ba5"
+    },
+    {
+      "endpoint": "position",
+      "params": {
+        "session_key": 9693
+      },
+      "file": "position-9693.json.gz",
+      "rows": 335,
+      "sha256": "4e23615ce2f051ab283cb555376bdd5140c6873c3ef70681bbb25ae50f5ebc82"
+    },
+    {
+      "endpoint": "position",
+      "params": {
+        "session_key": 9912
+      },
+      "file": "position-9912.json.gz",
+      "rows": 421,
+      "sha256": "3a247cd489d0da80f4836c7c41db0e5fcb9de9da30b026aef9783e32e3a71edd"
+    },
+    {
+      "endpoint": "position",
+      "params": {
+        "session_key": 9904
+      },
+      "file": "position-9904.json.gz",
+      "rows": 334,
+      "sha256": "bfe3de759c4b13d7ba22506404c5a9aa9b4028f56eca131478122d53a68e4416"
+    },
+    {
+      "endpoint": "position",
+      "params": {
+        "session_key": 9896
+      },
+      "file": "position-9896.json.gz",
+      "rows": 454,
+      "sha256": "0a18813ebdd021d0dd3a7c0d29bebc9484670c1bf87fd6df583f55b4c3aaaf20"
+    },
+    {
+      "endpoint": "race_control",
+      "params": {
+        "session_key": 9693
+      },
+      "file": "race_control-9693.json.gz",
+      "rows": 115,
+      "sha256": "7e592065b48c73a54443ef5ed6c2ac71d5818751f81baef69bbe8792c5501982"
+    },
+    {
+      "endpoint": "race_control",
+      "params": {
+        "session_key": 9912
+      },
+      "file": "race_control-9912.json.gz",
+      "rows": 73,
+      "sha256": "870e3438b6882ea83ce3fbb8835d2d9b1927e66dcd2fe8e0903c00bf5d34bd03"
+    },
+    {
+      "endpoint": "race_control",
+      "params": {
+        "session_key": 9904
+      },
+      "file": "race_control-9904.json.gz",
+      "rows": 73,
+      "sha256": "f5c98dbc3b2a065d90d79495e54e0a4c1a54d7b749c2ea22388540e41adad394"
+    },
+    {
+      "endpoint": "race_control",
+      "params": {
+        "session_key": 9896
+      },
+      "file": "race_control-9896.json.gz",
+      "rows": 121,
+      "sha256": "bc95df9188950c80dbeb34f7b79199036e9e5fa5720c68a16302090fef86f149"
+    },
+    {
+      "endpoint": "session_result",
+      "params": {
+        "session_key": 9693
+      },
+      "file": "session_result-9693.json.gz",
+      "rows": 20,
+      "sha256": "301368272c4adfc23df42f89115f018066d65dc102b517b855bd94fb96fdd55c"
+    },
+    {
+      "endpoint": "session_result",
+      "params": {
+        "session_key": 9912
+      },
+      "file": "session_result-9912.json.gz",
+      "rows": 20,
+      "sha256": "be568855a0d462a845fafdfa94db6be46c15e3de7479edd2c7267c616a8dd90b"
+    },
+    {
+      "endpoint": "session_result",
+      "params": {
+        "session_key": 9904
+      },
+      "file": "session_result-9904.json.gz",
+      "rows": 20,
+      "sha256": "225dcf70ce9e5b0339d5bc15bacd493e9a092598365eb698ea387347ae858b4d"
+    },
+    {
+      "endpoint": "session_result",
+      "params": {
+        "session_key": 9896
+      },
+      "file": "session_result-9896.json.gz",
+      "rows": 20,
+      "sha256": "b1176515064a6345a8414bc8d92a6a1d119baa344d2746d57b6feb50a0b9d58b"
+    },
+    {
+      "endpoint": "starting_grid",
+      "params": {
+        "session_key": 9689
+      },
+      "file": "starting_grid-9689.json.gz",
+      "rows": 20,
+      "sha256": "03c751ad50d66a5e3ac11d869494e04806b5236bf4e9902df1f3fbd621e855c5"
+    },
+    {
+      "endpoint": "starting_grid",
+      "params": {
+        "session_key": 9908
+      },
+      "file": "starting_grid-9908.json.gz",
+      "rows": 20,
+      "sha256": "c3ecbd35f903f2196cf38efc125dafcc357ce65af23605b85d53687f052242ea"
+    },
+    {
+      "endpoint": "starting_grid",
+      "params": {
+        "session_key": 9900
+      },
+      "file": "starting_grid-9900.json.gz",
+      "rows": 20,
+      "sha256": "5035554f1292534699b3d3efc65d6cccd99532eae989469aeb917548b59494ee"
+    },
+    {
+      "endpoint": "starting_grid",
+      "params": {
+        "session_key": 9892
+      },
+      "file": "starting_grid-9892.json.gz",
+      "rows": 20,
+      "sha256": "4dac4197817ef626b96cff04a37884b63d29d8cbd574edb2f2334ecdfd68ae5c"
+    },
+    {
+      "endpoint": "stints",
+      "params": {
+        "session_key": 9693
+      },
+      "file": "stints-9693.json.gz",
+      "rows": 106,
+      "sha256": "bf120ed4ba23b48709a56d80bdbcd3975b3b777db748b6ff91bac35ade6cb7c3"
+    },
+    {
+      "endpoint": "stints",
+      "params": {
+        "session_key": 9912
+      },
+      "file": "stints-9912.json.gz",
+      "rows": 39,
+      "sha256": "824a535467931c6352a4e25bc302bac473a40c08d00d41737c0074e12e846c03"
+    },
+    {
+      "endpoint": "stints",
+      "params": {
+        "session_key": 9904
+      },
+      "file": "stints-9904.json.gz",
+      "rows": 41,
+      "sha256": "ba81521fb6cceae061700d50fb1873c7e99374b6ddc5d55b20d1cc64191820ab"
+    },
+    {
+      "endpoint": "stints",
+      "params": {
+        "session_key": 9896
+      },
+      "file": "stints-9896.json.gz",
+      "rows": 43,
+      "sha256": "db54aa70bcef35e3c54b12e0815fb8531dfa818ba170c008a1d396e19b12fa3e"
+    },
+    {
+      "endpoint": "team_radio",
+      "params": {
+        "session_key": 9693
+      },
+      "file": "team_radio-9693.json.gz",
+      "rows": 20,
+      "sha256": "d25c81c5154d1b96e95dd193fe66d23f3058c40bebb027dc6422414e8f9e1d42"
+    },
+    {
+      "endpoint": "team_radio",
+      "params": {
+        "session_key": 9912
+      },
+      "file": "team_radio-9912.json.gz",
+      "rows": 32,
+      "sha256": "b8383c23bddf5bb7662622c27ae4b1924c7b49b8943581b5db929639a8eca177"
+    },
+    {
+      "endpoint": "team_radio",
+      "params": {
+        "session_key": 9904
+      },
+      "file": "team_radio-9904.json.gz",
+      "rows": 21,
+      "sha256": "4997e824894a02b12f5618a2f03f0d0b791a91ac9d0a363f1b980ee13323353e"
+    },
+    {
+      "endpoint": "team_radio",
+      "params": {
+        "session_key": 9896
+      },
+      "file": "team_radio-9896.json.gz",
+      "rows": 28,
+      "sha256": "39ac743893b267da437f551ff1e46ef72baf33da3e038f625b51a75f81f69c11"
+    },
+    {
+      "endpoint": "weather",
+      "params": {
+        "session_key": 9693
+      },
+      "file": "weather-9693.json.gz",
+      "rows": 178,
+      "sha256": "c948e28b10be185d3cf1d0d4cf7d3d75ea82c5ebe30e13bdb0e4e1b7fefa00a6"
+    },
+    {
+      "endpoint": "weather",
+      "params": {
+        "session_key": 9912
+      },
+      "file": "weather-9912.json.gz",
+      "rows": 144,
+      "sha256": "0acec59869b0e8d242b5180b26c868407d9dcc054a08003ce8f6be4febfcc445"
+    },
+    {
+      "endpoint": "weather",
+      "params": {
+        "session_key": 9904
+      },
+      "file": "weather-9904.json.gz",
+      "rows": 156,
+      "sha256": "866bcddc8dbab7ef95cd5c91354d48bdcf14a962e6b41cb24177c664b8eba9c8"
+    },
+    {
+      "endpoint": "weather",
+      "params": {
+        "session_key": 9896
+      },
+      "file": "weather-9896.json.gz",
+      "rows": 161,
+      "sha256": "391e6a62a09d04d5007c860f73c3af62bc19fef99042f6d1a36a5568153c7713"
+    }
+  ]
+}

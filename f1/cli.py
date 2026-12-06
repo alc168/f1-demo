@@ -35,6 +35,9 @@ def cmd_status(cfg, st, a) -> int:
     if done and not a.quick:
         for line in progress.running(cfg, st):
             ui.info(f"Still running: {line}")
+    if st.fact("fivetran_openf1_size") == "sample" and not st.fact("fivetran_widened_at"):
+        ui.info("Race data: only the SAMPLE is set up (four 2025 races, from the saved copy). When OpenF1 is open "
+                "(no live F1 session), offer the learner the rest of the season: bin/f1 fivetran widen")
     if not a.quick:
         for line in progress.readiness(cfg, st):
             ui.info(line)
@@ -227,17 +230,27 @@ def cmd_ft_setup(cfg, st, a) -> int:
 
 def cmd_ft_deploy(cfg, st, a) -> int:
     from . import fivetran
-    size = "full" if a.full else "small"
+    if a.full and a.sample:
+        raise F1Error("choose one: --full (whole season, needs OpenF1 open) or --sample (four races from the saved "
+                      "copy, works while OpenF1 is locked)")
+    size = "full" if a.full else "sample" if a.sample else "small"
+    if size != "sample":
+        fivetran.require_openf1_open(size)      # before we say we're uploading: a locked OpenF1 is a choice
     print(f"Uploading the two connectors ({size} configuration); this takes a minute or two...")
-    for line in fivetran.deploy(cfg, st, size):
+    for line in fivetran.deploy(cfg, st, size, preflight=False):
         ui.ok(line)
+    if size == "sample":
+        print("The race data will load from the saved copy of four 2025 races that ships with the tutorial; rows are "
+              "marked *_saved_copy in the sync_status table. When OpenF1 is open again, run: bin/f1 fivetran widen "
+              "to load the rest of the season.")
     return cmd_ft_status(cfg, st, a)
 
 
 def cmd_ft_widen(cfg, st, a) -> int:
     from . import fivetran
+    fivetran.require_openf1_open("full")
     print("Switching both connectors to the whole 2025 season (the next syncs take longer)...")
-    for line in fivetran.deploy(cfg, st, "full"):
+    for line in fivetran.deploy(cfg, st, "full", preflight=False):
         ui.ok(line)
     st.set_fact("fivetran_widened_at", now())
     st.save()
@@ -574,6 +587,9 @@ def parser() -> argparse.ArgumentParser:
     fs.set_defaults(fn=cmd_ft_setup)
     fd = ft.add_parser("deploy", help="upload both connectors (paused until the learner starts them)")
     fd.add_argument("--full", action="store_true", help="whole season instead of the small configuration")
+    fd.add_argument("--sample", action="store_true",
+                    help="four races from the saved copy that ships with the tutorial, for when OpenF1 is locked "
+                         "(a live F1 session); load the rest later with: widen")
     fd.set_defaults(fn=cmd_ft_deploy)
     ft.add_parser("widen", help="switch both connectors to the whole season").set_defaults(fn=cmd_ft_widen)
     ft.add_parser("status", help="sync status of both connections").set_defaults(fn=cmd_ft_status)

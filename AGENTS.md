@@ -239,6 +239,13 @@ should be.
 - Never use `sudo`, Homebrew, `/usr/bin/python3` or `git` (on a fresh Mac these pop up an "install developer tools"
   window). Everything the tutorial needs is installed into this folder by `bin/f1 setup`.
 - `bin/f1` commands are safe to re-run. If one fails, read its one-line error and act on it.
+- **OpenF1 locked (a live F1 session):** `bin/f1 fivetran deploy` checks first and, if OpenF1 answers 401, uploads
+  nothing and says so. Never leave the learner stuck: explain in one or two sentences, then ask one question. Either
+  **load the sample now** (`bin/f1 fivetran deploy --sample`: the same four 2025 races, from the saved copy that ships
+  with the tutorial; the rest of the season comes later) or **wait** for the live session to end. Say plainly that
+  the sample is a saved copy, not a live pull. While only the sample is loaded, `bin/f1 status` reminds you to offer
+  `bin/f1 fivetran widen` once OpenF1 is open (it refuses, and changes nothing, while it's still locked). Follow
+  `lessons/02-fivetran.md`, "OpenF1 is locked: the sample data".
 - The progress file `state.json` is written only by `bin/f1`. Never edit it by hand.
 - When a lesson needs a website (sign-ups, Snowsight, Fivetran, dbt), open it in your app's built-in browser so you
   can point at buttons, or through your app's Chrome extension if the learner prefers their own Chrome (they may

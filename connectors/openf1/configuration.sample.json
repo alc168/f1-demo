@@ -1,0 +1,8 @@
+{
+  "years": "2025",
+  "meeting_keys": "1254,1268,1269,1270",
+  "endpoints": "championship_drivers,championship_teams,drivers,intervals,laps,overtakes,pit,position,race_control,session_result,starting_grid,stints,team_radio,weather",
+  "refresh_generation": "endpoint-v2-2025-grid-qualifying",
+  "request_interval_seconds": "2.1",
+  "data_source": "saved_copy"
+}

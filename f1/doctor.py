@@ -145,6 +145,9 @@ def check_2(cfg: Config, st: State) -> list[Check]:
         row = fivetran.raw_winner(cfg, st)
         checks.append((bool(row and row.get("_FIVETRAN_SYNCED")), "rows carry _fivetran_synced (when Fivetran "
                        "loaded them)", "wait for the openf1 sync to finish"))
+        if st.fact("fivetran_openf1_size") == "sample" and not st.fact("fivetran_widened_at"):
+            checks.append((True, "race data is the SAMPLE: four 2025 races, loaded from the saved copy "
+                           "(the rest of the season can follow with bin/f1 fivetran widen, once OpenF1 is open)", ""))
     except F1Error as e:
         checks.append((False, "Fivetran and Snowflake reachable", str(e)))
     return checks
