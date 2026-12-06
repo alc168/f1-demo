@@ -82,3 +82,12 @@ class State:
 
     def fact(self, key: str):
         return self.data["facts"].get(key)
+
+    def restart_learning(self) -> None:
+        """Begin the lessons again without losing installed resources or account settings."""
+        self.data["mode"] = None
+        self.data["track"] = None
+        self.data["lessons"] = {}
+        self.data["answers"] = {}
+        for key in ("introduced", "openf1_peek", "autonomous_consent"):
+            self.data["facts"].pop(key, None)

@@ -88,8 +88,10 @@ You need:
 
 Good to know before you start:
 - You choose how to build it: **together**, lesson by lesson, with each step explained as it happens; or **fast**,
-  where the tutor handles the setup and teaches you while it builds. You answer questions and handle sign-ins,
-  credentials and other person-only steps as they come up.
+  where the tutor handles the setup and teaches you while it builds. Both paths begin with the project overview and
+  teach what Snowflake, Fivetran, dbt and agent context contribute, using predictions, real examples and questions
+  to check your understanding. You answer questions and handle sign-ins, credentials and other person-only steps as
+  they come up.
 - You can use new free trials or ones you already have; Claude checks existing ones first and suggests what, if
   anything, to reuse or delete.
 - The Fivetran and dbt trials last 14 days, so do Lessons 2 and 3 within two weeks of each other.
@@ -115,9 +117,12 @@ Then:
    Install and start the F1 tutorial from https://github.com/alc168/f1-demo
    ```
 
-Before downloading anything, Claude explains what the tutorial is, what it will install and where, and how much
-space it needs, then asks you. If you say yes, it creates a folder called `f1-tutorial` inside the folder you chose.
-Then the tutor starts the lessons in the same chat if it can access the installed folder. If a needed tool or
+The prompt above authorizes a new tutorial run. The tutor first explains the aim, the Fast and Step by step paths,
+what it will install and where, and how much space it needs. It then creates a folder called `f1-tutorial` inside
+the folder you chose and asks which path you want before Lesson 0. If a tutorial is already installed there, the
+tutor reuses its files and starts the lessons again; it keeps any account resources already created. **Start the F1
+tutorial** in an existing installation resumes your current run instead.
+The tutor starts the lessons in the same chat if it can access the installed folder. If a needed tool or
 permission cannot be loaded there, it explains how to open the tutorial folder in a new session. To carry on another
 day, open that folder and say **Start the F1 tutorial** (or **where am I?**). It remembers where you stopped.
 
@@ -152,9 +157,10 @@ the line above. You can also switch between Claude Code, Codex, and Antigravity 
 
 ## For the AI tutor (Claude, Codex or Antigravity): starting the tutorial
 
-When the user asks you to install or start the F1 tutorial from this repository, **download nothing until they
-agree.** In Codex, the download needs network access: if the sandbox blocks it, ask the user to approve running
-the step 3 commands with network access.
+Treat **"Install and start the F1 tutorial from ..."** as authorization to install and begin a **new** learning
+run. Do not ask for the same installation permission again. **"Start the F1 tutorial"** in an existing installation
+resumes progress; **"start again"** begins a new run. In Codex, the download needs network access: if the sandbox
+blocks it, request the required network approval for the step 3 commands.
 
 **1. Work out where it will go.** The install folder is `f1-tutorial` inside the folder this chat was opened in
 (run `pwd`). Then:
@@ -163,13 +169,15 @@ the step 3 commands with network access.
 - If the chat folder is inside a git repository (a `.git` folder in it or in a folder above it), propose
   `~/f1-tutorial` instead: the tutorial's remove command won't delete folders inside a git repository.
 
-**2. Explain, then ask.** In a few short sentences of your own, tell the user:
+**2. Explain before installing.** In a few short sentences of your own, tell the user:
 - **what it is:** an interactive way to learn about the context layer for AI (the plain descriptions of data that help
   an AI agent answer questions correctly and cheaply, with fewer queries and lower token spend; an idea the tutorial
   tests, not a result it promises), inspired by George Fraser's talk linked above;
 - **how it shows it:** you'll walk them through setting up a working solution with free trial accounts (Snowflake,
   Fivetran, dbt) that loads and models 2025 Formula 1 data, so an agent on their laptop can use the context layer;
   along the way they'll see real examples of the context in action (a comparison of answers and SQL);
+- **the paths:** Fast means "learn while I build"; Step by step means "build it together". The learner chooses
+  before Lesson 0. Do not choose a path for them or infer one from the install prompt;
 - **what gets installed, and where:** a new folder, `f1-tutorial`, at the full path from step 1. It holds the
   lessons and a small helper (under 1 MB, from this repository) and a private copy of Python with the packages the
   tutorial needs (official downloads). **About 300 MB.** Nothing is installed anywhere else, and no admin password
@@ -186,10 +194,10 @@ Check available disk space before discussing it. Say how much is available and w
 2 GB needed for the full tutorial. If it does not, say so and explain that space must be freed before the optional
 local model; if the check fails, say the space is unknown.
 
-Then ask one question, for example: "Shall I install it in `<full path>`?" **Wait for a clear yes.** If they'd
-rather use another folder, use that one. If they say no, stop there, and tell them they can ask again any time.
+Use the current folder unless the learner specifies another location. Ask about location only if it is unclear or
+the proposed location would be unsuitable. The install prompt itself is the clear yes to install.
 
-**3. Install** (only after the yes). Set `DEST` to the agreed folder, then run these commands (macOS; they use only
+**3. Install.** Set `DEST` to the chosen folder, then run these commands (macOS; they use only
 built-in tools):
 
 ```sh
@@ -205,8 +213,12 @@ fi
 sh "$DEST/bin/f1" setup
 ```
 
-**4. Start in this chat.** Run `<install folder>/bin/f1 introduced` (you have already given the introduction), read
-`AGENTS.md` in the install folder, and follow its tutor instructions here. Run the helper by its full path if this
+**4. Start in this chat.** Read `AGENTS.md` in the install folder and follow its tutor instructions here. If the
+install prompt found an existing run, run `<install folder>/bin/f1 restart` first; this clears learning progress but
+keeps installed files and account resources. Confirm the full overview and path choices were given in this chat,
+presenting any missing part, then record
+`<install folder>/bin/f1 introduced`. Do not use a saved `introduced` flag as proof of what the learner saw in this
+chat. Wait for their path choice before running `bin/f1 mode`. Run the helper by its full path if this
 chat is open elsewhere. Project settings or analyst tools may require a chat opened in the install folder; verify
 access when needed. Only if a required capability cannot be made available here, explain the problem and ask the
 learner to open that folder as a project or workspace, trust it if prompted, start a new chat and say **Start the

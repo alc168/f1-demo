@@ -43,7 +43,7 @@ def test_without_yes_nothing_is_removed(cfg, capsys):
     assert (cfg.kit_dir / ".tools").exists() and cfg.kit_dir.exists()
 
 
-def test_local_removal_end_to_end(cfg, monkeypatch):
+def test_local_removal_end_to_end(cfg, monkeypatch, tmp_path):
     deleted = []
     monkeypatch.setattr(remove.secrets, "delete", lambda names, n: deleted.append(n) or True)
     (cfg.kit_dir / ".tools" / "uv").mkdir(parents=True)
@@ -52,26 +52,26 @@ def test_local_removal_end_to_end(cfg, monkeypatch):
     st = make_state(cfg)
     st.forget("snowflake", "F1T_DEMO")
     st.save()
-    assert remove.run(cfg, st, "local", yes=True) == 0
+    assert remove.run(cfg, st, "local", yes=True, keys_dir=tmp_path / "keys") == 0
     assert deleted == ["dbt_token"]
     assert not cfg.kit_dir.exists()
 
 
-def test_folder_without_marker_is_kept(cfg):
+def test_folder_without_marker_is_kept(cfg, tmp_path):
     st = State(cfg.state_path)
     st.record("kit_dir", str(cfg.kit_dir), existed=False)
     with pytest.raises(F1Error, match="not made by the installer"):
-        remove.run(cfg, st, "local", yes=True)
+        remove.run(cfg, st, "local", yes=True, keys_dir=tmp_path / "keys")
     assert cfg.kit_dir.exists()
 
 
-def test_folder_inside_git_checkout_is_kept(cfg):
+def test_folder_inside_git_checkout_is_kept(cfg, tmp_path):
     subprocess.run(["git", "init", "-q", str(cfg.kit_dir.parent)], check=True)
     (cfg.kit_dir / remove.MARKER).touch()
     st = State(cfg.state_path)
     st.record("kit_dir", str(cfg.kit_dir), existed=False)
     with pytest.raises(F1Error, match="git checkout"):
-        remove.run(cfg, st, "local", yes=True)
+        remove.run(cfg, st, "local", yes=True, keys_dir=tmp_path / "keys")
     assert cfg.kit_dir.exists()
 
 

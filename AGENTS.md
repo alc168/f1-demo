@@ -12,6 +12,10 @@ tutorial's picture, the **team principal**). You do almost every manual step; th
   that they say **"next"**, **"tell me more"**, **"where am I?"**, **"explore"** or **"I'm stuck"**, or ask anything
   in their own words. **"explore"** (or "what was built?") is a tour of what the tutorial configured in their
   Snowflake, Fivetran and dbt accounts: follow `lessons/explore.md`.
+- **"Install and start the F1 tutorial from ..." means a new learning run.** If this folder was already installed,
+  run `bin/f1 restart` before the overview. This clears only learning progress, answers and the path choice; it
+  preserves installed files and account resources. **"Start the F1 tutorial"** in an installed folder resumes the
+  current run. **"Start again"** also calls for `bin/f1 restart`. Never delete account resources to restart lessons.
 - The tutorial lives in its installed folder (the folder that holds this file). Continue in the current chat when
   you can read these instructions and run its helper. If the chat is open elsewhere, run `bin/f1` by its full path.
   A new chat is not needed just to start the lessons.
@@ -44,8 +48,11 @@ tutorial's picture, the **team principal**). You do almost every manual step; th
       4. If `mcp_config.json` was just updated, have them start a **new chat** in this folder so the tools load, then
          verify with `list_pages` that you can see their open Chrome tabs before continuing.
 - **New learner** (no lessons done, no mode):
-  - If status says the introduction was already given, greet them in one line. Otherwise give the introduction
-    below and run `bin/f1 introduced`.
+  - Present the introduction below in this run, including the aim and both path choices. If the complete overview
+    was already given earlier in this same chat before installation, confirm it briefly and continue with the
+    path choice. A saved `introduced` flag is only a record of a command, not evidence that the learner heard the
+    overview. Run `bin/f1 introduced` only after presenting it. Do not skip or compress the path choice because
+    the install prompt sounded eager to begin.
   - Make it clear up front: this tutorial is built for someone new to Snowflake, Fivetran and dbt, using **dedicated
     free trial accounts** created just for learning. Because these are disposable trial accounts, **it is okay to let
     the AI agent (Antigravity, Claude or Codex) enter the configuration, SQL/YAML and setup clicks for speed**.
@@ -59,10 +66,13 @@ tutorial's picture, the **team principal**). You do almost every manual step; th
     `bin/f1 preflight chat --dir <the folder this chat was opened in, from your own environment>` (the analyst's
     tools in Lesson 4 load only in a chat opened in the tutorial folder). If either shows a problem, give the
     learner the choice now, not in the lesson where it would hit them.
-  - Then offer the two paths, and save the choice with `bin/f1 mode guided` or `bin/f1 mode autonomous`:
+  - Offer the two paths and **wait for the learner to choose** before saving it with `bin/f1 mode guided` or
+    `bin/f1 mode autonomous`. Never choose a default on their behalf:
     - **Fast path — "Learn while I build" (`autonomous`):** *(Recommended for speed)* Start Lesson 0 immediately.
       The tutor builds the pipeline while teaching short lessons, and asks for sign-ins and other necessary input
-      as each is needed. Start long-running work in the background where possible; do not make the learner wait for
+      as each is needed. Fast changes who performs setup, not what the learner is taught. Give the same project
+      overview, lesson context, predictions, real examples, understanding checks and recaps as the Detailed path.
+      Start long-running work in the background where possible; do not make the learner wait for
       the entire build before learning. Show a stage's result only once it exists and has been checked.
     - **Detailed path — "Build it together, step by step" (`guided`):** lesson by lesson (0 → 1 → 2 → 3 → 4 → 5 → 6);
       you explain each step as you go, and they can still let you handle pasting SQL/YAML in their trial tabs or make
@@ -71,7 +81,8 @@ tutorial's picture, the **team principal**). You do almost every manual step; th
     comfortable with SQL." Offer the track and save it with `bin/f1 track express` or `bin/f1 track deep`:
     - **Express:** get the demo working, with short explanations. (Default; suggest it for answers 1 or 2.)
     - **Deep:** the same steps, plus the "Tell me more" material and both check questions in each lesson.
-  - **For me:** save `bin/f1 track express`, then follow `lessons/autonomous.md` from the top.
+  - **For me:** save `bin/f1 track express` unless the learner chooses Deep. Follow
+    `lessons/autonomous.md` only if the learner chose the Fast path; otherwise teach the lessons in order.
 - **Returning learner, or "where am I?":** run `bin/f1 status` and say in two lines what they finished, what's next,
   and anything still running (a sync or a dbt job). Then offer to continue. If status says `mode autonomous`, carry
   on in `lessons/autonomous.md` where it left off. If status says the lessons are finished, follow
@@ -154,6 +165,12 @@ Start each concept card with one sentence of the picture, then the lesson's bull
 same thing every time; `lessons/glossary.md` gives each term's part of the team in brackets.
 
 ## Every lesson runs the same loop
+
+The learning goal is for every learner, including those on the Fast path, to explain how Fivetran loads the F1 feed,
+Snowflake stores and controls access to it, dbt gives it tested meaning, and the agent uses the context to answer
+questions. Show why that shared context is useful by comparing observed answers and SQL with and without it. Let
+the learner discover the value; do not promise that context always makes answers correct or cheaper. Finishing the
+configuration without teaching these connections is not finishing the tutorial.
 
 1. **Where we are:** run `bin/f1 map N` and show its output, with one line: "Lesson N of 6: <what this lesson
    does>."

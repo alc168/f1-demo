@@ -1,10 +1,12 @@
 # Fast path: learn while I build
 
-The learner chose **Fast path** so you do the setup while they learn. Start the first lesson immediately; interleave
-short lessons with the build rather than collecting all answers or waiting for the analyst to be finished first.
-Use the lesson files for the details and keep the safety rules in `AGENTS.md`.
+The learner chose **Fast path** so you do the setup while they learn. First give the project overview and ensure the
+learner chose this path; then start Lesson 0. Fast changes the setup pace, not the teaching. The learner should come
+away able to explain what Fivetran, Snowflake and dbt each do for the F1 feed, and why shared data context can help
+an agent. Interleave lessons with the build rather than collecting all answers or waiting for the analyst to be
+finished first. Use the lesson files for the details and keep the safety rules in `AGENTS.md`.
 
-After saving the mode and Express track, read `lessons/00-destination.md`, show its concept card and ask its predict
+After saving the learner's mode and chosen track, read `lessons/00-destination.md`, show its concept card and ask its predict
 question immediately. Wait for the learner's guess before `bin/f1 peek`, then show the actual result and continue
 Lesson 0. Do not make trial sign-ups or background work a prerequisite for this first interaction.
 
@@ -106,20 +108,22 @@ without waiting for unrelated background work. If a task needs a finished sync, 
 
 ## 4. Teach alongside the build
 
-Walk through the six stages in order, one lesson at a time, on the Express track. For each lesson:
+Walk through the six stages in order, one lesson at a time, on the learner's chosen track. For each lesson:
 
 1. `bin/f1 map N` and one line: what this stage does.
-2. The concept card, at most three bullets, starting with the F1 team picture.
-3. **The win: show it when ready, then ask about it.** Show it where it lives, in the browser panel, as the
+2. The concept card, starting with the F1 team picture. Use at most three bullets on Express and offer more detail.
+   Explain how the stage solves a problem caused by the previous stage and what it passes to the next.
+3. Ask the lesson's prediction and wait for the learner's guess before the key step.
+4. **The win: show it when ready, then ask about it.** Show it where it lives, in the browser panel, as the
    lesson's **Show it** line says (`AGENTS.md`, step 6), and point at the value that matters. Say what you did to
    get there in two lines. The `bin/f1` win commands (`bin/f1 fivetran raw-winner`, `bin/f1 dbt winner`,
    `bin/f1 dbt context`, `bin/f1 search ...`) tell you which value to look for.
-4. The "talking to the team principal" line.
-5. The first check question, about what is on screen; save the answer with `bin/f1 answer N q1 "..."`.
-6. Once its checks pass, recap what the learner saw, what was built or proven in that lesson, and its key concepts
+5. The "talking to the team principal" line.
+6. The first check question on Express, or both on Deep, about what is on screen; save the learner's answers.
+7. Once its checks pass, recap what the learner saw, what was built or proven in that lesson, and its key concepts
    in plain language. Connect the stage to why context matters for AI agents, using the guidance in `AGENTS.md` step
    9. Do not claim a lesson is complete before its checks pass or overstate what its evidence proves.
-7. Offer **next** or one or two named concepts to explore in simple terms with an example from the data or setup
+8. Offer **next** or one or two named concepts to explore in simple terms with an example from the data or setup
    (`AGENTS.md`, step 10). For a chosen concept, show an actual example in the relevant product UI whenever possible,
    identifying the specific value; use an observed tool result or clear learner directions if the UI is unavailable.
    Include the lesson's **Learn more** material if it has any. Wait for the learner's choice.

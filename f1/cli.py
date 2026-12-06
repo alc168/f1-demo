@@ -19,8 +19,12 @@ def cmd_status(cfg, st, a) -> int:
     from . import progress
     done = [n for n in progress.TITLES if st.is_done(n)]
     nxt = progress.next_lesson(st)
-    if st.fact("introduced") and not done:
-        print("The introduction was already given (in the install chat): don't repeat it.")
+    if not done and not st.data.get("mode"):
+        print("NEW TUTORIAL RUN: Before Lesson 0, explain the aim: build an F1 data pipeline in trial "
+              "Snowflake, Fivetran and dbt accounts, then test whether data descriptions and joins help an "
+              "AI analyst answer reliably. Offer Fast (learn while I build) or Step by step (build together); "
+              "wait for the learner's choice. An 'introduced' flag alone does not prove this chat showed "
+              "the overview. Record the choice with bin/f1 mode, then start Lesson 0.")
     print(f"{len(done)} of {len(progress.TITLES)} lessons done · mode {st.data.get('mode') or 'not chosen'} · "
           f"track {st.data['track'] or 'not chosen'} · "
           f"prefix {cfg.prefix}")
@@ -61,6 +65,16 @@ def lesson_file(cfg, n: int) -> str:
 def cmd_introduced(cfg, st, a) -> int:
     st.set_fact("introduced", True)
     st.save()
+    print("Overview recorded. Offer Fast or Step by step and wait for the learner's choice before setting mode.")
+    return 0
+
+
+def cmd_restart(cfg, st, a) -> int:
+    st.restart_learning()
+    st.save()
+    ui.ok("new tutorial run: lesson progress, answers and path choice cleared; installed files and account "
+          "resources kept")
+    print("Give the overview and offer Fast or Step by step before Lesson 0.")
     return 0
 
 
@@ -599,7 +613,8 @@ def parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("status", help="where the learner is, and anything still running")
     sp.add_argument("--quick", action="store_true", help="don't ask Fivetran or dbt what is running")
     sp.set_defaults(fn=cmd_status)
-    sub.add_parser("introduced", help="note that the introduction was given").set_defaults(fn=cmd_introduced)
+    sub.add_parser("introduced", help="record that the overview and path choices were presented in this run").set_defaults(fn=cmd_introduced)
+    sub.add_parser("restart", help="start a new learning run; keep installed files and cloud resources").set_defaults(fn=cmd_restart)
     mp = sub.add_parser("map", help="the six stages, with 'you are here'")
     mp.add_argument("lesson", type=int, nargs="?")
     mp.set_defaults(fn=cmd_map)
