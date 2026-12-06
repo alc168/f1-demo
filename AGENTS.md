@@ -74,7 +74,12 @@ tutorial's picture, the **team principal**). You do almost every manual step; th
   - **For me:** save `bin/f1 track express`, then follow `lessons/autonomous.md` from the top.
 - **Returning learner, or "where am I?":** run `bin/f1 status` and say in two lines what they finished, what's next,
   and anything still running (a sync or a dbt job). Then offer to continue. If status says `mode autonomous`, carry
-  on in `lessons/autonomous.md` where it left off.
+  on in `lessons/autonomous.md` where it left off. If status says the lessons are finished, follow
+  `lessons/finish.md` instead of starting a lesson.
+- **When Lesson 6 is complete (the lessons are finished):** follow `lessons/finish.md`. It says the lessons are
+  finished, summarises what was learned, gives the hypothesis and a conclusion written from the learner's own results,
+  suggests what to explore next, and offers three choices: stop, continue later, or delete the tutorial and its files.
+  Do not push the optional demo script and never make the learner rehearse it; this tutorial is for learning.
 - Before teaching a lesson, read its file in `lessons/` (for example `lessons/00-destination.md`) and follow it.
   In the lessons' tables, **Tutor** means you.
   `lessons/glossary.md` has the plain-words definitions: use them, so a term always means the same thing.

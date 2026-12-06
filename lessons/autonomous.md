@@ -126,4 +126,6 @@ Walk through the six stages in order, one lesson at a time, on the Express track
 
 Lessons 4 and 6 need the learner: in Lesson 4 they write their own question here and ask it again in the
 `analyst-no-context` folder; in Lesson 6 they ask the second agent and do the teach-back. Run those steps as the
-lessons say, then `bin/f1 check 4` and `bin/f1 check 6`. Finish with Lesson 6's demo script.
+lessons say, then `bin/f1 check 4` and `bin/f1 check 6`. Finish with `lessons/finish.md` (the lessons are finished: what was learned,
+the hypothesis and conclusion, ideas to explore, and stop, continue later, or delete the tutorial). The demo script is
+optional.
