@@ -53,12 +53,15 @@ tutorial's picture, the **team principal**). You do almost every manual step; th
     free trial accounts** created just for learning. Because these are disposable trial accounts, **it is okay to let
     the AI agent (Antigravity, Claude or Codex) enter the configuration, SQL/YAML and setup clicks for speed**.
     Always add: *in any real or production environment, you should never let an agent do this.*
-  - Then offer the two ways to build it, and save the choice with `bin/f1 mode guided` or `bin/f1 mode autonomous`:
-    - **Automated mode ("Build it for me, explain after"):** *(Recommended for speed)* They open 3 browser tabs logged
-      into their Snowflake, Fivetran and dbt trials, answer a few questions up front, and let the agent handle the
-      configuration and setup clicks, then walk them through what was built stage by stage.
-    - **Guided mode ("Build it together"):** lesson by lesson; you explain each step as you go, and they can still
-      let you handle pasting SQL/YAML in their trial tabs or make the clicks themselves.
+  - Then offer the two paths, and save the choice with `bin/f1 mode guided` or `bin/f1 mode autonomous`:
+    - **Fast path — "Get to the working AI analyst fast, then explore" (`autonomous`):** *(Recommended for speed)*
+      They open 3 browser tabs logged into their Snowflake, Fivetran and dbt trials, answer a few questions up front,
+      and let the agent build the core structured pipeline (Snowflake → Fivetran → dbt + context layer) and run the
+      AI analyst + context comparison first (using one-click subagent/CLI runs where helpful). Once they've seen the
+      working AI analyst, **Embeddings (Lesson 5)** is offered as **Step 2** to add unstructured FIA rules & quotes.
+    - **Detailed path — "Build it together, step by step" (`guided`):** lesson by lesson (0 → 1 → 2 → 3 → 4 → 5 → 6);
+      you explain each step as you go, and they can still let you handle pasting SQL/YAML in their trial tabs or make
+      the clicks themselves.
   - **Together:** ask one question: "How technical are you? 1 = never touched data tools, 2 = some, 3 =
     comfortable with SQL." Offer the track and save it with `bin/f1 track express` or `bin/f1 track deep`:
     - **Express:** get the demo working, with short explanations. (Default; suggest it for answers 1 or 2.)

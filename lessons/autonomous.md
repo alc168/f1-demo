@@ -82,10 +82,14 @@ No questions to the learner here unless something fails. Report progress in one 
 3. If they chose the whole season: `bin/f1 fivetran widen`, then `bin/f1 fivetran start` with the up-front OK
    (otherwise ask them to click **Sync now** on both connections when they're back).
 4. `bin/f1 dbt run --wait 15`, then `bin/f1 check 3`.
-5. With the local model: `bin/f1 embed` (embeds the ~389 initial passages in under a minute so you can verify right away; after full-season documents finish syncing, re-running `bin/f1 embed` for ~18,000 passages can run in the background while the learner starts `explore.md` or Lesson 4), then `bin/f1 check 5`.
-6. `bin/f1 mcp add analysts` (the folders for the explain-after tour).
+5. `bin/f1 mcp add analysts` (sets up `analyst/` and `analyst-no-context/` so the learner can jump straight into
+   testing the working AI analyst and the with/without-context comparison right away).
+6. **Embeddings (Step 2 — optional):** Once the structured AI analyst is working (or in the background after the
+   learner has seen the Lesson 4 win), offer **Lesson 5 (Embeddings)** as Step 2: if they said yes to the local
+   model, run `bin/f1 embed` (~389 initial passages in under a minute; ~18,000 passages after full-season documents
+   sync) and `bin/f1 check 5`.
 7. Whole season: it keeps loading. Say so, and when it's done (`bin/f1 status`, or when they come back): run
-   `bin/f1 dbt run --wait 15` and `bin/f1 embed` again, then start the tour. While it loads, offer
+   `bin/f1 dbt run --wait 15` (and `bin/f1 embed` if they opted into Step 2), then continue. While it loads, offer
    `lessons/explore.md`: a look around what was built in each account.
 
 ## 4. Explain after
