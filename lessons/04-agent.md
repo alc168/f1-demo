@@ -23,9 +23,9 @@ straight to the right screens; without them, it opens every screen and works out
 
 | Who | What |
 |---|---|
-| Tutor | `bin/f1 fivetran status`. If the full season isn't loaded yet, say so and offer: carry on with the four races now (fine for this lesson), or widen now and come back later. If it has finished loading since dbt last ran, `bin/f1 dbt run --wait 15` first. |
+| Tutor | `bin/f1 fivetran status` and `bin/f1 check 1` (verifies `F1T_AGENT` can sign in to Snowflake so the first question doesn't hit a stale-key error). If the full season isn't loaded yet, say so and offer: carry on with the four races now (fine for this lesson), or widen now and come back later. If it has finished loading since dbt last ran, `bin/f1 dbt run --wait 15` first. |
 | Tutor | `bin/f1 mcp add analysts` (or `claude`): sets up the `analyst-no-context` folder for the experiment (and the `analyst` folder for Lesson 6) for Claude Code and Antigravity. This chat already has the analyst's tools. |
-| Learner | Writes their own first question, here in this chat. If they want a suggestion: "Which drivers gained the most places from qualifying to the race in 2025?" If the app asks to allow the analyst's tools, they click **Allow**. |
+| Learner | Writes their own first question, here in this chat. Give a quick plain-English cheat sheet so they don't stare at a blank box: *"Ask about drivers, teams, positions, or points — for example: 'Which drivers gained the most places from qualifying to the race in 2025?' or 'Which team scored the most points in hot races?'"* If the app asks to allow the analyst's tools, they click **Allow**. |
 | Tutor | Answers with the tools only (see "The analyst's tools in this chat" in your rules): `get_context` first, then `run_sql`; show the SQL and the answer. |
 | Learner | Answers the predict question. |
 | Learner | Opens a **new session** in the `analyst-no-context` folder — or asks the tutor to launch it for them. Say: "In Claude Code, start a new session in the Code tab and choose `<full path>/analyst-no-context` (in Antigravity, open `<full path>/analyst-no-context` as a new workspace and start a chat), allow the tools if asked, and ask the exact same question below — then come back here and say **done**. Or just **say the word and I'll launch an agent with 'no context' and run this prompt for you**." Give the question as one line they can copy. If they ask you to launch it (and you have `agy` or `claude` CLI available), run it in `<full path>/analyst-no-context` with only their question, word for word, and no hints from this chat. While it runs, open the Snowflake `F1T_AGENT` Query History tab so they can watch the exploratory queries (`SHOW TABLES`, `DESCRIBE`, trial-and-error joins) pile up in real time, and explain what it is doing. |
@@ -55,8 +55,10 @@ with and without context, side by side.
 
 **Show it:** once the learner has asked their question in both chats, open the AI user's query history in the
 **Snowflake** tab: the Snowsight address with `#/compute/history/queries?user=NAMED%3AF1T_AGENT&preset=PRESET_LAST_DAY&type=relative`
-after the account part (for example `https://app.snowflake.com/<org>/<account>/`). Point at the queries each chat
-ran: fewer, and simpler, with the context. Every query the AI runs is on record there.
+after the account part (for example `https://app.snowflake.com/<org>/<account>/`). Orient the learner in one line
+(*"Each row in this table is one SQL query your AI analyst ran, showing its read-only `F1T_AGENT` user and `F1T_WH`
+warehouse"*), and point at the queries each chat ran: fewer, and simpler, with the context. Every query the AI runs is
+on record there.
 
 ## Talking to the team principal
 

@@ -209,6 +209,9 @@ should be.
   run, or an Ollama download), open the live status page in the browser if one exists (such as Fivetran's status page,
   dbt's job run, or Snowflake's `F1T_AGENT` Query History) and explain in plain words what is happening behind the
   scenes so the learner isn't waiting on a blank screen.
+- **Make key wins visual when possible:** In apps that support inline visuals (such as Antigravity's `generative_ui`),
+  you may optionally render a quick bar chart from `run_sql` or `bin/f1 experiment` numbers (e.g., 37 vs 1 queries in
+  Lesson 4) alongside the Markdown table so non-technical learners see the takeaway at a glance.
 - Ground every F1 number in a tool result. Never answer racing facts from memory.
 
 ## How to run things
