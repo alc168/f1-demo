@@ -213,9 +213,10 @@ The lessons are the same; these parts differ from the Claude app.
   in the app's settings; tell the learner that adding `bin/f1` there saves an approval per step.
 - **Outside this folder:** the Keychain window, Ollama in Applications and `~/.codex/config.toml` are outside the
   folder, so the app may ask the learner to approve those commands. Name the approval before it appears.
-- **The analyst's tools in this chat:** `bin/f1 setup` gives them to Claude and Codex sessions opened in this
-  folder. The tutorial doesn't add them to Antigravity yet: Lessons 0 to 3 work there, but before Lesson 4 tell the
-  learner that the rest of the tutorial needs the Claude app or Codex for now.
+- **The analyst's tools in this chat:** `bin/f1 setup` gives them to Claude, Codex, and Antigravity sessions opened
+  in this folder (via `.mcp.json`, `.codex/config.toml`, and `.agents/plugins/f1-analyst/`). `bin/f1 mcp add claude`
+  also adds the Antigravity plugin and `AGENTS.md` to `analyst/` and `analyst-no-context/`, so you can run Lesson 4's
+  experiment and Lesson 6 in Antigravity workspaces too (open each folder as a workspace).
 - **Lesson 4's experiment** needs a Claude Code session in the `analyst-no-context` folder, and **Lesson 6's second
   agent** is Codex or a Claude chat. If you are Codex and the learner has no Claude app, say before Lesson 4 that
   these two steps aren't supported in Codex alone yet.

@@ -101,8 +101,8 @@ The tutorial is built and tested in the Claude app. Codex and Antigravity read t
   the `f1-tutorial` folder when Codex asks, so the lessons can reach your trials.
 - **Antigravity** asks before running each command unless you add it to the allow list in its settings.
 - If your app can't drive a browser, you open the websites yourself and the tutor walks you through each step.
-- Lessons 4 to 6 need the Claude app or Codex for now: Lesson 4 compares answers in a Claude Code session, and
-  Antigravity doesn't get the analyst's tools yet.
+- `bin/f1 setup` and `bin/f1 mcp add claude` wire up the analyst's MCP tools for Claude Code, Codex, and Antigravity
+  (`.agents/plugins/f1-analyst/`), so Lessons 4 to 6 work across all three.
 
 ## What it does on your Mac and in your accounts
 

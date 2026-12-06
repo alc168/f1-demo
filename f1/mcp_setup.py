@@ -32,10 +32,20 @@ def launcher(cfg: Config) -> str:
     return str((cfg.kit_dir / "bin" / "f1-mcp").resolve())
 
 
+def _write_antigravity_plugin(folder: Path, cfg: Config, context: str) -> None:
+    """Write a workspace-scoped Antigravity plugin so sessions opened in `folder` load the analyst MCP tools."""
+    server = cfg.names.mcp_server
+    plugin_dir = folder / ".agents" / "plugins" / "f1-analyst"
+    plugin_dir.mkdir(parents=True, exist_ok=True)
+    (plugin_dir / "plugin.json").write_text(json.dumps({"name": "f1-analyst"}, indent=2) + "\n")
+    (plugin_dir / "mcp_config.json").write_text(json.dumps({"mcpServers": {server: {
+        "command": launcher(cfg), "args": [], "env": {"F1_CONTEXT": context}}}}, indent=2) + "\n")
+
+
 def add_tutor(cfg: Config) -> None:
-    """Give the tutorial folder's own Claude Code sessions the analyst tools (with context), so the learner can ask
-    questions in the same chat from Lesson 4. Written by `bin/f1 setup` and again when the prefix changes. Both
-    files are local to the tutorial folder and go with it."""
+    """Give the tutorial folder's own Claude Code, Codex, and Antigravity sessions the analyst tools (with context),
+    so the learner can ask questions in the same chat from Lesson 4. Written by `bin/f1 setup` and again when the
+    prefix changes. All files are local to the tutorial folder and go with it."""
     server = cfg.names.mcp_server
     (cfg.kit_dir / ".mcp.json").write_text(json.dumps({"mcpServers": {server: {
         "command": launcher(cfg), "args": [], "env": {"F1_CONTEXT": "on"}}}}, indent=2) + "\n")
@@ -46,6 +56,7 @@ def add_tutor(cfg: Config) -> None:
     codex = cfg.kit_dir / ".codex" / "config.toml"
     codex.parent.mkdir(exist_ok=True)
     codex.write_text(codex_project_config(cfg))
+    _write_antigravity_plugin(cfg.kit_dir, cfg, "on")
 
 
 def codex_project_config(cfg: Config) -> str:
@@ -75,6 +86,8 @@ def add_claude(cfg: Config, st: State) -> list[str]:
         (folder / ".claude" / "settings.json").write_text(json.dumps({
             "permissions": {"allow": [f"mcp__{server}"], "deny": ["Bash", "Edit", "Write"]}}, indent=2) + "\n")
         (folder / "CLAUDE.md").write_text(ANALYST_CLAUDE_MD.format(server=server))
+        (folder / "AGENTS.md").write_text(ANALYST_CLAUDE_MD.format(server=server))
+        _write_antigravity_plugin(folder, cfg, mode)
         st.record("dir", str(folder.resolve()), existed=False)
         lines.append(f"{folder.name}/: Claude Code tools {server} (context {mode})")
     st.save()
