@@ -14,7 +14,7 @@ notes. Follow `lessons/ui-learning.md` for the live product tour and each lesson
 1. Check sync and dbt status; say if the data is still loading or the model needs rebuilding. A smaller load is fine
    for the lesson; do not imply the full season is ready. Set up the separate analyst folders with `bin/f1 mcp add
    analysts` when needed.
-2. Call the current server's `get_identity`. Verify the actual database, user, role and context mode against the
+2. Check that this chat has the tutorial's analyst tools (the server is named after the prefix, `f1t-analyst` for `F1T`). They load only in a chat opened in the tutorial folder, so a chat started in the folder above it, or elsewhere, will not have them, and `bin/f1 mcp add analysts` cannot change that. If they are missing, say so plainly and ask the learner to open the **tutorial folder itself** (not `analyst/`) as a project in a new chat, trust it if prompted, and say **Start the F1 tutorial**; it resumes here. Do not use another installation's analyst server. Then call the current server's `get_identity`. Verify the actual database, user, role and context mode against the
    configured prefix and the learner's tutorial. If missing, wrong or failing, explain and fix the connection before
    using its answers; a different installation's server is not evidence about this one.
 3. Ask the learner to choose a question, for example “Which drivers gained the most places from qualifying to the

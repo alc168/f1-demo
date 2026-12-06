@@ -394,8 +394,11 @@ def cmd_mcp_add(cfg, st, a) -> int:
     if a.client in ("claude", "analysts"):
         for line in mcp_setup.add_claude(cfg, st):
             ui.ok(line)
-        print("This chat already has the tools. For the experiment, open a new Claude Code session or Antigravity "
-              "workspace in the analyst-no-context folder; for Lesson 6, the analyst folder is a second agent.")
+        print(f"A chat opened in the tutorial folder ({cfg.kit_dir}) already has the tools. If this chat was opened "
+              "elsewhere (for example in the folder above it), it does not: check with the analyst's get_identity, "
+              "and if it is missing, open the tutorial folder as a project in a new chat and say Start the F1 "
+              "tutorial. For the experiment, open a new Claude Code session or Antigravity workspace in the "
+              "analyst-no-context folder; for Lesson 6, the analyst folder is a second agent.")
     else:
         ui.ok(mcp_setup.add_codex(cfg, st))
         print("Restart Codex (or open a new Codex session) to pick up the tools.")
