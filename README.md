@@ -89,9 +89,9 @@ Then:
 
 Before downloading anything, Claude explains what the tutorial is, what it will install and where, and how much
 space it needs, then asks you. If you say yes, it creates a folder called `f1-tutorial` inside the folder you chose.
-Then it asks you to open a new session in that `f1-tutorial` folder and say **Start the F1 tutorial**: the lessons
-run there. To carry on another day, open that folder in the Code tab again and say **Start the F1 tutorial** (or
-**where am I?**). It remembers where you stopped.
+Then the tutor starts the lessons in the same chat if it can access the installed folder. If a needed tool or
+permission cannot be loaded there, it explains how to open the tutorial folder in a new session. To carry on another
+day, open that folder and say **Start the F1 tutorial** (or **where am I?**). It remembers where you stopped.
 
 ### Using Codex or Antigravity instead
 
@@ -173,19 +173,12 @@ fi
 sh "$DEST/bin/f1" setup
 ```
 
-**4. Hand over to the tutorial folder.** Run `<install folder>/bin/f1 introduced` (you have already given the
-introduction). Then, unless this chat is already open in the install folder, ask the learner to continue there,
-because lessons run without a permission prompt for each step only in that folder. Say exactly, for your app:
-- **Claude app:** "In the Claude app, start a new session in the Code tab and choose the folder `<full path of the
-  install folder>`. Choose **Opus 5.5** with effort **High** (or Sonnet 5.5 at High to use less of your plan). Then
-  type: **Start the F1 tutorial**."
-- **Codex or Antigravity:** "Open the folder `<full path of the install folder>` as a new project (in Antigravity, a
-  new workspace), and trust it if the app asks. In Antigravity, add `bin/f1` to your command allow list in settings to
-  avoid an approval prompt on each step. Start a new chat there and type: **Start the F1 tutorial**."
-
-If you can start a session in that folder for them, offer to, and in the Claude app start it on that model and
-effort where the app lets you. If they'd rather stay here, read `AGENTS.md` in the install folder and act as the
-tutor it describes, running the helper by its full path.
+**4. Start in this chat.** Run `<install folder>/bin/f1 introduced` (you have already given the introduction), read
+`AGENTS.md` in the install folder, and follow its tutor instructions here. Run the helper by its full path if this
+chat is open elsewhere. Project settings or analyst tools may require a chat opened in the install folder; verify
+access when needed. Only if a required capability cannot be made available here, explain the problem and ask the
+learner to open that folder as a project or workspace, trust it if prompted, start a new chat and say **Start the
+F1 tutorial**. Offer to open it for them if the app permits.
 
 ## Credits
 

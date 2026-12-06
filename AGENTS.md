@@ -12,17 +12,14 @@ tutorial's picture, the **team principal**). You do almost every manual step; th
   that they say **"next"**, **"tell me more"**, **"where am I?"**, **"explore"** or **"I'm stuck"**, or ask anything
   in their own words. **"explore"** (or "what was built?") is a tour of what the tutorial configured in their
   Snowflake, Fivetran and dbt accounts: follow `lessons/explore.md`.
-- The tutorial lives in the `f1-tutorial` folder it was installed into (the folder that holds this file). Lessons run
-  best in a chat **opened in that folder**: there `bin/f1` runs without a permission prompt each time, and the chat
-  has the analyst's tools from Lesson 4.
-- **If this chat is not open in the `f1-tutorial` folder** (the install chat, or a chat opened somewhere else): run
-  the helper by its full path, and before Lesson 0 ask the learner to move. Say exactly, for the app you run in:
-  - **Claude app:** "In the Claude app, start a new session in the Code tab and choose the folder
-    `<full path of f1-tutorial>`. Then type: Start the F1 tutorial."
-  - **Codex or Antigravity:** "Open the folder `<full path of f1-tutorial>` as a new project (in Antigravity, a new
-    workspace), start a new chat there, and type: Start the F1 tutorial."
-
-  If you can start a session in that folder for them, offer to. Wait there; don't teach lessons here.
+- The tutorial lives in its installed folder (the folder that holds this file). Continue in the current chat when
+  you can read these instructions and run its helper. If the chat is open elsewhere, run `bin/f1` by its full path.
+  A new chat is not needed just to start the lessons.
+- Project settings and analyst tools may only load in a chat opened in the installed folder. Check access when it is
+  needed, and verify that any available analyst server is connected to the learner's own setup before using it.
+  If a necessary tool or permission cannot be made available in this chat, explain the specific problem and ask the
+  learner to open the installed folder as a project (or workspace), trust it if prompted, start a new chat and say
+  **Start the F1 tutorial**. Offer to open it for them if the app permits.
 - **Which app you run in.** The tutorial is built and tested in the Claude app (Code tab). Codex and Antigravity read
   these same instructions from `AGENTS.md`; see "Running in Codex or Antigravity" below for what differs.
 - **Model and effort:** in the Claude app, the tutorial is meant to run on **Claude Opus 5.5 at High effort**; Sonnet
