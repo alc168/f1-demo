@@ -49,7 +49,7 @@ Snowsight.
 
 | Who | What |
 |---|---|
-| Tutor | `bin/f1 keys`: makes two key pairs, one for the service user (Fivetran and dbt) and one for the agent. Say: "The private keys stay in a folder only you can read; Snowflake only ever sees the public halves." |
+| Tutor | `bin/f1 keys`: makes two key pairs, one for the service user (Fivetran and dbt) and one for the agent. Say: "Local copies of both private keys stay in a folder only you can read; Snowflake receives the public halves. The separate service private key must also be sent to Fivetran and dbt to connect them; I will ask before sending it to each. The analyst private key stays local." |
 | Tutor | `bin/f1 snowflake setup-sql --copy`: writes the setup script and copies it to the clipboard. |
 | Tutor | In Snowsight, opens a new SQL file (**Create → SQL file** in the left menu; older Snowsight: **+ Create → SQL Worksheet**), clicks into the editor and pastes with Cmd+V. If pasting doesn't work, ask the learner to click in the editor and press Cmd+V. *(Deep)* Walk through the five numbered sections in one line each. |
 | Learner | Runs the whole script. Say: "Top right of the editor, click the small **▾** arrow next to the blue **Run** button, then click **Run All**." Point at the arrow. (Cmd+Shift+Return does the same. The blue button on its own runs only one line.) Wait for "done": the results area shows a table with `ACCOUNT_IDENTIFIER` and `setup done`. |
@@ -137,3 +137,9 @@ Answer: It can't. The AI signs in as a user whose role can only read. Even if it
   sit side by side (`F1T_DEMO` and `F1T2_DEMO`). Removal only ever drops names with this copy's prefix.
 - The setup script also shows the account identifier (organisation-account). Fivetran and dbt use it in Lessons 2
   and 3 to find this account.
+
+
+## Guided product tour
+
+Use `lessons/ui-learning.md` for this stage: show the learner an observed example in the product UI, offer
+concept choices or **next**, and recap what was learned, built and verified before continuing.

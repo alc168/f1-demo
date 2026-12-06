@@ -68,7 +68,8 @@ class State:
 
     # progress -----------------------------------------------------------------------------------------------------
     def mark_done(self, lesson: int) -> None:
-        self.data["lessons"].setdefault(str(lesson), {"done_at": now()})
+        item = self.data["lessons"].setdefault(str(lesson), {"done_at": now()})
+        item["checked_at"] = now()
 
     def is_done(self, lesson: int) -> bool:
         return str(lesson) in self.data["lessons"]

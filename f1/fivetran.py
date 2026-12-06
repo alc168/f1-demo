@@ -32,7 +32,7 @@ def split_combined(value: str | None) -> tuple[str, str] | None:
     except (ValueError, UnicodeDecodeError):
         return None
     key, sep, secret = text.partition(":")
-    return (key, secret) if sep and key.isalnum() and secret.isalnum() else None
+    return (key, secret) if sep and key and secret else None
 
 
 def credentials(cfg: Config) -> tuple[str | None, str | None]:
@@ -47,8 +47,9 @@ class Api:
     def __init__(self, cfg: Config):
         key, secret = credentials(cfg)
         if not key or not secret:
-            raise F1Error("the Fivetran API key isn't saved yet; ask your AI tutor to run: bin/f1 secret fivetran_api_key "
-                          "and bin/f1 secret fivetran_api_secret")
+            raise F1Error("the Fivetran key or secret is missing, or the combined value wasn't recognised. "
+                          "Copy the separate key and secret into bin/f1 secret fivetran_api_key and "
+                          "bin/f1 secret fivetran_api_secret")
         self._auth = (key, secret)
         self.deploy_key = base64.b64encode(f"{key}:{secret}".encode()).decode()
 
@@ -97,10 +98,24 @@ def group_id(st: State) -> str:
     return g[0]["id"].split(":", 1)[1]
 
 
-def guard_account(api: Api, cfg: Config) -> str:
+def account_connections(api: Api, groups: list[dict] | None = None) -> tuple[list[dict], list[dict]]:
+    """List connections by destination: the account-wide endpoint may not include them all."""
+    groups = api.items("/groups") if groups is None else groups
+    result = []
+    for group in groups:
+        gid = group.get("id")
+        if not gid:
+            raise F1Error("Fivetran returned a destination without an id; cannot safely inspect its connections")
+        result.extend(api.items(f"/groups/{gid}/connections"))
+    return groups, result
+
+
+def guard_account(api: Api, cfg: Config, connections: list[dict] | None = None) -> str:
     """Refuse accounts that look like a company account rather than the learner's own trial."""
     info = api.call("GET", "/account/info")
-    others = [c for c in api.items("/connections")
+    if connections is None:
+        _, connections = account_connections(api)
+    others = [c for c in connections
               if not str(c.get("schema", "")).startswith(cfg.prefix.lower() + "_")]
     if len(others) > MAX_OTHER_CONNECTIONS:
         raise F1Error(f"this Fivetran account already has {len(others)} connections, so it looks like a company "
@@ -110,12 +125,16 @@ def guard_account(api: Api, cfg: Config) -> str:
 
 # destination -----------------------------------------------------------------------------------------------------
 
-def setup(cfg: Config, st: State) -> list[str]:
+def setup(cfg: Config, st: State, reuse_existing: bool = False) -> list[str]:
     api = Api(cfg)
     account = guard_account(api, cfg)
     n = cfg.names
     lines = [f"Fivetran account: {account}"]
     group = next((g for g in api.items("/groups") if g.get("name") == n.fivetran_group), None)
+    if group is not None and not any(i["id"] == f"group:{group['id']}" for i in recorded(st, "group")) \
+            and not reuse_existing:
+        raise F1Error(f"destination group {n.fivetran_group} already exists but isn't recorded by this tutorial; "
+                      "choose a new prefix, or explicitly choose to reuse it with --reuse-existing")
     if group is None:
         group = api.call("POST", "/groups", json={"name": n.fivetran_group})
         st.record("fivetran", f"group:{group['id']}", existed=False, type="group", name=n.fivetran_group)

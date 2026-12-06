@@ -117,7 +117,6 @@ def check_1(cfg: Config, st: State) -> list[Check]:
 
 
 def check_2(cfg: Config, st: State) -> list[Check]:
-    from . import fivetran, secrets
     from . import fivetran
     saved = all(fivetran.credentials(cfg))
     checks: list[Check] = [(saved, "Fivetran API key saved in the Keychain",
@@ -200,8 +199,11 @@ def check_4(cfg: Config, st: State) -> list[Check]:
     on = [c for c in calls if c["context"] and c["calls"].get("run_sql")]
     off = [c for c in calls if not c["context"] and c["calls"].get("run_sql")]
     checks.append((bool(on), "asked the analyst a question with the context", "ask a question in this chat"))
-    checks.append((bool(off), "asked the same question without the context",
+    checks.append((bool(off), "used the analyst without context",
                    "ask it in a chat opened in the analyst-no-context folder"))
+    compared = bool(st.data.get("answers", {}).get("4", {}).get("comparison"))
+    checks.append((compared, "compared the same question and noted the results",
+                   "compare both answers and record the comparison with bin/f1 answer 4 comparison"))
 
     def season():
         con = sf.connect(cfg, st, "agent")
@@ -250,10 +252,10 @@ def check_6(cfg: Config, st: State) -> list[Check]:
     codex = f"[mcp_servers.{cfg.names.mcp_server}]" in text
     other = (mcp_setup.folders(cfg)["on"] / ".mcp.json").exists()
     return [
-        (codex or other, "a second agent has the analyst's tools" + (" (Codex)" if codex else
-                                                                     " (a new Claude chat)" if other else ""),
+        (codex or other, "second-agent tool configuration exists" + (" (Codex)" if codex else
+                                                                     " (analyst folder)" if other else ""),
          "ask your AI tutor to run: bin/f1 mcp add codex, or bin/f1 mcp add claude"),
-        (bool(answers.get("second")), "compared the second agent's answers with the answer card",
+        (bool(answers.get("second")), "recorded a comparison with the second agent",
          "ask the answer card's questions in the second agent"),
         (bool(answers.get("teachback")), "explained the whole pipeline back", "do the teach-back"),
     ]

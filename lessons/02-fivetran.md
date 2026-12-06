@@ -27,7 +27,7 @@ itself, exactly as recorded, and next time only what's new. Nobody types anythin
 | Learner | Makes an API key. Say: "Bottom left, click **your name**, then **API Key**, then **Generate API key**." Fivetran shows a key and a secret, once; keep that page open. |
 | Tutor | `bin/f1 secret fivetran_api_key`. Say: "In Fivetran, click the **copy** icon next to the **key**. A small Mac window has opened (if you don't see it, it may be behind your browser): click in its box, press **Cmd+V**, then **Save**. It goes straight into your Mac's Keychain; I never see it." Wait for "done". |
 | Tutor | `bin/f1 secret fivetran_api_secret`, with the same words for the **secret**. If the Mac asks whether `security` may use the Keychain, the learner clicks **Allow**. |
-| Tutor | `bin/f1 fivetran setup`: creates the destination `F1T_DEMO` pointing at their Snowflake, and Fivetran tests the connection. Show the setup test lines. |
+| Tutor | Ask separately: "May I send the Snowflake service user’s private key to Fivetran so it can connect?" Only on yes, run `bin/f1 fivetran setup --share-service-key`: creates the destination `F1T_DEMO` pointing at their Snowflake, and Fivetran tests the connection. Show the setup test lines. |
 | Tutor | `bin/f1 fivetran deploy`: uploads both connectors with the small configuration (four 2025 races and the 2023 Singapore press conferences). They start paused. |
 | Learner | Answers the predict question. |
 | Learner | Opens each connection (the tutor gives the links from `bin/f1 fivetran status`) and clicks **Start initial sync**. That starts the trial's clock, which is why it's the learner's click. |
@@ -77,7 +77,7 @@ Fivetran does that for hundreds of sources, and the Connector SDK covers the rar
 
 ## Expected output
 
-`bin/f1 fivetran setup` ends with `destination status: CONNECTED` (or `connected`).
+`bin/f1 fivetran setup --share-service-key` ends with `destination status: CONNECTED` (or `connected`).
 
 `bin/f1 fivetran raw-winner` prints one raw row and then:
 
@@ -98,8 +98,8 @@ Fivetran does that for hundreds of sources, and the Connector SDK covers the rar
   afterwards (that cancels the old one). Generate a key and save both again.
 - **"this Fivetran account already has N connections".** The API key belongs to a company account, not a new trial.
   Sign up again with a personal email.
-- **A setup test fails** in `bin/f1 fivetran setup`. Usually Lesson 1's script didn't finish. Run `bin/f1 check 1`
-  first; when it's green, run `bin/f1 fivetran setup` again.
+- **A setup test fails** in `bin/f1 fivetran setup --share-service-key`. Usually Lesson 1's script didn't finish. Run `bin/f1 check 1`
+  first; when it's green, run `bin/f1 fivetran setup --share-service-key` again.
 - **The openf1 sync fails with HTTP 401.** A live F1 session is on, and OpenF1 locks its free API until it ends. The
   connector picks up where it stopped on the next sync; nothing to fix.
 - **A sync is still running after 15 minutes.** The first sync of the small configuration takes minutes, not hours.
@@ -162,3 +162,12 @@ configuration, pick a race from `F1T_OPENF1.SESSIONS`.
   you can always explain where a number came from.
 - The OpenF1 connector waits 2.1 seconds between calls and skips car telemetry; the documents connector obeys the FIA
   site's robots.txt and waits 10 seconds between pages. Being a polite client is part of building connectors.
+
+
+## Guided product tour
+
+Use `lessons/ui-learning.md` for this stage: show the learner an observed example in the product UI, offer
+concept choices or **next**, and recap what was learned, built and verified before continuing.
+
+If preflight finds a same-named destination not recorded by this tutorial, inspect it with the learner. For a fresh
+build use a new prefix; reuse it only if the learner chooses that and explicitly add `--reuse-existing`.

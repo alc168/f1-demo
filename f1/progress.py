@@ -2,6 +2,10 @@
 in the cloud. Kept apart from the lessons so `bin/f1 status`, `map` and `check` all say it the same way."""
 from __future__ import annotations
 
+import json
+import os
+from datetime import datetime, timezone
+
 from .config import Config
 from .state import State
 
@@ -25,10 +29,54 @@ DONE = {
     2: "Real F1 data is in your warehouse and stays fresh by itself. Next: dbt gives it meaning.",
     3: "The data speaks in drivers, teams and positions, and the AI's briefing notes (the context layer) exist. "
        "Next: the AI uses them.",
-    4: "An AI answers from your data, and you measured what the context saves. Next: teach it to read documents.",
-    5: "The AI can quote rules and interviews, with sources. Next: prove another AI gets the same answers.",
-    6: "You've built it, proved it and can explain it. Well done.",
+    4: "You explored how context helps an AI use your data. Next: teach it to read documents.",
+    5: "You explored document search and its sources. Next: try another AI.",
+    6: "You've built the tutorial and explored how context supports answers.",
 }
+
+
+def embedding_update(cfg: Config, status: str, message: str) -> None:
+    path = cfg.kit_dir / "logs" / "embed-progress.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps({"status": status, "message": message, "pid": os.getpid(),
+                               "updated_at": datetime.now(timezone.utc).isoformat()}))
+    os.replace(tmp, path)
+
+
+def readiness(cfg: Config, st: State) -> list[str]:
+    """Report observations separately from historical lesson completion."""
+    out = []
+    if any(i['kind'] == 'fivetran' and i.get('type') == 'connection' for i in st.installed):
+        try:
+            from . import fivetran
+            out.extend(f"Fivetran {name}: {fivetran.describe_status(c)}" for name, c in fivetran.status(cfg, st))
+        except Exception:
+            out.append("Fivetran sync status: unavailable; check the Fivetran UI.")
+    if any(i['kind'] == 'dbt' and i.get('type') == 'dbt_job' for i in st.installed):
+        try:
+            from . import dbt_platform
+            run = dbt_platform.last_run(cfg, st)
+            out.append(f"Latest dbt run: {run.get('status_humanized', 'unknown')}" if run else "Latest dbt run: not found.")
+        except Exception:
+            out.append("Latest dbt run: unavailable; check the dbt UI.")
+    path = cfg.kit_dir / 'logs' / 'embed-progress.json'
+    try:
+        marker = json.loads(path.read_text())
+        if marker.get('status') == 'running':
+            try:
+                os.kill(int(marker['pid']), 0)
+                out.append(f"Document search update: {marker.get('message', 'running')}")
+            except (ProcessLookupError, KeyError, ValueError):
+                out.append("Document search update stopped or its process cannot be found; check coverage.")
+            except PermissionError:
+                out.append("Document search update status cannot be verified; check coverage.")
+        else:
+            out.append(f"Document search update: {marker.get('message', 'status unknown')}")
+    except (OSError, ValueError, TypeError):
+        out.append("Document search update status is unknown.")
+    out.append("Search coverage and freshness after a data refresh are not automatically verified; run bin/f1 check 5.")
+    return out
 
 
 def map_text(lesson: int | None) -> str:

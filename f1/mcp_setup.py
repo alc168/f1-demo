@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import time
+import uuid
 from collections import defaultdict
 from pathlib import Path
 
@@ -59,7 +60,7 @@ def add_tutor(cfg: Config) -> None:
     _write_antigravity_plugin(cfg.kit_dir, cfg, "on")
 
 
-def codex_project_config(cfg: Config) -> str:
+def codex_project_config(cfg: Config, context: str = "on") -> str:
     """Codex settings for chats opened in the tutorial folder. Codex reads them only once the learner trusts the
     folder. Network access lets `bin/f1` reach the trials and downloads; the server gives the chat the analyst's
     tools, as `.mcp.json` does for Claude Code. json.dumps writes a valid TOML string for the path."""
@@ -69,7 +70,7 @@ def codex_project_config(cfg: Config) -> str:
             "[sandbox_workspace_write]\nnetwork_access = true\n\n"
             f"[mcp_servers.{server}]\ncommand = {json.dumps(launcher(cfg))}\nargs = []\n"
             "startup_timeout_sec = 60\ntool_timeout_sec = 180\n\n"
-            f"[mcp_servers.{server}.env]\nF1_CONTEXT = \"on\"\n")
+            f"[mcp_servers.{server}.env]\nF1_CONTEXT = \"{context}\"\n")
 
 
 def folders(cfg: Config) -> dict[str, Path]:
@@ -87,9 +88,11 @@ def add_claude(cfg: Config, st: State) -> list[str]:
             "permissions": {"allow": [f"mcp__{server}"], "deny": ["Bash", "Edit", "Write"]}}, indent=2) + "\n")
         (folder / "CLAUDE.md").write_text(ANALYST_CLAUDE_MD.format(server=server))
         (folder / "AGENTS.md").write_text(ANALYST_CLAUDE_MD.format(server=server))
+        (folder / ".codex").mkdir(exist_ok=True)
+        (folder / ".codex" / "config.toml").write_text(codex_project_config(cfg, mode))
         _write_antigravity_plugin(folder, cfg, mode)
         st.record("dir", str(folder.resolve()), existed=False)
-        lines.append(f"{folder.name}/: Claude Code tools {server} (context {mode})")
+        lines.append(f"{folder.name}/: analyst tools {server} (context {mode})")
     st.save()
     return lines
 
@@ -139,20 +142,53 @@ def remove_codex(item: dict) -> None:
 
 # Lesson 4's experiment ----------------------------------------------------------------------------------------------
 
-def tool_calls(cfg: Config, since_hours: float = 12) -> list[dict]:
-    """One summary per MCP server process (one per chat), newest first: mode, and calls per tool."""
+def experiment_start(cfg: Config) -> str:
+    """Start a bounded comparison without logging the learner's question or answers."""
+    folder = cfg.kit_dir / "logs"
+    folder.mkdir(exist_ok=True)
+    path = folder / "experiment-active.json"
+    ident = uuid.uuid4().hex
+    try:
+        with path.open("x") as marker:
+            marker.write(json.dumps({"id": ident, "started": time.time()}) + "\n")
+    except FileExistsError:
+        raise F1Error("an experiment is already active; stop it before starting another") from None
+    return ident
+
+
+def experiment_stop(cfg: Config) -> str:
+    path = cfg.kit_dir / "logs" / "experiment-active.json"
+    if not path.exists():
+        raise F1Error("no experiment is active")
+    try:
+        ident = json.loads(path.read_text())["id"]
+    except (KeyError, ValueError):
+        raise F1Error("the experiment marker is damaged; inspect it before continuing") from None
+    path.unlink()
+    return ident
+
+
+def tool_calls(cfg: Config, since_hours: float = 12, experiment_id: str | None = None) -> list[dict]:
+    """Summarise server processes, or aggregate modes within a specifically marked experiment."""
     log = cfg.kit_dir / "logs" / "mcp-calls.jsonl"
     if not log.exists():
         return []
     cutoff = time.time() - since_hours * 3600
-    by_pid: dict[int, dict] = {}
+    by_pid: dict[object, dict] = {}
     for line in log.read_text().splitlines():
         try:
             e = json.loads(line)
         except ValueError:
             continue
-        if e.get("t", 0) < cutoff:
+        if (experiment_id is None and e.get("t", 0) < cutoff) or \
+                (experiment_id is not None and e.get("experiment_id") != experiment_id):
             continue
-        s = by_pid.setdefault(e["pid"], {"context": e["context"], "first": e["t"], "calls": defaultdict(int)})
+        key = e["context"] if experiment_id is not None else e["pid"]
+        s = by_pid.setdefault(key, {"context": e["context"], "first": e["t"], "calls": defaultdict(int),
+                                    "failed": defaultdict(int), "unclassified": defaultdict(int)})
         s["calls"][e["tool"]] += 1
+        if e.get("outcome") == "error":
+            s["failed"][e["tool"]] += 1
+        elif e.get("outcome") not in ("ok", "error"):
+            s["unclassified"][e["tool"]] += 1
     return sorted(by_pid.values(), key=lambda s: s["first"], reverse=True)

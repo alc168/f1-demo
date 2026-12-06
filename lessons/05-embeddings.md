@@ -105,3 +105,9 @@ you'd like to hear more about how that workaround works).
   fusion): good at both exact terms (article numbers, names) and meaning.
 - The agent's question is embedded on the Mac too, so the text of the question never leaves the laptop except as
   numbers in a query to the learner's own Snowflake.
+
+
+## Guided product tour
+
+Use `lessons/ui-learning.md` for this stage: show the learner an observed example in the product UI, offer
+concept choices or **next**, and recap what was learned, built and verified before continuing.

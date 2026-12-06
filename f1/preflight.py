@@ -11,16 +11,16 @@ from .state import State
 
 def fivetran_account(cfg: Config, st: State) -> list[str]:
     api = fivetran.Api(cfg)
-    account = fivetran.guard_account(api, cfg)          # refuses accounts that look like a company account
+    groups, conns = fivetran.account_connections(api)
+    account = fivetran.guard_account(api, cfg, conns)  # refuses accounts that look like a company account
     prefix = cfg.prefix.lower() + "_"
-    groups = api.items("/groups")
-    conns = api.items("/connections")
     ours = [c for c in conns if str(c.get("schema", "")).startswith(prefix)]
     others = [c for c in conns if c not in ours]
     lines = [f"Fivetran account: {account}; {len(groups)} destination(s), {len(conns)} connection(s)"]
     if any(g.get("name") == cfg.names.fivetran_group for g in groups):
-        lines.append(f"found {cfg.names.fivetran_group} from an earlier run ({len(ours)} connection(s)): setup "
-                     "reuses it, nothing to delete. For a separate second copy, change the prefix first")
+        lines.append(f"found {cfg.names.fivetran_group} ({len(ours)} prefix-matched connection(s)). "
+                     "Choose a new prefix for a separate copy, or explicitly choose --reuse-existing; "
+                     "inspect the existing destination and connections first")
     if others:
         lines.append(f"{len(others)} other connection(s) stay as they are; nothing needs deleting. They share "
                      "this trial's 14 days and its free usage")
@@ -43,7 +43,8 @@ def dbt_account(cfg: Config, st: State) -> list[str]:
                      "nothing to delete")
         return lines
     if mine:
-        lines.append(f"found {mine[0]['name']} from an earlier run: setup reuses it, nothing to delete")
+        lines.append(f"found {mine[0]['name']}. Choose a new prefix for a separate copy or explicitly choose "
+                     "--reuse-project after inspecting it")
         return lines
     if not others:
         lines.append("no projects yet: setup creates the tutorial's own project, nothing to delete")

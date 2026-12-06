@@ -5,8 +5,7 @@ means, what one row is, how tables join) that let an AI agent answer questions c
 
 To show it working, Claude walks you through setting up a real solution with **free trial accounts**. Fivetran loads
 2025 Formula 1 data into Snowflake, dbt models it and writes the context layer, and an AI agent on your laptop uses
-that context to answer your questions. Along the way you see real examples of what the context saves: the same
-answer with far fewer queries.
+that context to answer your questions. Along the way you compare actual answers and SQL with and without context.
 
 Claude is your tutor and does the technical work; you learn what each piece does and why. You don't need to code or
 use a command line. The whole tutorial takes anywhere from 20 minutes to a couple of hours, depending on your
@@ -140,8 +139,7 @@ the step 3 commands with network access.
   an AI agent answer questions correctly and cheaply), inspired by George Fraser's talk linked above;
 - **how it shows it:** you'll walk them through setting up a working solution with free trial accounts (Snowflake,
   Fivetran, dbt) that loads and models 2025 Formula 1 data, so an agent on their laptop can use the context layer;
-  along the way they'll see real examples of the context in action, including the cost saving (the same answer
-  with far fewer queries);
+  along the way they'll see real examples of the context in action (a comparison of answers and SQL);
 - **what gets installed, and where:** a new folder, `f1-tutorial`, at the full path from step 1. It holds the
   lessons and a small helper (under 1 MB, from this repository) and a private copy of Python with the packages the
   tutorial needs (official downloads). **About 300 MB.** Nothing is installed anywhere else, and no admin password

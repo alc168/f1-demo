@@ -31,7 +31,7 @@ and how the data fits together.
 | Tutor | Reads the address in the browser's address bar (for example `https://ab123.us1.dbt.com/...`; it isn't secret) and runs `bin/f1 dbt host <that address>`. |
 | Learner | Makes a token. Say: "Click the **gear** or **your name** (top or bottom left), then **Account settings**, then **API tokens** → **Personal tokens**, then **Create personal access token**. Any name is fine." dbt shows the token once. |
 | Tutor | `bin/f1 secret dbt_token`. Say: "Click the **copy** icon next to the token. In the small Mac window (check behind your browser if you don't see it), click in the box, press **Cmd+V**, then **Save**. I never see it." |
-| Tutor | `bin/f1 dbt setup`: creates the project `F1T F1 analyst`, the Snowflake connection (as the service user, with its key read from your Mac and never shown), a dbt-managed git repository, two environments and a job. It first checks the trial has no other project; if it has one, see Common errors. Say one line per object, in plain words. |
+| Tutor | Ask separately: "May I send the Snowflake service user’s private key to dbt so it can connect?" Only on yes, run `bin/f1 dbt setup --share-service-key`: creates the project `F1T F1 analyst`, the Snowflake connection (as the service user, with its key read from your Mac and never shown), a dbt-managed git repository, two environments and a job. It first checks the trial has no other project; if it has one, see Common errors. Say one line per object, in plain words. |
 | Tutor | **If setup says the account already has a project** (a trial allows one), stop and offer the three options below in plain words, then follow the learner's choice. |
 | Learner | Opens the **studio** link that setup printed (the tutor clicks it in the browser if it can). If Studio shows **Initialize dbt project**, the learner clicks it. |
 | Tutor | Puts in the two files, in the browser: `bin/f1 dbt files --copy dbt_project.yml`, opens `dbt_project.yml` in Studio's file list, clicks in the editor, presses Cmd+A then Cmd+V. Then `bin/f1 dbt files --copy packages.yml`, creates a file named `packages.yml` at the top level (next to `dbt_project.yml`) and pastes the same way: press **Cmd+S**; in the **Save As** box at the top, replace the suggested name with `/packages.yml` and click **OK**. If pasting doesn't work, say: "Click inside the editor, then press **Cmd+A** and **Cmd+V**." Show the two short files and explain each in one line. |
@@ -49,7 +49,7 @@ A dbt trial allows one project. Say: "Your dbt account already has a project, `<
 delete it if you don't need it, or (3) start a new dbt trial with another email. Reusing changes nothing you already
 have." Recommend 1 if they use the project, 2 if it's an empty one from dbt's welcome screens.
 
-1. **Reuse it.** `bin/f1 dbt setup --reuse-project`. The tutorial adds its own connection, an environment called
+1. **Reuse it.** `bin/f1 dbt setup --share-service-key --reuse-project`. The tutorial adds its own connection, an environment called
    `F1T production` that reads only a branch called `f1-tutorial`, and a job. On that branch the tutorial's
    `dbt_project.yml` replaces theirs and skips their own models and macros, so they can't clash with the tutorial's. Their main branch, environments and jobs
    stay as they are, and removal later deletes only what the tutorial added. Then:
@@ -63,9 +63,9 @@ have." Recommend 1 if they use the project, 2 if it's an empty one from dbt's we
    | Tutor | Continues with the predict question and `bin/f1 dbt run --wait 15` below. |
 
 2. **Delete it.** Only if the learner doesn't need it: the deletion is their click. Say: "**Account settings** →
-   **Projects** → the project → **Delete**, then confirm." Then `bin/f1 dbt setup` again and carry on as normal.
+   **Projects** → the project → **Delete**, then confirm." Then `bin/f1 dbt setup --share-service-key` again and carry on as normal.
 3. **New trial.** The learner signs up again with another email (for example with `+f1` before the `@`), signs in,
-   makes a token; then `bin/f1 dbt host <new address>`, `bin/f1 secret dbt_token` and `bin/f1 dbt setup`.
+   makes a token; then `bin/f1 dbt host <new address>`, `bin/f1 secret dbt_token` and `bin/f1 dbt setup --share-service-key`.
 
 The two files say: "use the F1 models from the tutorial's public repo" (`packages.yml`) and "the prefix is F1T"
 (`dbt_project.yml`). Everything else (about 30 models, their tests and descriptions) comes from that package.
@@ -117,7 +117,7 @@ script on someone's laptop and a service the team can depend on.
 
 ## Expected output
 
-`bin/f1 dbt setup` ends with:
+`bin/f1 dbt setup --share-service-key` ends with:
 
     ✓ job: F1T build (runs dbt build; you start it)
 
@@ -162,3 +162,13 @@ complete."
   writes to `F1_DEV` and doesn't publish.
 - Production runs as the service user with the transformer role; the agent will read as a different user with a
   read-only role. Separating who builds from who reads is basic governance.
+
+
+## Guided product tour
+
+Use `lessons/ui-learning.md` for this stage: show the learner an observed example in the product UI, offer
+concept choices or **next**, and recap what was learned, built and verified before continuing.
+
+For a custom prefix, the generated root project grants the matching `<PREFIX>_ANALYST` role and the job passes
+`f1_prefix`. Existing jobs and Studio files are not rewritten by an update: inspect them in dbt, update the two
+generated files and job command if needed, then rerun. Check the observed result before claiming the build passed.

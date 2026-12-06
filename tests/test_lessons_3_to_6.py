@@ -179,7 +179,7 @@ def test_reuse_adds_branch_environment_and_job_only(cfg, tmp_path, dbt, monkeypa
     assert not any("managed-repositories" in p for p in posts)
     env = posts[f"{a}/projects/1/environments/"]
     assert env["custom_branch"] == "f1-tutorial" and env["use_custom_branch"] and "deployment_type" not in env
-    assert posts["/api/v2/accounts/7/jobs/"]["execute_steps"] == ["dbt build"]
+    assert posts["/api/v2/accounts/7/jobs/"]["execute_steps"] == ['dbt build --vars \'{"f1_prefix": "F1T"}\'']
     assert st.find("dbt", "project:1")["existed"] is True
     order = [i["id"] for i in remove.plan(st, "cloud")]
     assert order == ["job:14", "environment:13", "connection:11"]                  # never the project
@@ -243,3 +243,85 @@ def test_consent_only_in_autonomous_mode(cfg, tmp_path):
     cli.cmd_consent(cfg, st, Namespace())
     st = State(tmp_path / "state.json")
     assert st.data["mode"] == "autonomous" and "Fivetran" in st.fact("autonomous_consent")["covers"]
+
+
+def test_nondefault_prefix_applies_to_dbt_job_and_model_grants(cfg):
+    import json
+    import shlex
+    from f1 import config
+    config.set_prefix(cfg.kit_dir, 'F1T2')
+    custom = config.load(cfg.kit_dir)
+    project = dbt_platform.files(custom)['dbt_project.yml']
+    assert 'select: ["F1T2_ANALYST"]' in project
+    command = shlex.split(dbt_platform._job(custom, 7, 1, 2)['execute_steps'][0])
+    assert command[:3] == ['dbt', 'build', '--vars']
+    assert json.loads(command[3]) == {'f1_prefix': 'F1T2'}
+
+
+def test_comparison_groups_modes_counts_failures_and_keeps_old_comparisons(cfg):
+    import json
+    import time
+    ident = mcp_setup.experiment_start(cfg)
+    with pytest.raises(F1Error, match='already active'):
+        mcp_setup.experiment_start(cfg)
+    log = cfg.kit_dir / 'logs' / 'mcp-calls.jsonl'
+    old = time.time() - 1000000
+    events = [
+        {'t': old, 'pid': 1, 'context': True, 'tool': 'get_context', 'experiment_id': ident, 'outcome': 'ok'},
+        {'t': old, 'pid': 1, 'context': True, 'tool': 'run_sql', 'experiment_id': ident, 'outcome': 'ok'},
+        {'t': old, 'pid': 2, 'context': False, 'tool': 'run_sql', 'experiment_id': ident, 'outcome': 'error'},
+        {'t': old, 'pid': 2, 'context': False, 'tool': 'run_sql', 'experiment_id': 'other', 'outcome': 'ok'},
+    ]
+    log.write_text('\n'.join(json.dumps(e) for e in events))
+    assert mcp_setup.experiment_stop(cfg) == ident
+    calls = {s['context']: s for s in mcp_setup.tool_calls(cfg, experiment_id=ident)}
+    assert calls[True]['calls']['get_context'] == 1
+    assert calls[False]['calls']['run_sql'] == 1 and calls[False]['failed']['run_sql'] == 1
+    assert mcp_setup.tool_calls(cfg) == []
+
+
+def test_codex_comparison_folders_have_opposite_modes(cfg, tmp_path):
+    st = State(tmp_path / 'state.json')
+    mcp_setup.add_claude(cfg, st)
+    assert 'F1_CONTEXT = "on"' in (cfg.kit_dir / 'analyst/.codex/config.toml').read_text()
+    assert 'F1_CONTEXT = "off"' in (cfg.kit_dir / 'analyst-no-context/.codex/config.toml').read_text()
+
+
+def test_readiness_does_not_treat_historical_completion_as_current(cfg, tmp_path):
+    from f1 import progress
+    st = State(tmp_path / 'state.json')
+    st.mark_done(5)
+    assert any('not automatically verified' in line for line in progress.readiness(cfg, st))
+    progress.embedding_update(cfg, 'finished', 'Update finished; run check 5 to verify coverage')
+    assert any('run check 5' in line for line in progress.readiness(cfg, st))
+
+
+def test_existing_same_name_project_requires_explicit_reuse(cfg, tmp_path, dbt):
+    st = State(tmp_path / 'state.json')
+    dbt.answers[('GET', '/api/v3/accounts/7/projects/')] = [
+        {'id': 1, 'name': dbt_platform.project_name(cfg)}]
+    with pytest.raises(F1Error, match='reuse-project'):
+        dbt_platform.setup(cfg, st)
+    assert not [call for call in dbt.calls if call[0] == 'POST']
+    assert not st.installed
+
+
+def test_context_failure_is_not_presented_as_a_briefing(monkeypatch):
+    monkeypatch.setattr(analyst, 'run_sql', lambda con, sql: 'SQL ERROR: permission denied')
+    result = analyst.build_prompt(None, 'F1T2_DEMO')
+    assert result.startswith('ERROR: context unavailable: SQL ERROR:')
+    assert '## Dataset guidance' not in result
+
+
+def test_sharing_service_key_requires_explicit_approval(cfg, tmp_path, monkeypatch):
+    from argparse import Namespace
+    from f1 import cli, fivetran
+    st = State(tmp_path / 'state.json')
+    mutations = []
+    monkeypatch.setattr(fivetran, 'setup', lambda *args, **kwargs: mutations.append('fivetran'))
+    monkeypatch.setattr(dbt_platform, 'setup', lambda *args, **kwargs: mutations.append('dbt'))
+    with pytest.raises(F1Error, match='approves sending'):
+        cli.cmd_ft_setup(cfg, st, Namespace(share_service_key=False, reuse_existing=False))
+    with pytest.raises(F1Error, match='approves sending'):
+        cli.cmd_dbt_setup(cfg, st, Namespace(share_service_key=False, reuse_project=False))
+    assert mutations == []

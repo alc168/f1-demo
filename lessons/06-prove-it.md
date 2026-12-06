@@ -12,8 +12,8 @@ Picture: a second analyst, trained somewhere else, sits down at the same pit wal
 both come back with the same numbers, the notes are doing their job.
 
 - The context layer belongs to **the data team, not to one AI vendor**. Any agent that speaks MCP can use it.
-- Same tools + same context = **the same numbers**, whichever model asks. That is what makes answers trustworthy
-  enough to repeat in a meeting.
+- Shared tools, data and context give different agents a common starting point; they can still write different SQL
+  or make mistakes, so compare their queries and results.
 - If two agents disagree, the shown SQL tells you why (usually a missed join rule), and the fix goes into the
   context, once, for every agent.
 - Being able to explain each stage in one sentence is the real test of understanding.
@@ -39,24 +39,23 @@ both come back with the same numbers, the notes are doing their job.
 
 Before the second agent answers: "It's a different model. Will it get the same top three drivers?"
 
-(Yes, when it uses the tools and the context: the numbers come from the same SQL over the same data. Wording and
-format differ; the numbers shouldn't.)
+(They may agree, but that is an observation to test. Compare both queries, filters, sources and answers.)
 
 ## Win
 
-Two vendors' agents, one context layer, the same numbers. And the learner can explain how.
+Two agents use the same context layer; the learner compares their answers and explains any differences.
 
 **Show it:** the two answers side by side, then the AI user's query history in the **Snowflake** tab (as in Lesson
 4): both agents' SQL ran on the same tables in the same warehouse, under the same read-only user.
 
 ## Talking to the team principal
 
-"Swap the AI model any time: the context is yours, so the answers stay consistent."
+"The context is yours and can be shared across models; validate the answers each model produces."
 
 If they ask: "So which AI should we standardise on?"
 Answer: That matters less than you'd think. Put the effort into the context layer (the definitions, joins and tests
 your data team already owns) and expose it through a standard like MCP; then you can use whichever model is best or
-cheapest this year without changing your answers.
+cheapest this year, while validating its answers.
 
 ## Check yourself
 
@@ -73,9 +72,9 @@ cheapest this year without changing your answers.
    the context. Show `bin/f1 dbt context`: one join rule in plain words.
 3. **(1.5 min) The agent.** In a chat opened in the `f1-tutorial` folder, ask the gainers question. Point at the SQL it shows and the
    numbers.
-4. **(1 min) The proof.** Show `bin/f1 experiment`: the same question without context took several times the queries.
+4. **(1 min) The proof.** Show the recorded comparison and discuss the actual calls and answers; do not infer cost from tool calls.
 5. **(30 s) Documents.** Ask one question that needs a rule or a quote; point at the citation.
-6. **(30 s) Any model.** "Codex gets the same numbers from the same context. The context is yours."
+6. **(30 s) Any model.** "Different agents can use the same context. Compare their SQL and results."
 
 ## Expected output
 
@@ -99,3 +98,9 @@ then "Lesson 6 is complete."
 - The same server could sit behind a web address for agents in the cloud (ChatGPT, Gemini, a company assistant). That
   is an outward-facing step with its own security choices, so it is not part of this tutorial.
 - Removing the tutorial takes the Codex block out again and leaves the rest of Codex's settings untouched.
+
+
+## Guided product tour
+
+Use `lessons/ui-learning.md` for this stage: show the learner an observed example in the product UI, offer
+concept choices or **next**, and recap what was learned, built and verified before continuing.

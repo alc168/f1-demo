@@ -60,6 +60,8 @@ def no_context_text(db: str) -> str:
 
 def build_prompt(con, db: str) -> str:
     root = run_sql(con, f"select content from {db}.AGENTS.root where provider = 'dbt'")
+    if root.startswith(("ERROR", "SQL ERROR")):
+        return f"ERROR: context unavailable: {root}"
     root = root.split("\n", 1)[1] if "\n" in root else root
     tables = run_sql(con, "select table_name, description, array_to_string(primary_key, ', ') as grain, "
                           f"coalesce(row_filter, '') as row_filter from {db}.AGENTS.dbt_tables order by 1")
@@ -67,6 +69,9 @@ def build_prompt(con, db: str) -> str:
                            f"from {db}.AGENTS.dbt_columns group by 1 order by 1")
     joins = run_sql(con, "select join_name, from_table, to_table, join_type, sql_expression, description "
                          f"from {db}.AGENTS.dbt_joins order by 1")
+    for result in (tables, columns, joins):
+        if result.startswith(("ERROR", "SQL ERROR")):
+            return f"ERROR: context unavailable: {result}"
     return (f"{rules(db)}\n## Dataset guidance\n{root}\n\n## Tables (name | description | grain | row filter)\n"
             f"{tables}\n\n## Columns per table (use descriptions via AGENTS.dbt_columns when unsure)\n{columns}\n\n"
             f"## Joins (use the full predicate)\n{joins}\n")

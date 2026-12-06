@@ -27,12 +27,17 @@ def cmd_status(cfg, st, a) -> int:
     for n, title in progress.TITLES.items():
         (ui.ok if n in done else ui.info)(f"Lesson {n}: {title}")
     if nxt is None:
-        print("All lessons done.")
+        print("All lesson checks have passed at least once." +
+              (" Run status without --quick to inspect current readiness." if a.quick else
+               " Current data and search readiness are shown below."))
     else:
         print(f"Next: Lesson {nxt}, {progress.TITLES[nxt]} (lessons/{lesson_file(cfg, nxt)}.md)")
     if done and not a.quick:
         for line in progress.running(cfg, st):
             ui.info(f"Still running: {line}")
+    if not a.quick:
+        for line in progress.readiness(cfg, st):
+            ui.info(line)
     return 0
 
 
@@ -161,7 +166,8 @@ def cmd_keys(cfg, st, a) -> int:
     for line in sf.make_keys(cfg, st):
         ui.ok(line)
     st.save()
-    print("Private keys stay on this Mac (readable only by you). Only the public halves go into the setup SQL.")
+    print("The analyst private key stays on this Mac. The separate service private key is sent to Fivetran "
+          "and dbt when you approve each connection; only public keys go into the setup SQL.")
     return 0
 
 
@@ -211,7 +217,10 @@ def cmd_sf_try_write(cfg, st, a) -> int:
 
 def cmd_ft_setup(cfg, st, a) -> int:
     from . import fivetran
-    for line in fivetran.setup(cfg, st):
+    if not a.share_service_key:
+        raise F1Error("Fivetran needs the Snowflake service user's private key to sign in. After the learner "
+                      "approves sending it to Fivetran, rerun with --share-service-key")
+    for line in fivetran.setup(cfg, st, reuse_existing=a.reuse_existing):
         print(line)
     return 0
 
@@ -276,6 +285,9 @@ def cmd_dbt_host(cfg, st, a) -> int:
 
 def cmd_dbt_setup(cfg, st, a) -> int:
     from . import dbt_platform
+    if not a.share_service_key:
+        raise F1Error("dbt needs the Snowflake service user's private key to sign in. After the learner approves "
+                      "sending it to dbt, rerun with --share-service-key")
     for line in dbt_platform.setup(cfg, st, reuse=a.reuse_project):
         ui.ok(line)
     for name, url in dbt_platform.urls(cfg, st).items():
@@ -379,16 +391,30 @@ def cmd_mcp_add(cfg, st, a) -> int:
 
 def cmd_experiment(cfg, st, a) -> int:
     from . import mcp_setup
-    sessions = mcp_setup.tool_calls(cfg, a.hours)
+    if a.start:
+        ident = mcp_setup.experiment_start(cfg)
+        print(f"Comparison started: {ident}. Ask the same question in both modes, then stop the comparison.")
+        return 0
+    ident = mcp_setup.experiment_stop(cfg) if a.stop else a.id
+    if not ident:
+        marker = cfg.kit_dir / "logs" / "experiment-active.json"
+        if marker.exists():
+            ident = json.loads(marker.read_text())["id"]
+    sessions = mcp_setup.tool_calls(cfg, a.hours, experiment_id=ident)
     if not sessions:
         ui.info("no analyst tool calls recorded yet; ask a question in the analyst folders first")
         return 1
-    print("Analyst chats, newest first (one line per chat):")
+    print(f"Comparison {ident}: calls grouped by context mode" if ident else
+          "Recent server processes (not necessarily one per chat or one question):")
     for s in sessions:
         c = s["calls"]
         mode = "WITH context   " if s["context"] else "WITHOUT context"
-        ui.info(f"{mode}  run_sql {c.get('run_sql', 0):>3}   get_context {c.get('get_context', 0)}   "
+        failed, unknown = s["failed"], s["unclassified"]
+        ui.info(f"{mode}  run_sql {c.get('run_sql', 0):>3} (failed {failed.get('run_sql', 0)}, "
+                f"outcome unknown {unknown.get('run_sql', 0)})   get_context {c.get('get_context', 0)}   "
                 f"search_documents {c.get('search_documents', 0)}")
+    print("Tool-call counts are not total Snowflake queries or cost: context retrieval also runs queries. "
+          "Verify the same question and data were used; unrelated calls during the window are included.")
     return 0
 
 
@@ -422,14 +448,25 @@ def cmd_ollama(cfg, st, a) -> int:
 
 def cmd_embed(cfg, st, a) -> int:
     from . import embed, ollama, snowflake as sf
-    if not ollama.running():
-        ui.ok(ollama.start(cfg, st))
-    con = sf.connect(cfg, st, "svc")
+    from . import progress
+    progress.embedding_update(cfg, "running", "Preparing document search")
     try:
-        n = embed.run(con, cfg.names.database, cfg.names.role_analyst, a.limit, progress=ui.info)
-        counts = embed.counts(con, cfg.names.database)
-    finally:
-        con.close()
+        if not ollama.running():
+            ui.ok(ollama.start(cfg, st))
+        con = sf.connect(cfg, st, "svc")
+        try:
+            def show_progress(message):
+                progress.embedding_update(cfg, "running", message)
+                ui.info(message)
+                sys.stdout.flush()
+            n = embed.run(con, cfg.names.database, cfg.names.role_analyst, a.limit, progress=show_progress)
+            counts = embed.counts(con, cfg.names.database)
+        finally:
+            con.close()
+    except BaseException:
+        progress.embedding_update(cfg, "interrupted", "Document search update stopped before completion")
+        raise
+    progress.embedding_update(cfg, "finished", "Update finished; run check 5 to verify coverage")
     ui.ok(f"embedded {n} passages this time; the table now holds " +
           ", ".join(f"{k} {v:,}" for k, v in sorted(counts.items())))
     return 0
@@ -531,8 +568,10 @@ def parser() -> argparse.ArgumentParser:
     sa.set_defaults(fn=cmd_sf_account)
     sf.add_parser("try-write", help="the agent tries to create a table").set_defaults(fn=cmd_sf_try_write)
     ft = sub.add_parser("fivetran", help="Lesson 2: Fivetran helpers").add_subparsers(dest="ft", required=True)
-    ft.add_parser("setup", help="create the destination group and the Snowflake destination").set_defaults(
-        fn=cmd_ft_setup)
+    fs = ft.add_parser("setup", help="create the destination group and the Snowflake destination")
+    fs.add_argument("--share-service-key", action="store_true", help="learner approved sending the service key to Fivetran")
+    fs.add_argument("--reuse-existing", action="store_true", help="learner chose to reuse an existing destination group")
+    fs.set_defaults(fn=cmd_ft_setup)
     fd = ft.add_parser("deploy", help="upload both connectors (paused until the learner starts them)")
     fd.add_argument("--full", action="store_true", help="whole season instead of the small configuration")
     fd.set_defaults(fn=cmd_ft_deploy)
@@ -550,6 +589,7 @@ def parser() -> argparse.ArgumentParser:
     dsu = dbt.add_parser("setup", help="create the dbt project, connection, environments and job")
     dsu.add_argument("--reuse-project", action="store_true",
                      help="use the account's existing project (adds an environment on branch f1-tutorial and a job)")
+    dsu.add_argument("--share-service-key", action="store_true", help="learner approved sending the service key to dbt")
     dsu.set_defaults(fn=cmd_dbt_setup)
     dbr = dbt.add_parser("branch", help="reused project: the branch the tutorial environment reads")
     dbr.add_argument("name")
@@ -576,6 +616,10 @@ def parser() -> argparse.ArgumentParser:
     ma.set_defaults(fn=cmd_mcp_add)
     ex = sub.add_parser("experiment", help="Lesson 4: tool calls with and without the context")
     ex.add_argument("--hours", type=float, default=12)
+    group = ex.add_mutually_exclusive_group()
+    group.add_argument("--start", action="store_true", help="start a bounded comparison")
+    group.add_argument("--stop", action="store_true", help="stop and report the current comparison")
+    group.add_argument("--id", help="report a previously stopped comparison by id")
     ex.set_defaults(fn=cmd_experiment)
     q = sub.add_parser("sql", help="run one read-only query as the agent user")
     q.add_argument("sql")

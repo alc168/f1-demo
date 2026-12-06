@@ -13,14 +13,14 @@ around it: the data link, mission control, the race engineers and an analyst on 
 - To answer questions reliably, you **load** the data, **store** it in one place, **model** it so its meaning is
   written down, and give an AI **read-only access plus that meaning** (the *context*).
 - Over six lessons the learner builds each stage with their own trial accounts, using public F1 data.
-- The finished agent gives the same answers in Claude and in Codex, because the context lives in the warehouse,
-  not in the AI.
+- Different agents can read the shared context from the warehouse; compare their answers and SQL to see whether
+  they agree.
 
 ## Steps
 
 | Who | What |
 |---|---|
-| Tutor | `bin/f1 doctor`: checks the Mac is ready (one line per item). Mention only a red line. |
+| Tutor | `bin/f1 doctor`: checks the Mac is ready. Always report free disk space and the 2 GB requirement, including whether there is enough; explain any failed check. |
 | Tutor | `bin/f1 setup` if `bin/f1 status` said "not set up yet". Say: "I'm installing Python into this folder only; no admin rights needed." |
 | Learner | Answers the predict question. |
 | Tutor | `bin/f1 peek`: asks the public OpenF1 API who won the 2025 British Grand Prix and what the weather was. Show the raw result row first, then the plain-words line. |
@@ -57,13 +57,12 @@ put the data. The agent (Lesson 4) comes before search (Lesson 5) because number
 
 Question: "Which drivers gained the most places from qualifying to the race in 2025?"
 
-The finished agent answers from the full season: **Hulkenberg +75, Bearman +73, Albon +66.** Hulkenberg's biggest
-single race was **this same British Grand Prix: from 19th on the grid to 3rd.** It shows the SQL it ran, and Codex
-gives the same numbers.
+In one earlier full-season run, the agent returned **Hulkenberg +75, Bearman +73, Albon +66**. This is an example,
+not a result verified in the learner's account. Later, run the question against their data and inspect the SQL.
 
-And because the agent reads the context layer first, it answers with far fewer queries: in our test of 10 questions,
-**17 queries with the context against 78 without it** (a typical question took 1 query instead of 7). Fewer queries
-means lower cost and faster, more repeatable answers. The learner measures this themselves in Lesson 4.
+Context can help an agent find the right tables and joins. In Lesson 4, compare the same question with and without
+context and inspect what actually happened. Results vary, and tool-call counts alone do not establish cost or total
+warehouse queries.
 
 Say: "Today the API told us car 4 won. By Lesson 4 you'll ask questions like this one in plain English and get
 answers you can check."
@@ -126,3 +125,9 @@ learner chooses to explore the API, show one example at a time in the browser:
 - *(Deep)* `bin/f1 peek` made five calls, 2.1 seconds apart, to answer one question. Lesson 2 loads every race once.
 - The "context" in Lesson 3 is just tables: what each table means, its grain (what one row is) and how tables join.
   The agent reads them before writing SQL.
+
+
+## Guided product tour
+
+Use `lessons/ui-learning.md` for this stage: show the learner an observed example in the product UI, offer
+concept choices or **next**, and recap what was learned, built and verified before continuing.

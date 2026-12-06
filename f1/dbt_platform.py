@@ -125,7 +125,12 @@ def files(cfg: Config) -> dict[str, str]:
             "\n"
             f"# This prefix tells the models which Snowflake objects to read and grant to ({p}_DEMO, {p}_ANALYST).\n"
             "vars:\n"
-            f"  f1_prefix: {p}\n"),
+            f"  f1_prefix: {p}\n"
+            "\n# Override the package's default grant for this installation.\n"
+            "models:\n"
+            "  f1_analyst:\n"
+            "    +grants:\n"
+            f"      select: [\"{p}_ANALYST\"]\n"),
         "packages.yml": (
             "packages:\n"
             f"  - git: \"{PACKAGE_REPO}\"\n"
@@ -173,7 +178,8 @@ def _create_managed_repo(api: Api, base: str, project: int, base_name: str) -> i
 
 def _job(cfg: Config, acct: int, project: int, env: int) -> dict:
     return {"account_id": acct, "project_id": project, "environment_id": env, "name": job_name(cfg),
-            "execute_steps": ["dbt build"], "generate_docs": False, "state": 1,
+            "execute_steps": [f"dbt build --vars '{{\"f1_prefix\": \"{cfg.prefix}\"}}'"],
+            "generate_docs": False, "state": 1,
             "execution": {"timeout_seconds": 0},
             "settings": {"threads": 4, "target_name": "prod"},
             "triggers": {"github_webhook": False, "schedule": False, "git_provider_webhook": False,
@@ -223,8 +229,12 @@ def setup(cfg: Config, st: State, reuse: bool = False, progress=print) -> list[s
         mine = [p for p in found if p.get("name") == project_name(cfg)]
         others = [p for p in found if p.get("name") != project_name(cfg)]
         if mine:
-            project, reuse = mine[0]["id"], False
-            st.record("dbt", f"project:{project}", existed=True, type="dbt_project", name=project_name(cfg))
+            if not reuse:
+                raise F1Error(f"project {project_name(cfg)} already exists but isn't recorded by this tutorial; "
+                              "choose a new prefix or explicitly choose --reuse-project")
+            project = mine[0]["id"]
+            st.record("dbt", f"project:{project}", existed=True, type="dbt_project", name=project_name(cfg),
+                      reused=True)
         elif reuse:
             if len(others) != 1:
                 raise F1Error("there is no single project to reuse here; run bin/f1 dbt setup without "

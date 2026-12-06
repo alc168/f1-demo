@@ -1,6 +1,6 @@
 """Lesson 1: key pairs, the setup and teardown SQL, and key-pair logins to Snowflake.
 
-The learner runs the SQL as an admin in Snowsight. After that, scripts sign in with key pairs: the private keys stay
+The learner runs the SQL as an admin in Snowsight. After that, scripts sign in with key pairs: local copies stay
 in ~/.f1-tutorial (mode 600) and never pass through the AI, the chat or a web page.
 """
 from __future__ import annotations

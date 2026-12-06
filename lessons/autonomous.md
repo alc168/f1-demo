@@ -14,9 +14,7 @@ where the host supports it; teach the next ready concept while they run, and ans
 claim an unfinished result is complete or mark a lesson complete until its checks pass. If a needed result is not
 ready, explain what is running, offer an independent concept or question, and return to the result when it is ready.
 
-Make sure the learner understands: **because these are dedicated free trial accounts for learning, it is okay for
-Antigravity, Claude or Codex to do the configuration entries for speed. In any production environment, you should
-never let an agent do this.**
+Explain that configuration is being done in their own trial with their consent. In production, apply the organisation’s permissions, review and governance requirements.
 
 ## 0. Readiness checks
 
@@ -52,8 +50,7 @@ Ask one at a time, in plain words. Recommend an answer each time.
 3. **The local AI model.** Ask as Lesson 5 says (Ollama in their own Applications folder, the download sizes, removed
    by "remove the F1 tutorial"). Without it, document search falls back to keywords and Lesson 5's check stays red.
 4. **The up-front OK.** "Because these are dedicated trial accounts for this tutorial, I can enter the SQL/YAML, run
-   the Snowflake setup script, start the two Fivetran syncs, and commit the dbt project for you for speed (in any
-   production environment, you should never let an agent do this). May I do those configuration steps for you?" On
+   the Snowflake setup script, start the two Fivetran syncs, and commit the dbt project for you for speed (production environments need their own permissions, review and governance). May I do those configuration steps for you?" On
    yes: `bin/f1 consent`. On no: they make those clicks during the sitting below.
 
 Ask these choices when they become relevant; do not delay the first lesson to collect them all. Explain each
@@ -72,12 +69,12 @@ For a trial they already have, they sign in instead of signing up.
 | Tutor | `bin/f1 snowflake account <identifier>` from the result. |
 | Learner | **Fivetran:** signs up (or signs in) and makes an API key (Lesson 2). |
 | Learner + tutor | `bin/f1 secret fivetran_api_key` and `bin/f1 secret fivetran_api_secret`: the learner copies each value and pastes it into the small Mac window. |
-| Tutor | `bin/f1 preflight fivetran`: say its lines in plain words. Then `bin/f1 fivetran setup` and `bin/f1 fivetran deploy` (four races first; it's quick and proves the path). |
+| Tutor | `bin/f1 preflight fivetran`: say its lines in plain words. Ask separately before sending the Snowflake service private key to Fivetran. Only on approval, run `bin/f1 fivetran setup --share-service-key` and `bin/f1 fivetran deploy` (four races first; it's quick and proves the path). |
 | Tutor or learner | With the up-front OK: `bin/f1 fivetran start`. Without it: the learner clicks **Start initial sync** on both connections. |
 | Learner | **dbt:** signs up (or signs in), skips dbt's own setup screens. The tutor runs `bin/f1 dbt host <address>`. The learner makes a personal access token (Lesson 3). |
 | Learner + tutor | `bin/f1 secret dbt_token`, as above. |
 | Tutor | `bin/f1 preflight dbt`. If it lists a project already there, say its suggestion: **delete** a project that looks empty (the learner's click, in dbt) or **reuse** one in use (`--reuse-project`, Lesson 3's reuse steps). Or a new trial. Follow their choice. |
-| Tutor | `bin/f1 dbt setup` (or `--reuse-project`). In Studio: puts in the two files (Lesson 3). With the up-front OK, the tutor clicks **Initialize dbt project** if Studio shows it, and **Commit and sync** (message `F1 tutorial`). Without it, the learner does, with numbered steps. If Studio protects `main` and shows **Create branch** instead, create `f1`, **Commit and sync**, then **Merge this branch to main**. Look at the screen again before every click. |
+| Tutor | Ask separately before sending the Snowflake service private key to dbt. Only on approval, run `bin/f1 dbt setup --share-service-key` (add `--reuse-project` if chosen). In Studio: puts in the two files (Lesson 3). With the up-front OK, the tutor clicks **Initialize dbt project** if Studio shows it, and **Commit and sync** (message `F1 tutorial`). Without it, the learner does, with numbered steps. If Studio protects `main` and shows **Create branch** instead, create `f1`, **Commit and sync**, then **Merge this branch to main**. Look at the screen again before every click. |
 | Tutor | If they said yes to the local model: `bin/f1 ollama all`. If the Mac asks to allow or open Ollama, the learner clicks **Allow** / **Open**. |
 | Tutor | Once person-only setup is done, continue teaching while the remaining build runs. The learner can also pause and resume later. |
 
