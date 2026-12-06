@@ -206,6 +206,7 @@ should be.
 ## Running in Codex or Antigravity
 
 The lessons are the same; these parts differ from the Claude app.
+- **Browser tools in Antigravity (check before Lesson 1):** If you are running in Antigravity and don't have browser tools enabled yet, suggest installing the **Chrome DevTools** plugin (`antigravity-plugins-official/plugin/chrome-devtools-plugin` via `<plugin-card>` if not installed) or using `/browser` **before** starting the cloud sign-ups. That lets you open Snowflake, Fivetran, and dbt tabs, paste SQL/YAML, and point at buttons for learners unfamiliar with those tools.
 - **Running `bin/f1`:** Codex keeps network access off unless the folder allows it. `bin/f1 setup` writes
   `.codex/config.toml` in this folder to turn it on, and Codex reads that file only once the learner trusts the
   folder: if a `bin/f1` command fails to reach the internet, ask them to trust it (Codex asks when the project
