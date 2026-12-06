@@ -143,8 +143,7 @@ complete."
   then Cmd+V (the tutor has already copied the file).
 - **"dbt didn't accept the token"**. The token was pasted wrongly, or it's a service token. Make a personal access
   token and save it again.
-- **The job ran the old files.** The commit is on a branch, not on `main`. In Studio click **Merge this branch to
-  main**, then `bin/f1 dbt run --wait 15` again.
+- **The job ran the old files (or finished in ~18 seconds with "Nothing to do").** The commit is on a branch, not on `main` (or Studio showed **Create branch** because `main` is protected, so edits were saved without being committed). In Studio, create/switch to branch `f1`, **Commit and sync**, then click **Merge this branch to main**, and run `bin/f1 dbt run --wait 15` again.
 - **The run fails at "dbt deps"**. `packages.yml` is wrong or in a folder. It must be at the top level, next to
   `dbt_project.yml`, with exactly the text from `bin/f1 dbt files`.
 - **The run fails with a Snowflake permission error**. Lesson 1's script didn't finish; `bin/f1 check 1` shows what

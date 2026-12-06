@@ -159,6 +159,18 @@ def _env(acct: int, project: int, name: str, kind: str, conn: int, creds: int | 
     return body
 
 
+def _create_managed_repo(api: Api, base: str, project: int, base_name: str) -> int:
+    """Create a dbt-managed repo, adding a numeric suffix if an old deleted project kept the name."""
+    for suffix in ("", "-2", "-3", "-4", "-5"):
+        try:
+            return api.call("POST", f"{base}/projects/{project}/managed-repositories/",
+                            json={"name": f"{base_name}{suffix}"})["id"]
+        except F1Error as e:
+            if "dbt said 400:" not in str(e) or suffix == "-5":
+                raise
+    raise AssertionError("unreachable")
+
+
 def _job(cfg: Config, acct: int, project: int, env: int) -> dict:
     return {"account_id": acct, "project_id": project, "environment_id": env, "name": job_name(cfg),
             "execute_steps": ["dbt build"], "generate_docs": False, "state": 1,
@@ -264,8 +276,7 @@ def setup(cfg: Config, st: State, reuse: bool = False, progress=print) -> list[s
         lines.append(f"repository: yours; the tutorial reads only the branch {BRANCH}")
     else:
         if not proj.get("repository_id"):
-            repo = api.call("POST", f"{base}/projects/{project}/managed-repositories/",
-                            json={"name": f"{cfg.names.prefix.lower()}-f1-analyst"})["id"]
+            repo = _create_managed_repo(api, base, project, f"{cfg.names.prefix.lower()}-f1-analyst")
             api.call("POST", f"{base}/projects/{project}/", json={
                 "name": proj["name"], "account_id": acct, "state": 1, "type": proj.get("type", 0),
                 "description": proj.get("description"), "repository_id": repo})

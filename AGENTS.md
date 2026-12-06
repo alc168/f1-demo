@@ -97,8 +97,8 @@ before Lesson 0, so it is never a surprise. The data flows through six stages (`
   **raw data**.
 - **Fivetran** is the **data link**: after every session it sends the feed back to the factory by itself, exactly
   as recorded, and next time only what's new.
-- **Snowflake** is **mission control** at the factory: one secure room where all the data is kept. Everyone has
-  their own **pass**, which opens only what they need.
+- **Snowflake** is **the development factory at HQ**: one secure place where all the data is stored and scientists,
+  analysts and engineers pore over it. Everyone has their own **pass**, which opens only what they need.
 - **dbt** is the **race engineers**: they check the feed, turn it into the language people actually use (below),
   test it, and write the **briefing notes**.
 - The **context layer** is those briefing notes: what each table shows, what one row is, and how the data fits

@@ -6,12 +6,12 @@ Use these definitions every time a word first comes up, in one clause. Each term
 |---|---|
 | API | A web address that answers with data instead of a web page. (The timing feed at the track.) |
 | Raw data | Data exactly as the source sent it: codes and numbers, no explanations (car 63, not a driver and a team). (The raw feed.) |
-| Cloud data warehouse | One place on the internet where all of an organisation's data is kept and queried. Snowflake is one. (Mission control at the factory.) |
+| Cloud data warehouse | One place on the internet where all of an organisation's data is kept and queried. Snowflake is one. (The development factory at HQ, where scientists and engineers pore over the data.) |
 | Database | A named collection of tables in the warehouse. Ours is `F1T_DEMO`. |
 | Schema | A folder of tables inside a database, for example `F1` or `AGENTS`. (One bank of screens.) |
 | Table | Data in rows and columns, like a spreadsheet tab. (One screen.) |
 | Row | One line in a table: one driver in one race, say. (One line on the screen.) |
-| Grain | What exactly one row stands for. Getting it wrong double-counts. |
+| Grain | What exactly one row stands for — like **frame rate / timing resolution** (timing a whole race, one lap, a pit stop, or an engine component: all timing, at different levels of detail). Getting it wrong double-counts. |
 | Warehouse (in Snowflake) | The computer power that runs questions. It costs money only while it runs; ours switches itself off after a minute. (The power to the screens.) |
 | SQL, query | The language for asking a database questions, and one such question. |
 | Role | A set of permissions. People and programs get roles, not raw access. (The kind of pass.) |
@@ -23,8 +23,8 @@ Use these definitions every time a word first comes up, in one clause. Each term
 | Model (dbt) | A SQL file that turns raw tables into a clean, named table with one clear meaning. (The race engineers' work.) |
 | Test (dbt) | An automatic check on the data, for example "every driver_id is unique". A failed test stops bad data. |
 | Join | Matching rows of two tables, for example race results to driver names. The right rule matters. |
-| Context layer | The written-down meaning of the data (what each table is, its grain, how tables join), kept in the warehouse for AI to read. (The briefing notes.) |
-| AI agent | An AI that answers by using tools step by step (read the briefing notes, run a query), not from memory. (The analyst on the pit wall.) |
+| Context layer | The written-down meaning of the data (what each table is, its grain, how tables join), kept in the warehouse for AI to read. (The briefing notes for the TV presenters.) |
+| AI agent | An AI that answers by using tools step by step (read the briefing notes, run a query), not from memory. (The TV presenter / analyst turning data into observations.) |
 | Tool | One thing an agent can do, like "run a read-only query". |
 | MCP | A standard plug for agent tools: write them once, and Claude, Codex and others can use them. |
 | Embedding | A list of numbers that captures what a passage means. Similar meanings get similar numbers. |
