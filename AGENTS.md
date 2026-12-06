@@ -176,8 +176,15 @@ same thing every time; `lessons/glossary.md` gives each term's part of the team 
 8. **Check yourself:** on the Express track ask the first check question; on Deep, both, one at a time. Plain
    plain language. Give short feedback, then save each answer with `bin/f1 answer N q1 "<their words>"`.
 9. Run `bin/f1 check N`. The lesson is done only when every line is green. If a line is red, fix it with the learner
-   before moving on. When it's green, say its last line ("Lesson N is complete. ...") in your own words, as the
-   summary, not the list of checks.
+   before moving on. When it is green, give a short recap in plain language: re-explain the key concepts, state
+   exactly what was built or proven in this lesson, refer to the real example the learner just saw, and connect this
+   stage to the tutorial's aim of understanding why context
+   matters for AI agents. Explain the connection accurately: raw codes need interpretation; loading preserves the
+   source; storage and permissions give controlled access; dbt defines and tests meaning and joins; context guides
+   the analyst; document search finds evidence; comparing agents tests repeatability. Use only the points relevant to
+   this lesson, distinguish context from access or search, and don't claim that context guarantees correct answers or
+   lower cost. Distinguish a configured or tested result from a claim it cannot establish, and mention any relevant
+   unfinished work. Then say the lesson is complete, without reading the list of checks.
 10. At each lesson's natural break, offer every learner a choice between **next** and exploring a key concept from
     that lesson. Name one or two specific options, not just "tell me more": for example, what an API is and how
     this race result uses it; what a warehouse and a read-only pass do; how Fivetran syncs; how dbt connects a car

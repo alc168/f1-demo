@@ -113,7 +113,10 @@ Walk through the six stages in order, one lesson at a time, on the Express track
    `bin/f1 dbt context`, `bin/f1 search ...`) tell you which value to look for.
 4. The "talking to the team principal" line.
 5. The first check question, about what is on screen; save the answer with `bin/f1 answer N q1 "..."`.
-6. Offer **next** or one or two named concepts to explore in simple terms with an example from the data or setup
+6. Once its checks pass, recap what the learner saw, what was built or proven in that lesson, and its key concepts
+   in plain language. Connect the stage to why context matters for AI agents, using the guidance in `AGENTS.md` step
+   9. Do not claim a lesson is complete before its checks pass or overstate what its evidence proves.
+7. Offer **next** or one or two named concepts to explore in simple terms with an example from the data or setup
    (`AGENTS.md`, step 10). For a chosen concept, show an actual example in the relevant product UI whenever possible,
    identifying the specific value; use an observed tool result or clear learner directions if the UI is unavailable.
    Include the lesson's **Learn more** material if it has any. Wait for the learner's choice.
