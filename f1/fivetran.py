@@ -168,6 +168,23 @@ def setup(cfg: Config, st: State, reuse_existing: bool = False) -> list[str]:
     return lines
 
 
+def update_destination_key(cfg: Config, st: State) -> list[str]:
+    """After the Snowflake keys were rotated: send the service user's current private key to the Fivetran
+    destination and run its setup tests. Only the key changes."""
+    api = Api(cfg)
+    gid = group_id(st)
+    pem = sf.key_paths(cfg)["svc"].read_text()
+    dest = api.call("PATCH", f"/destinations/{gid}", json={
+        "run_setup_tests": True, "trust_certificates": True, "trust_fingerprints": True,
+        "config": {"auth": "KEY_PAIR", "private_key": pem, "is_private_key_encrypted": False}}) or {}
+    lines = [f"  setup test {t.get('title')}: {t.get('status')}" for t in dest.get("setup_tests", [])]
+    status = dest.get("setup_status", "?")
+    if status != "connected":
+        raise F1Error(f"Fivetran took the new key but the destination isn't connected (status {status}). "
+                      "Check that the new setup SQL ran completely in Snowsight (Run All), then try again")
+    return [f"Fivetran destination {cfg.names.fivetran_group} now uses the new service key (status {status})"] + lines
+
+
 # connectors ------------------------------------------------------------------------------------------------------
 
 def connections(api: Api, gid: str) -> dict[str, dict]:

@@ -35,6 +35,12 @@ def cmd_status(cfg, st, a) -> int:
     if done and not a.quick:
         for line in progress.running(cfg, st):
             ui.info(f"Still running: {line}")
+    from . import snowflake as sf
+    lost = sf.keys_lost(cfg, st)
+    if lost:
+        ui.bad("key files made earlier are missing from " + str(lost[0].parent) + ": " +
+               ", ".join(p.name for p in lost),
+               "bin/f1 snowflake rotate-keys (bin/f1 keys alone would break the Snowflake logins)")
     if st.fact("fivetran_openf1_size") == "sample" and not st.fact("fivetran_widened_at"):
         ui.info("Race data: only the SAMPLE is set up (four 2025 races, from the saved copy). When OpenF1 is open "
                 "(no live F1 session), offer the learner the rest of the season: bin/f1 fivetran widen")
@@ -115,7 +121,12 @@ def cmd_consent(cfg, st, a) -> int:
 
 def cmd_preflight(cfg, st, a) -> int:
     from . import preflight
-    for line in {"fivetran": preflight.fivetran_account, "dbt": preflight.dbt_account}[a.service](cfg, st):
+    if a.service == "chat":
+        lines = preflight.chat_folder(cfg, st, a.dir or os.getcwd())
+    else:
+        lines = {"fivetran": preflight.fivetran_account, "dbt": preflight.dbt_account,
+                 "openf1": preflight.openf1_status}[a.service](cfg, st)
+    for line in lines:
         print(line)
     return 0
 
@@ -214,6 +225,44 @@ def cmd_sf_try_write(cfg, st, a) -> int:
         return 0
     ui.bad(f"write: {msg}", "the agent must be read-only; run the setup SQL again")
     return 1
+
+
+def cmd_sf_rotate_keys(cfg, st, a) -> int:
+    from . import snowflake as sf
+    lost = sf.keys_lost(cfg, st)
+    if lost:
+        print("These key files were made earlier and are gone: " + ", ".join(str(p) for p in lost))
+    for line in sf.rotate_keys(cfg, st, replace=a.replace):
+        ui.ok(line)
+    st.save()
+    cmd_sf_setup_sql(cfg, st, argparse.Namespace(copy=True))
+    print("Next: the learner runs this setup SQL once more in Snowsight (Run All): it puts the new public keys on "
+          f"{cfg.names.user_service} and {cfg.names.user_agent}, and the old keys stop working. Then, after the "
+          "learner approves sending the service key to Fivetran (and to dbt, if Lesson 3 was done): "
+          "bin/f1 snowflake push-keys --share-service-key")
+    return 0
+
+
+def cmd_sf_push_keys(cfg, st, a) -> int:
+    from . import dbt_platform, fivetran
+    from . import snowflake as sf
+    if not a.share_service_key:
+        raise F1Error("this sends the Snowflake service user's new private key to Fivetran (and dbt). After the "
+                      "learner approves, rerun with --share-service-key")
+    for who in ("svc", "agent"):
+        sf.connect(cfg, st, who).close()     # proof that the new setup SQL ran, before anything is sent anywhere
+    ui.ok(f"{cfg.names.user_service} and {cfg.names.user_agent} sign in with the new keys")
+    if fivetran.recorded(st, "destination"):
+        for line in fivetran.update_destination_key(cfg, st):
+            ui.ok(line) if not line.startswith("  ") else ui.info(line.strip())
+    else:
+        ui.info("Fivetran: no destination recorded yet, nothing to update")
+    if dbt_platform.recorded(st, "dbt_project"):
+        for line in dbt_platform.update_service_key(cfg, st):
+            ui.ok(line)
+    else:
+        ui.info("dbt: no project recorded yet, nothing to update")
+    return 0
 
 
 # Lesson 2: Fivetran ----------------------------------------------------------------------------------------------
@@ -521,6 +570,16 @@ def cmd_secret_info(cfg, st, a) -> int:
     return 0
 
 
+def cmd_secret_check(cfg, st, a) -> int:
+    """Read a value on standard input and say whether it can be this secret (bin/f1-secret runs this before it
+    stores anything). The value is never printed."""
+    value = sys.stdin.read().rstrip("\r\n")
+    why = secrets.problem(a.name, value)
+    if why:
+        raise F1Error(f"nothing saved: {why}")
+    return 0
+
+
 def cmd_secret_saved(cfg, st, a) -> int:
     secrets.check_name(a.name)
     if a.name != "selftest":
@@ -550,8 +609,9 @@ def parser() -> argparse.ArgumentParser:
     m.set_defaults(fn=cmd_mode)
     sub.add_parser("consent", help="autonomous mode: the learner agreed the tutor starts the syncs and commits in dbt "
                    "Studio").set_defaults(fn=cmd_consent)
-    pf = sub.add_parser("preflight", help="look at an existing account and say what to reuse or delete")
-    pf.add_argument("service", choices=["fivetran", "dbt"])
+    pf = sub.add_parser("preflight", help="look at an existing account, whether OpenF1 is open, or which folder this chat is in")
+    pf.add_argument("service", choices=["fivetran", "dbt", "openf1", "chat"])
+    pf.add_argument("--dir", help="chat: the folder this chat was opened in (your working directory)")
     pf.set_defaults(fn=cmd_preflight)
     t = sub.add_parser("track", help="express or deep")
     t.add_argument("track", choices=["express", "deep"])
@@ -582,6 +642,14 @@ def parser() -> argparse.ArgumentParser:
     sa = sf.add_parser("account", help="save the account identifier (not secret)")
     sa.add_argument("identifier")
     sa.set_defaults(fn=cmd_sf_account)
+    rk = sf.add_parser("rotate-keys", help="the private keys are lost: make new ones and a new setup SQL")
+    rk.add_argument("--replace", action="store_true",
+                    help="also replace key files that still exist (the old ones are kept as *.replaced-<time>)")
+    rk.set_defaults(fn=cmd_sf_rotate_keys)
+    pk = sf.add_parser("push-keys", help="after rotate-keys and the new setup SQL: send the new service key on")
+    pk.add_argument("--share-service-key", action="store_true",
+                    help="the learner approved sending the service private key to Fivetran and dbt")
+    pk.set_defaults(fn=cmd_sf_push_keys)
     sf.add_parser("try-write", help="the agent tries to create a table").set_defaults(fn=cmd_sf_try_write)
     ft = sub.add_parser("fivetran", help="Lesson 2: Fivetran helpers").add_subparsers(dest="ft", required=True)
     fs = ft.add_parser("setup", help="create the destination group and the Snowflake destination")
@@ -658,7 +726,8 @@ def parser() -> argparse.ArgumentParser:
     rs.add_argument("--venv-existed", default="0")
     rs.add_argument("--uv-version", default="")
     rs.set_defaults(fn=cmd_record_setup)
-    for name, fn in (("_secret-info", cmd_secret_info), ("_secret-saved", cmd_secret_saved)):
+    for name, fn in (("_secret-info", cmd_secret_info), ("_secret-check", cmd_secret_check),
+                     ("_secret-saved", cmd_secret_saved)):
         s = sub.add_parser(name)
         s.add_argument("name")
         s.set_defaults(fn=fn)

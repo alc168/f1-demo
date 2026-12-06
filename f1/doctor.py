@@ -78,7 +78,8 @@ def check_1(cfg: Config, st: State) -> list[Check]:
     paths = sf.key_paths(cfg)
     private = all(p.exists() and (p.stat().st_mode & 0o077) == 0 for p in paths.values())
     checks: list[Check] = [(private, "key pairs made; the private keys are readable only by you (~/.f1-tutorial)",
-                            "ask your AI tutor to run: bin/f1 keys")]
+                            "bin/f1 snowflake rotate-keys (the keys were lost after setup)" if sf.keys_lost(cfg, st)
+                            else "ask your AI tutor to run: bin/f1 keys")]
     try:
         checks.append((True, f"account identifier saved: {sf.account(cfg, st)}", ""))
     except F1Error as e:

@@ -30,6 +30,10 @@ Explain that configuration is being done in their own trial with their consent. 
    - Tab 3: **dbt** (`https://cloud.getdbt.com`)
    Use existing signed-in tabs when available. Do not require all three sign-ins before starting Lesson 0.
 
+Also run `bin/f1 preflight openf1` and `bin/f1 preflight chat --dir <the folder this chat was opened in>` and say what they
+print: OpenF1's free API locks during live F1 sessions (Lesson 2 then offers the saved sample), and the analyst's tools
+(Lesson 4) load only in a chat opened in the tutorial folder.
+
 ## 1. Choices as needed
 
 Ask one at a time, in plain words. Recommend an answer each time.

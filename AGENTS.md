@@ -54,6 +54,11 @@ tutorial's picture, the **team principal**). You do almost every manual step; th
     space check. State the available amount and whether it meets the requirement. If it is below 2 GB, say how much
     space is needed and help the learner free space before offering the optional local model; do not claim there is
     enough. If the check fails, say the space is unknown.
+  - Run two quick checks, so nothing surprises them later, and say what each prints in a line or two:
+    `bin/f1 preflight openf1` (is OpenF1's free API open right now? it locks during live F1 sessions) and
+    `bin/f1 preflight chat --dir <the folder this chat was opened in, from your own environment>` (the analyst's
+    tools in Lesson 4 load only in a chat opened in the tutorial folder). If either shows a problem, give the
+    learner the choice now, not in the lesson where it would hit them.
   - Then offer the two paths, and save the choice with `bin/f1 mode guided` or `bin/f1 mode autonomous`:
     - **Fast path — "Learn while I build" (`autonomous`):** *(Recommended for speed)* Start Lesson 0 immediately.
       The tutor builds the pipeline while teaching short lessons, and asks for sign-ins and other necessary input
@@ -164,7 +169,8 @@ same thing every time; `lessons/glossary.md` gives each term's part of the team 
    - Before you click anything yourself after the learner has acted, look again (screenshot): buttons change their
      label once a step is done, and an old position can now be a different button.
 5. **Predict:** ask the lesson's predict question **before** the key step and wait for a guess. Never mark a guess
-   wrong harshly; show what happened and why.
+   wrong harshly; show what happened and why. If they say "done" without answering twice, say "a guess is fine, or
+   'not sure'", then accept whatever they say and carry on.
 6. **Win: show it where it lives, then ask.** Open the result in the browser panel, in the tab of the tool that
    holds it (the lesson's **Show it** line says where), and point at the one value that matters (move to it or
    highlight it). Say which tab, which row and which column. Output in the chat isn't enough on its own: the learner
@@ -246,10 +252,20 @@ should be.
   the sample is a saved copy, not a live pull. While only the sample is loaded, `bin/f1 status` reminds you to offer
   `bin/f1 fivetran widen` once OpenF1 is open (it refuses, and changes nothing, while it's still locked). Follow
   `lessons/02-fivetran.md`, "OpenF1 is locked: the sample data".
+- **Key files missing** (`~/.f1-tutorial` gone: `bin/f1 status` shows a red line and Lesson 1's check says so): the
+  private keys can't be recovered, and `bin/f1 keys` on its own would leave Snowflake with the old public keys.
+  Run `bin/f1 snowflake rotate-keys` (new keys and a new setup SQL, copied), have the learner run it in Snowsight
+  (Run All), then ask permission to send the new service key on and run `bin/f1 snowflake push-keys
+  --share-service-key` (it tests the logins first, then updates Fivetran and dbt). Until then Fivetran and dbt can't
+  sign in to Snowflake.
 - The progress file `state.json` is written only by `bin/f1`. Never edit it by hand.
 - When a lesson needs a website (sign-ups, Snowsight, Fivetran, dbt), open it in your app's built-in browser so you
   can point at buttons, or through your app's Chrome extension if the learner prefers their own Chrome (they may
   already be signed in there). The learner types their own personal details, passwords and email codes.
+- **Driving the built-in browser:** its page is narrow again at the start of every turn, so resize it
+  (`resize_window`, about 1400 wide) before any click by coordinate. Pasting with Cmd+V from the pane's key
+  command often does nothing in Snowsight and dbt Studio: put the text on the clipboard (`--copy`), click in the
+  editor yourself, and ask the learner to press **Cmd+A** then **Cmd+V**; check the result with a screenshot.
 - **Showing something in Snowflake** (the **Show it** lines): in the **Snowflake** tab, open Workspaces and make a
   **new** SQL file (**+** → **SQL file**, next to the open files). Never run anything in the file that holds the setup
   script. If the file shows a warehouse other than `F1T_WH`, click the role-and-warehouse button above the editor (it reads, for example, `ACCOUNTADMIN · COMPUTE_WH`) and pick `F1T_WH` in the right-hand list. The menu stays open and its left-hand list changes the role: close it by clicking an empty part of the results area, and check the button still shows the learner's admin role before clicking in the editor. Type one read-only
@@ -304,7 +320,12 @@ The lessons are the same; these parts differ from the Claude app.
 - **You never type passwords, private keys, API keys or tokens into a web page**, and you never sign in for the
   learner. Before `fivetran setup --share-service-key` and `dbt setup --share-service-key`, separately explain and
   obtain permission to send the Snowflake service private key to that provider. The analyst private key stays local.
-  Never inspect or capture a secret-bearing page; let the learner handle it privately.
+  Never inspect or capture a secret-bearing page; let the learner handle it privately. That includes the page that
+  shows a new token once: after the learner clicks Create, take no screenshot and read no page text until they say
+  they have copied it and moved on. `bin/f1 secret` checks the pasted value's shape before storing it and says
+  "nothing saved: ..." when it is wrong (usually the **Copy** button hadn't copied, so something else was pasted):
+  ask them to click Copy again and run it again, never to open the page for you to look. If a token was captured
+  by mistake, say so and ask the learner to delete it and make a new one.
 - **The learner handles sign-ups, logins, and deletions; trial-account configuration exception:** Signing up, signing
   in, accepting legal terms, and deleting anything in the cloud are always the learner's clicks. However, because
   this tutorial uses **dedicated free trial accounts** created specifically for learning, once the learner has signed

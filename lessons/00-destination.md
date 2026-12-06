@@ -22,6 +22,7 @@ around it: the data link, mission control, the race engineers and an analyst on 
 |---|---|
 | Tutor | `bin/f1 doctor`: checks the Mac is ready. Always report free disk space and the 2 GB requirement, including whether there is enough; explain any failed check. |
 | Tutor | `bin/f1 setup` if `bin/f1 status` said "not set up yet". Say: "I'm installing Python into this folder only; no admin rights needed." |
+| Tutor | `bin/f1 preflight openf1` and `bin/f1 preflight chat --dir <the folder this chat was opened in>`: is OpenF1's free API open (it locks during live F1 sessions), and was this chat opened in the tutorial folder (Lesson 4's analyst tools load only there)? Say what each prints. If OpenF1 is locked, tell them Lesson 2 will offer four sample races from a saved copy. If the chat is elsewhere, offer to open the tutorial folder in a new chat now (**Start the F1 tutorial** resumes). |
 | Learner | Answers the predict question. |
 | Tutor | `bin/f1 peek`: asks the public OpenF1 API who won the 2025 British Grand Prix and what the weather was. Show the raw result row first, then the plain-words line. |
 | Tutor | Points out `"driver_number": 4`: the API knows who won, but only as a number. Then runs `bin/f1 map 0` to show the six stages, and the finished answer (below). |
