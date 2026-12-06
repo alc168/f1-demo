@@ -1,17 +1,19 @@
 # F1 analyst: learn the context layer for AI, hands-on
 
 An interactive way to learn about the **context layer for AI**: the plain descriptions of your data (what each table
-means, what one row is, how tables join) that help an AI agent answer questions correctly. You test that idea yourself, and see what it does and doesn't show.
+means, what one row is, how tables join) that help an AI agent answer questions correctly and cheaply (lower token and
+query costs). You test that idea yourself, and see what it does and doesn't show.
 
-To show it working, Claude walks you through setting up a real solution with **free trial accounts**. Fivetran loads
-2025 Formula 1 data into Snowflake, dbt models it and writes the context layer, and an AI agent on your laptop uses
-that context to answer your questions. Along the way you compare actual answers and SQL with and without context.
+To show it working, your coding agent (Try Claude) walks you through setting up a real solution with **free trial
+accounts** (Fivetran, dbt and Snowflake). Fivetran loads 2025 Formula 1 data into Snowflake, dbt models it and writes
+the context layer, and an AI coding agent on your laptop uses that context to answer your questions. Along the way you
+compare actual answers and SQL with and without context.
 
-Claude is your tutor and does the technical work; you learn what each piece does and why. You don't need to code or
-use a command line. The whole tutorial takes anywhere from 20 minutes to a couple of hours, depending on your
+The Coding Agent is your tutor and does the technical work; you learn what each piece does and why. You don't need to
+code or use a command line. The whole tutorial takes anywhere from 20 minutes to a couple of hours, depending on your
 choices.
 
-> **Status: still in development.** The tutorial has been run several times, start to finish, in real trial accounts,
+> **Status: Still in development.** The tutorial has been run several times, start to finish, in real trial accounts,
 > and it keeps changing as those runs show what to fix. Expect rough edges.
 
 ## The idea
