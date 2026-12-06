@@ -1,7 +1,7 @@
 # F1 analyst: learn the context layer for AI, hands-on
 
 An interactive way to learn about the **context layer for AI**: the plain descriptions of your data (what each table
-means, what one row is, how tables join) that let an AI agent answer questions correctly, and cheaply.
+means, what one row is, how tables join) that help an AI agent answer questions correctly. You test that idea yourself, and see what it does and doesn't show.
 
 To show it working, Claude walks you through setting up a real solution with **free trial accounts**. Fivetran loads
 2025 Formula 1 data into Snowflake, dbt models it and writes the context layer, and an AI agent on your laptop uses
@@ -11,7 +11,10 @@ Claude is your tutor and does the technical work; you learn what each piece does
 use a command line. The whole tutorial takes anywhere from 20 minutes to a couple of hours, depending on your
 choices.
 
-> **Status: first full draft.** Every lesson is written; Lessons 1 to 6 are being tested end to end.
+> **Status: complete draft, run end to end once.** Lessons 0 to 6 and the closing page have been run start to finish
+> in a real set of trial accounts (Claude app on a Mac, Codex as the second agent). That run used the saved
+> four-race sample because OpenF1 was locked by a live F1 session, so the whole-season load and the FIA regulations
+> and glossary have not yet been exercised end to end.
 
 ## The idea
 
@@ -21,7 +24,8 @@ This tutorial is a hands-on version of George Fraser's talk
 
 The idea: AI agents can write SQL, but they only give trustworthy answers when the data team gives them **context**,
 meaning what each table means, what one row is, and how tables join. If that context lives in the warehouse next to
-the data, any AI tool can use it, and different AI tools give the same answers.
+the data, any AI tool can use it, and different AI tools start from the same place. They can still read a question
+differently or make mistakes, so you compare the SQL each one shows rather than trusting an answer.
 
 It is based on Fivetran's public demo **[fivetran/f1-demo](https://github.com/fivetran/f1-demo)** (MIT licence),
 which uses BigQuery and Gemini. This version uses Snowflake, and it gives the analyst to Claude Code and Codex
@@ -35,7 +39,7 @@ flowchart LR
     D[FIA rules, glossary,<br/>interview transcripts] --> F
     F --> S[Snowflake<br/>stores it]
     S --> M[dbt<br/>models it and writes the context]
-    M --> E[Embeddings<br/>search documents by meaning]
+    M --> E[Embeddings<br/>made with Ollama on your Mac,<br/>stored in Snowflake]
     M --> A[MCP server<br/>read-only analyst tools]
     E --> A
     A --> C1[Claude Code]
@@ -46,11 +50,33 @@ flowchart LR
 |---|---|
 | 0 See where we're going | Ask a live F1 data service a question and see how raw the answer is |
 | 1 Snowflake | Start a free trial (or use a trial you have); set up a warehouse with a read-only user for the AI |
-| 2 Fivetran | Start a free trial; load four races, then the whole season in the background |
+| 2 Fivetran | Start a free trial; load four races, then the whole season in the background (if OpenF1 is locked, from a saved four-race sample first) |
 | 3 dbt | Start a free trial; turn raw data into trusted tables and the AI's context layer |
-| 4 The agent | Connect Claude Code; ask your own questions; compare answers with and without the context |
-| 5 Embeddings | Search rules and interviews by meaning, on your own Mac |
-| 6 Prove it | Get the same answers from Codex; explain the whole thing back |
+| 4 The agent | Use the analyst's tools in the chat; ask your own question; compare it with a second analyst that has the context switched off, and read the SQL each one ran |
+| 5 Embeddings | Search rules and interviews by meaning, on your own Mac, and compare it with keyword search |
+| 6 Prove it | Get the same question answered by a second agent (Codex, or Claude on another model); explain the whole thing back |
+| Finish | A closing page: what you learned, the hypothesis and a conclusion written from your own results, ideas to explore next, and a choice to stop, continue later, or delete the tutorial and its files |
+
+Fivetran loads the data with two small custom connectors built with the Connector SDK, one Python file each
+(`connectors/openf1` and `connectors/documents`). OpenF1 is a free public API, so the source needs no login; the only
+credentials in the pipeline are the keys of the Snowflake users that Fivetran, dbt and the AI sign in as.
+
+## What a real run showed
+
+In one real run (four-race sample, one question: which drivers gained the most places from qualifying to the race?):
+
+- **With the context,** the analyst answered with one `run_sql` call, using the qualifying-to-race join the context
+  describes. **Without it,** another analyst made 15 calls exploring the tables, said it was guessing the join, and
+  could not tell whether the grid was penalty-adjusted.
+- **Both reached the same underlying numbers.** Where answers looked different (single-race gains against season
+  totals) the cause was how the question was read, and the SQL each showed made that visible. Codex, given the same
+  context, matched on season totals: Albon +20, Ocon +11 and Sainz +10 over the four races.
+- **Search by meaning** found a press-conference quote ("sat in the sauna") for a plain-words question that keyword
+  search missed.
+
+What this does **not** show: that context is necessary (the analyst without it also got the right numbers), that it is
+cheaper (call counts are not cost), or that answers are guaranteed correct. It is one question, four races and a few
+agents. Your own run is the evidence you get to judge.
 
 ## Get started
 
